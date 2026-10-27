@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/cray_glass.dart';
+import '../theme/icon_palette.dart';
 import 'glass.dart';
 
 /// One thing a person can do, as a tile: an icon in a soft square, its name
@@ -18,8 +19,13 @@ class ActionTile extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badge,
+    this.tone,
     super.key,
   });
+
+  /// The icon's own colour (core/theme/icon_palette.dart); the brand's ink
+  /// when none is given.
+  final IconTone? tone;
 
   final IconData icon;
   final String label;
@@ -33,6 +39,7 @@ class ActionTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final g = CrayGlass.of(context);
+    final colour = tone == null ? null : toneColor(tone!, Theme.of(context).brightness);
 
     return Pressable(
       onTap: () {
@@ -55,7 +62,8 @@ class ActionTile extends StatelessWidget {
                   // A raised key that goes in under the thumb.
                   RaisedKey(
                     pressed: pressed,
-                    child: Icon(icon, color: g.ink, size: 28),
+                    tone: colour,
+                    child: Icon(icon, color: colour ?? g.ink, size: 28),
                   ),
                   if (badge != null)
                     Positioned(

@@ -18,6 +18,9 @@ import '../../core/ui/notice.dart';
 import '../../domain/salon/salon_account.dart';
 import '../../l10n/app_localizations.dart';
 import '../salon/salon_account.dart';
+import '../../core/theme/icon_palette.dart';
+import '../../core/ui/appearance.dart';
+import '../../main.dart' show themeModeProvider;
 
 /// O-More: everything an owner reaches less often than the day (Claude Design
 /// O7-O13). The catalogue and the team are edited here; the salon's rules,
@@ -48,22 +51,26 @@ class MoreScreen extends ConsumerWidget {
               ActionTile(
                 icon: Icons.person_add_alt_1_outlined,
                 label: l10n.moreTileWalkIn,
+                tone: IconTone.indigo,
                 onTap: () => context.go('/day/walk-in'),
               ),
               ActionTile(
                 icon: Icons.people_outline,
                 label: l10n.customersTitle,
+                tone: IconTone.blue,
                 onTap: () => context.go('/customers'),
               ),
               ActionTile(
                 icon: Icons.report_gmailerrorred_outlined,
                 label: l10n.moreTileAttention,
+                tone: IconTone.rose,
                 onTap: () => context.go('/attention'),
               ),
               if (dashboard)
                 ActionTile(
                   icon: Icons.insights_outlined,
                   label: l10n.dashTitle,
+                  tone: IconTone.emerald,
                   onTap: () => context.go('/dashboard'),
                 ),
             ],
@@ -74,18 +81,21 @@ class MoreScreen extends ConsumerWidget {
               MenuRow(
                 icon: Icons.content_cut,
                 title: l10n.catalogueServices,
+                tone: IconTone.pink,
                 subtitle: l10n.moreServicesSub,
                 onTap: () => context.push('/catalogue/services'),
               ),
               MenuRow(
                 icon: Icons.add_circle_outline,
                 title: l10n.catalogueAddOns,
+                tone: IconTone.violet,
                 subtitle: l10n.moreAddOnsSub,
                 onTap: () => context.push('/catalogue/addons'),
               ),
               MenuRow(
                 icon: Icons.badge_outlined,
                 title: l10n.staffTitle,
+                tone: IconTone.blue,
                 subtitle: l10n.moreTeamSub,
                 onTap: () => context.push('/staff'),
               ),
@@ -94,6 +104,7 @@ class MoreScreen extends ConsumerWidget {
                 MenuRow(
                   icon: Icons.key_outlined,
                   title: l10n.moreLoginsTitle,
+                  tone: IconTone.slate,
                   subtitle: l10n.moreLoginsSub,
                   onTap: () => context.push('/staff/logins'),
                 ),
@@ -102,15 +113,26 @@ class MoreScreen extends ConsumerWidget {
           MenuSection(
             title: l10n.moreSectionSalon,
             children: [
+              // The owner's banners on their customers' home screen (0121).
+              if (ownerOrManager)
+                MenuRow(
+                  icon: Icons.view_carousel_outlined,
+                  title: l10n.bannersTitle,
+                  subtitle: l10n.bannersSub,
+                  tone: IconTone.rose,
+                  onTap: () => context.push('/more/banners'),
+                ),
               MenuRow(
                 icon: Icons.rule,
                 title: l10n.rulesTitle,
+                tone: IconTone.teal,
                 subtitle: l10n.moreRulesSub,
                 onTap: () => context.push('/more/rules'),
               ),
               MenuRow(
                 icon: Icons.schedule,
                 title: l10n.hoursTitle,
+                tone: IconTone.amber,
                 subtitle: l10n.moreHoursSub,
                 onTap: () => context.push('/more/hours'),
               ),
@@ -118,14 +140,28 @@ class MoreScreen extends ConsumerWidget {
                 MenuRow(
                   icon: Icons.receipt_long_outlined,
                   title: l10n.billingTitle,
+                  tone: IconTone.emerald,
                   subtitle: l10n.moreBillingSub,
                   onTap: () => context.push('/more/billing'),
                 ),
               MenuRow(
                 icon: Icons.storefront_outlined,
                 title: l10n.profileTitle,
+                tone: IconTone.orange,
                 subtitle: l10n.moreProfileSub,
                 onTap: () => context.push('/more/profile'),
+              ),
+            ],
+          ),
+          MenuSection(
+            title: l10n.appearanceTitle,
+            children: [
+              MenuRow(
+                icon: themeModeIcon(ref.watch(themeModeProvider)),
+                title: l10n.appearanceTitle,
+                tone: IconTone.indigo,
+                subtitle: themeModeName(l10n, ref.watch(themeModeProvider)),
+                onTap: () => pickAppearance(context, ref),
               ),
             ],
           ),

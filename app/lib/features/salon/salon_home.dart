@@ -11,6 +11,7 @@ import '../../core/platform/home_shortcut.dart';
 import '../../core/platform/salon_notifications.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../core/theme/cray_glass.dart';
+import '../../core/theme/icon_palette.dart';
 import '../../core/theme/motion.dart';
 import '../../core/ui/action_tile.dart';
 import '../../core/ui/glass.dart';
@@ -31,6 +32,7 @@ import '../visit/visit_cards.dart';
 import '../wallet/wallet_controller.dart';
 import '../../core/platform/external_link.dart' show openUpdate;
 import '../app_config/app_config_providers.dart';
+import '../banners/banners_screen.dart' show BannerCarousel;
 import '../booking/kind_label.dart';
 import 'live_refresh.dart';
 import 'salon_account.dart';
@@ -190,21 +192,25 @@ class _SalonHomeState extends ConsumerState<SalonHome> {
       'book' => ActionTile(
         icon: Icons.event_available_outlined,
         label: l10n.navBook,
+        tone: IconTone.indigo,
         onTap: () => context.go('/book'),
       ),
       'add_money' when config.on('wallet_topup') => ActionTile(
         icon: Icons.add_card_outlined,
         label: l10n.walletAddMoney,
+        tone: IconTone.emerald,
         onTap: () => context.push('/wallet/add'),
       ),
       'bookings' => ActionTile(
         icon: Icons.receipt_long_outlined,
         label: l10n.bookingsTitle,
+        tone: IconTone.orange,
         onTap: () => context.go('/bookings'),
       ),
       'bills' => ActionTile(
         icon: Icons.request_quote_outlined,
         label: l10n.meTileBills,
+        tone: IconTone.teal,
         badge: billCount > 0 ? '$billCount' : null,
         onTap: () => context.push('/documents'),
       ),
@@ -212,6 +218,7 @@ class _SalonHomeState extends ConsumerState<SalonHome> {
       'refer' when hasFeature(ref, 'referrals') => ActionTile(
         icon: Icons.card_giftcard_outlined,
         label: l10n.referTitle,
+        tone: IconTone.pink,
         onTap: () => context.push('/refer'),
       ),
       'birthday'
@@ -219,21 +226,25 @@ class _SalonHomeState extends ConsumerState<SalonHome> {
         ActionTile(
           icon: Icons.cake_outlined,
           label: l10n.homeTileBirthday,
+          tone: IconTone.violet,
           onTap: () => editBirthday(context, ref, profile, salonName),
         ),
       'profile' => ActionTile(
         icon: Icons.person_outline,
         label: l10n.meEditProfile,
+        tone: IconTone.blue,
         onTap: () => context.push('/me/edit'),
       ),
       'your_data' => ActionTile(
         icon: Icons.privacy_tip_outlined,
         label: l10n.yourDataTitle,
+        tone: IconTone.slate,
         onTap: () => context.push('/your-data'),
       ),
       'search' when config.on('search') => ActionTile(
         icon: Icons.search,
         label: l10n.homeTileSearch,
+        tone: IconTone.amber,
         onTap: () => context.push('/search'),
       ),
       _ => null,
@@ -297,6 +308,8 @@ class _SalonHomeState extends ConsumerState<SalonHome> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 children: [
+                  // The salon's own banners, first (0121).
+                  const BannerCarousel(),
                   _Hero(
                     greeting: firstName == null
                         ? l10n.homeGreetingNoName

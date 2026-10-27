@@ -44,6 +44,12 @@ final documentsProvider = FutureProvider<List<SalonDocument>>((ref) async {
   return await api?.documents() ?? const [];
 });
 
+/// The start code for one booking (0121) - read fresh, never cached.
+final startCodeProvider = FutureProvider.family<String?, String>((ref, bookingId) async {
+  final api = ref.watch(customerApiProvider);
+  return api?.myStartCode(bookingId);
+});
+
 /// Cancelled and missed bookings, for "My bookings".
 final closedBookingsProvider = FutureProvider<List<UpcomingBooking>>((ref) async {
   final api = ref.watch(customerApiProvider);

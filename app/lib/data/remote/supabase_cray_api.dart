@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:sentry_flutter/sentry_flutter.dart' show Breadcrumb, Sentry;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../local/outbox.dart' show Outbox;
 import '../../domain/app_config/app_config.dart';
+import '../../domain/join/join_link.dart' show JoinLink;
+import '../../domain/banners/banners.dart';
 import '../../domain/customer/customer.dart';
 import '../../domain/dashboard/dashboard.dart';
 import '../../domain/join/cray_api.dart';
@@ -30,7 +33,7 @@ import '../../domain/wallet/wallet.dart';
 class SupabaseCrayApi
     implements CrayApi, SalonReads, SalonWrites, SalonBookings, PrivacyApi, WalletApi,
         PushApi, ReferralApi, DashboardApi, VisitApi, SalonAccountApi, CustomerApi,
-        SalonHoursApi, StaffLoginsApi, SessionApi, AppConfigApi {
+        SalonHoursApi, StaffLoginsApi, SessionApi, AppConfigApi, BannersApi {
   SupabaseCrayApi(this._client);
 
   final SupabaseClient _client;
@@ -163,8 +166,10 @@ class SupabaseCrayApi
     bool promotional = false,
     bool whatsapp = false,
     AgeDeclaration? age,
+    String? loginAs,
   }) async {
     final response = await _invoke('otp-verify', {
+      'as': ?loginAs,
       'challenge_id': challengeId,
       'code': code,
       'consents': {'promotional': promotional, 'whatsapp': whatsapp},
@@ -226,6 +231,8 @@ class SupabaseCrayApi
       'expired' => CrayErrorKind.otpExpired,
       'too_many_attempts' => CrayErrorKind.rateLimited,
       'invalid_phone' => CrayErrorKind.invalidPhone,
+      // The staff door, with a number the salon has not added (0121).
+      'not_staff' => CrayErrorKind.forbidden,
       _ => CrayErrorKind.server,
     };
   }
@@ -436,6 +443,18 @@ class SupabaseCrayApi
           .limit(10),
     );
     return rows.map(_upcoming).whereType<UpcomingBooking>().toList();
+  }
+
+  @override
+  Future<String?> myStartCode(String bookingId) async {
+    try {
+      final code = await _client.rpc<dynamic>('my_start_code', params: {'p_booking_id': bookingId});
+      return code is String ? code : null;
+    } on PostgrestException catch (e) {
+      throw CrayApiException(_postgrestKind(e));
+    } catch (_) {
+      throw const CrayApiException(CrayErrorKind.network);
+    }
   }
 
   @override
@@ -1357,6 +1376,108 @@ class SupabaseCrayApi
     } catch (_) {
       throw const CrayApiException(CrayErrorKind.network);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Banners (0121)
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<SalonBanner>> banners() async {
+    final rows = await _rows(
+      () => _client
+          .from('salon_banners')
+          .select('id,image_url,title,action,active,starts_at,ends_at')
+          .order('sort')
+          .limit(10),
+    );
+    return [
+      for (final r in rows)
+        SalonBanner(
+          id: r['id'] as String,
+          imageUrl: r['image_url'] as String,
+          title: r['title'] as String?,
+          action: bannerActionFrom(r['action'] as String?),
+          active: r['active'] != false,
+          startsAt: _time(r['starts_at']),
+          endsAt: _time(r['ends_at']),
+        ),
+    ];
+  }
+
+  /// To the join Worker, which writes the brand bucket: it reads the salon and
+  /// the role from this session's signed token, so the image can only land in
+  /// this salon's own folder (join/src/worker.ts).
+  @override
+  Future<String> uploadBannerImage(List<int> bytes) async {
+    final token = _client.auth.currentSession?.accessToken;
+    if (token == null) throw const CrayApiException(CrayErrorKind.forbidden);
+    final http = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    try {
+      final request = await http.postUrl(
+        Uri.https(JoinLink.host, '/brand/upload/banner'),
+      );
+      request.headers
+        ..set(HttpHeaders.authorizationHeader, 'Bearer $token')
+        ..contentType = ContentType('application', 'octet-stream')
+        ..contentLength = bytes.length;
+      request.add(bytes);
+      final response = await request.close().timeout(const Duration(seconds: 60));
+      final body = await response.transform(utf8.decoder).join();
+      if (response.statusCode == 200) {
+        final url = (jsonDecode(body) as Map)['url'];
+        if (url is String) return url;
+      }
+      throw CrayApiException(switch (response.statusCode) {
+        401 || 403 => CrayErrorKind.forbidden,
+        _ => CrayErrorKind.server,
+      });
+    } on CrayApiException {
+      rethrow;
+    } catch (_) {
+      throw const CrayApiException(CrayErrorKind.network);
+    } finally {
+      http.close();
+    }
+  }
+
+  @override
+  Future<BannerRefusal?> saveBanner({
+    String? id,
+    required String imageUrl,
+    String? title,
+    BannerAction action = BannerAction.none,
+    bool active = true,
+    DateTime? startsAt,
+    DateTime? endsAt,
+  }) async {
+    final body = await _call('save_salon_banner', {
+      'p_id': id,
+      'p_image_url': imageUrl,
+      'p_title': title,
+      'p_action': bannerActionCode(action),
+      'p_active': active,
+      'p_starts_at': startsAt?.toUtc().toIso8601String(),
+      'p_ends_at': endsAt?.toUtc().toIso8601String(),
+    });
+    if (body['ok'] == true) return null;
+    return switch (body['reason']) {
+      'image' => BannerRefusal.image,
+      'dates' => BannerRefusal.dates,
+      'too_many' => BannerRefusal.tooMany,
+      'read_only' => BannerRefusal.readOnly,
+      _ => BannerRefusal.notFound,
+    };
+  }
+
+  @override
+  Future<void> deleteBanner(String id) async {
+    await _call('delete_salon_banner', {'p_id': id});
+  }
+
+  @override
+  Future<void> moveBanner(String id, int step) async {
+    await _call('move_salon_banner', {'p_id': id, 'p_step': step});
   }
 
   @override

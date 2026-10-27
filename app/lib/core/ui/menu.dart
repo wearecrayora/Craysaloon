@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/cray_glass.dart';
+import '../theme/icon_palette.dart';
 import 'glass.dart';
 
 /// A round mark with someone's initials - the salon's soft container, its
@@ -74,8 +75,12 @@ class MenuRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.trailing,
+    this.tone,
     super.key,
   });
+
+  /// The icon's own colour; the brand's ink when none is given.
+  final IconTone? tone;
 
   final IconData icon;
   final String title;
@@ -96,7 +101,15 @@ class MenuRow extends StatelessWidget {
           child: Row(
             children: [
               // The icon sits in a recessed well (DESIGN 3.5).
-              Sunken(child: Icon(icon, size: 22, color: CrayGlass.of(context).ink)),
+              Builder(builder: (context) {
+                final colour = tone == null
+                    ? null
+                    : toneColor(tone!, Theme.of(context).brightness);
+                return Sunken(
+                  tone: colour,
+                  child: Icon(icon, size: 22, color: colour ?? CrayGlass.of(context).ink),
+                );
+              }),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

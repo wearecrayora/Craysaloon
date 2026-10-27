@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/sign_out.dart' show SignOutButton;
+import '../../core/theme/icon_palette.dart';
+import '../../core/ui/appearance.dart';
 import '../../core/ui/action_tile.dart';
 import '../../core/ui/fine_print.dart';
 import '../../core/ui/glass.dart';
@@ -12,7 +14,7 @@ import '../../core/ui/salon_mark.dart';
 import '../../domain/customer/customer.dart';
 import '../../domain/join/cray_api.dart';
 import '../../l10n/app_localizations.dart';
-import '../../main.dart' show kEnglish, kHindi, kHinglish, localeCode, localeProvider;
+import '../../main.dart' show kEnglish, kHindi, kHinglish, localeCode, localeProvider, themeModeProvider;
 import '../join/join_controller.dart' show resolvedBrandingProvider;
 import '../salon/salon_account.dart' show hasFeature;
 import 'customer_providers.dart';
@@ -48,28 +50,33 @@ class MeScreen extends ConsumerWidget {
               ActionTile(
                 icon: Icons.receipt_long_outlined,
                 label: l10n.bookingsTitle,
+                tone: IconTone.orange,
                 onTap: () => context.go('/bookings'),
               ),
               ActionTile(
                 icon: Icons.request_quote_outlined,
                 label: l10n.meTileBills,
+                tone: IconTone.teal,
                 onTap: () => context.push('/documents'),
               ),
               ActionTile(
                 icon: Icons.account_balance_wallet_outlined,
                 label: l10n.walletTitle,
+                tone: IconTone.emerald,
                 onTap: () => context.go('/wallet'),
               ),
               if (hasFeature(ref, 'referrals'))
                 ActionTile(
                   icon: Icons.card_giftcard_outlined,
                   label: l10n.referTitle,
+                  tone: IconTone.pink,
                   onTap: () => context.push('/refer'),
                 )
               else
                 ActionTile(
                   icon: Icons.shield_outlined,
                   label: l10n.yourDataTitle,
+                  tone: IconTone.slate,
                   onTap: () => context.push('/your-data'),
                 ),
             ],
@@ -80,20 +87,31 @@ class MeScreen extends ConsumerWidget {
               MenuRow(
                 icon: Icons.person_outline,
                 title: l10n.meEditProfile,
+                tone: IconTone.blue,
                 subtitle: l10n.meEditProfileSub,
                 onTap: () => context.push('/me/edit'),
               ),
               MenuRow(
                 icon: Icons.translate,
                 title: l10n.meLanguage,
+                tone: IconTone.indigo,
                 subtitle: languageName(l10n, locale),
                 onTap: () => pickLanguage(context, ref),
+              ),
+              // Light, dark, or as the phone is set (27 Oct 2026).
+              MenuRow(
+                icon: themeModeIcon(ref.watch(themeModeProvider)),
+                title: l10n.appearanceTitle,
+                tone: IconTone.amber,
+                subtitle: themeModeName(l10n, ref.watch(themeModeProvider)),
+                onTap: () => pickAppearance(context, ref),
               ),
               // Optional, and never for a child (0113): day and month only.
               if (profile != null && !profile.isMinor && switchOn(ref, 'birthday'))
                 MenuRow(
                   icon: Icons.cake_outlined,
                   title: l10n.meBirthday,
+                  tone: IconTone.violet,
                   subtitle: profile.birthdayMonth == null
                       ? l10n.meBirthdayAdd(salonName)
                       : dayMonthLabel(context, profile.birthdayMonth!, profile.birthdayDay!),
@@ -107,12 +125,14 @@ class MeScreen extends ConsumerWidget {
               MenuRow(
                 icon: Icons.receipt_long_outlined,
                 title: l10n.bookingsTitle,
+                tone: IconTone.orange,
                 subtitle: l10n.bookingsSub,
                 onTap: () => context.go('/bookings'),
               ),
               MenuRow(
                 icon: Icons.receipt_long_outlined,
                 title: l10n.docsTitle,
+                tone: IconTone.teal,
                 subtitle: l10n.docsSub,
                 onTap: () => context.push('/documents'),
               ),
@@ -124,6 +144,7 @@ class MeScreen extends ConsumerWidget {
               MenuRow(
                 icon: Icons.shield_outlined,
                 title: l10n.yourDataTitle,
+                tone: IconTone.slate,
                 subtitle: l10n.meYourDataSub,
                 onTap: () => context.push('/your-data'),
               ),

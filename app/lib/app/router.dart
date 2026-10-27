@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/booking/book_screen.dart';
 import '../features/booking/booking_detail_screen.dart';
+import '../features/banners/banners_screen.dart';
 import '../features/booking/bookings_screen.dart';
 import '../features/booking/search_screen.dart';
 import '../features/catalogue/catalogue_screens.dart';
@@ -108,6 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           '/more/hours',
           '/more/billing',
           '/more/profile',
+          '/more/banners',
         };
         if (location.startsWith('/staff/')) return null;
         return staffRoutes.contains(location) ? null : '/day';
@@ -253,6 +255,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/more/profile',
             pageBuilder: _page(const ProfileScreen()),
+          ),
+          // The owner's banners on their customers' home (0121).
+          GoRoute(
+            path: '/more/banners',
+            pageBuilder: _page(const BannersScreen()),
           ),
         ],
       ),

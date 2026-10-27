@@ -293,7 +293,9 @@ void main() {
           case '/phone':
             join.confirmSalon();
           case '/otp':
-            join.setAdult(true);
+            join.markNoticeRead();
+      join.setNoticeAccepted(true);
+      join.setAdult(true);
             await join.submitPhone('9812344821');
           case '/welcome':
             await join.submitOtp('573649');
@@ -328,7 +330,7 @@ void main() {
   ];
   const ownerRoutes = [
     '/day', '/day/walk-in', '/attention', '/dashboard', '/customers', '/catalogue/services', '/catalogue/addons',
-    '/staff', '/staff/st-1/hours', '/staff/logins', '/more', '/more/rules', '/more/hours', '/more/billing', '/more/profile',
+    '/staff', '/staff/st-1/hours', '/staff/logins', '/more', '/more/rules', '/more/hours', '/more/billing', '/more/profile', '/more/banners',
   ];
 
   testWidgets('customer', (tester) async {

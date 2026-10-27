@@ -2180,4 +2180,219 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get kindOther => 'More';
+
+  @override
+  String get staffDoorLink => 'Salon owner or staff? Sign in here';
+
+  @override
+  String get staffDoorBack => 'Not staff? Sign in as a customer';
+
+  @override
+  String get staffDoorTitle => 'Staff sign-in';
+
+  @override
+  String get staffDoorIntro =>
+      'For the salon\'s owner, managers and stylists. Enter your salon\'s code, then the number the owner added for you.';
+
+  @override
+  String get staffPhoneTitle => 'Your work number';
+
+  @override
+  String staffPhoneSub(String salon) {
+    return 'The number $salon added for your login. We\'ll text you a 6-digit code.';
+  }
+
+  @override
+  String staffConfirmTitle(String salon) {
+    return 'Sign in to $salon';
+  }
+
+  @override
+  String get staffConfirmBody =>
+      'You\'ll sign in with your staff login. If you\'re also a customer here, that is a separate account - use the customer sign-in for it.';
+
+  @override
+  String get staffNotAdded =>
+      'This number isn\'t a login at this salon. Ask the owner to add it in the app, or sign in as a customer.';
+
+  @override
+  String get noticeGateTitle => 'Privacy notice and terms';
+
+  @override
+  String get noticeGateSub => 'Required - tap to open and read it to the end';
+
+  @override
+  String get noticeGateDone => 'Read and agreed';
+
+  @override
+  String get noticeEnd => 'End of the notice';
+
+  @override
+  String get noticeScrollHint => 'Scroll to the end of the notice to continue.';
+
+  @override
+  String get noticeReadAll => 'You\'ve read it all. You can tick the box now.';
+
+  @override
+  String get noticeAgree =>
+      'I have read the notice and agree to the Terms of Service';
+
+  @override
+  String get noticeAgreeLocked => 'Read the notice to the end first';
+
+  @override
+  String get noticeRequired =>
+      'Please open the privacy notice, read it to the end and tick the box.';
+
+  @override
+  String get startCodeTitle => 'Your start code';
+
+  @override
+  String get startCodeHow =>
+      'Read it to your stylist when you sit down - they type it in to start. Only you can see it.';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceSystem => 'As the phone is set';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get bannersTitle => 'Banners';
+
+  @override
+  String get bannersSub => 'Pictures on your customers\' home screen';
+
+  @override
+  String get bannersAdd => 'Add banner';
+
+  @override
+  String get bannersNone =>
+      'No banners yet. Add one to greet your customers with a picture.';
+
+  @override
+  String get bannersMax =>
+      'You have 5 banners, the most there can be. Delete one to add another.';
+
+  @override
+  String bannersSizeTitle(int width, int height) {
+    return 'Upload $width × $height pixels';
+  }
+
+  @override
+  String get bannersSizeBody =>
+      'A wide picture, 12:5. JPG, PNG or WebP, under 1.5 MB. Keep words and faces away from the edges.';
+
+  @override
+  String get bannersLive => 'Showing';
+
+  @override
+  String get bannersNotLive => 'Not showing';
+
+  @override
+  String get bannersEdit => 'Edit';
+
+  @override
+  String get bannersMoveUp => 'Move up';
+
+  @override
+  String get bannersMoveDown => 'Move down';
+
+  @override
+  String get bannersDelete => 'Delete';
+
+  @override
+  String get bannersDeleteAsk => 'Delete this banner?';
+
+  @override
+  String get bannersKeep => 'Keep it';
+
+  @override
+  String get bannersDeleted => 'Banner deleted';
+
+  @override
+  String get bannersTooBig =>
+      'That picture is over 1.5 MB. Choose a smaller one.';
+
+  @override
+  String bannersShapeNote(int width, int height) {
+    return 'This picture is $width × $height. It will be cropped to fit, as the preview shows - for a perfect fit use 1200 × 500.';
+  }
+
+  @override
+  String get bannersPickFirst => 'Choose a picture first.';
+
+  @override
+  String get bannersBadDates => 'The end date must be after the start date.';
+
+  @override
+  String get bannersSaved => 'Banner saved. Customers see it within seconds.';
+
+  @override
+  String get bannersChoose => 'Tap to choose a picture';
+
+  @override
+  String get bannersChange => 'Change picture';
+
+  @override
+  String get bannersTitleLabel => 'Description (optional)';
+
+  @override
+  String get bannersTitleHint => 'e.g. Diwali makeovers';
+
+  @override
+  String get bannersTitleHelp =>
+      'Read out to customers who use a screen reader.';
+
+  @override
+  String get bannersActionLabel => 'When tapped, open';
+
+  @override
+  String get bannersShow => 'Show it';
+
+  @override
+  String get bannersFromNow => 'From now';
+
+  @override
+  String bannersFrom(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String get bannersNoEnd => 'No end date';
+
+  @override
+  String bannersUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get bannersClearDates => 'Clear dates';
+
+  @override
+  String get bannersSave => 'Save banner';
+
+  @override
+  String get bannerActionNone => 'Nothing';
+
+  @override
+  String get bannerActionBook => 'Book';
+
+  @override
+  String get bannerActionBookings => 'My bookings';
+
+  @override
+  String get bannerActionWallet => 'Add money';
+
+  @override
+  String get bannerActionRefer => 'Refer & Earn';
+
+  @override
+  String get bannerActionSearch => 'Search';
 }

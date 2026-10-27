@@ -15,6 +15,7 @@ import '../../domain/customer/customer.dart';
 import '../../domain/join/cray_api.dart';
 import '../../l10n/app_localizations.dart';
 import '../customer/customer_providers.dart';
+import '../visit/visit_cards.dart' show StartCodeCard;
 import 'book_screen.dart' show DetailRow;
 
 /// C9 - one of the customer's bookings.
@@ -133,6 +134,13 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                 alignment: Alignment.centerLeft,
                 child: _StatusChip(value.status),
               ),
+            // The code to read to the stylist, from the moment it is booked
+            // (0121) - it used to appear only on the day, so customers who
+            // booked for Saturday thought none was coming.
+            if (value.cancellable) ...[
+              const SizedBox(height: 16),
+              StartCodeCard(bookingId: value.id),
+            ],
             // Where it is up to, as a food app tracks an order: booked, the
             // day, done - the current step live (DESIGN 7: pings, then rests).
             if (value.status != 'cancelled' && value.status != 'no_show') ...[

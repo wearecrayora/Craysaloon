@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/money.dart';
 import '../../core/platform/payment_sheet.dart';
+import '../../core/theme/cray_glass.dart';
+import '../../core/ui/glass.dart';
 import '../../core/ui/notice.dart';
 import '../../data/local/outbox.dart';
 import '../../domain/join/cray_api.dart';
 import '../../domain/visit/visit.dart';
 import '../../l10n/app_localizations.dart';
+import '../customer/customer_providers.dart' show startCodeProvider;
 import '../join/join_controller.dart';
 import '../wallet/add_money_screen.dart' show paymentSheetProvider;
 import '../wallet/wallet_controller.dart';
@@ -389,6 +392,52 @@ class _PayOption extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A booking's start code, on the booking itself (0121): from the moment it is
+/// booked, not only on the day. Read to the stylist when the customer sits
+/// down; only the customer ever sees it - the salon's people cannot.
+class StartCodeCard extends ConsumerWidget {
+  const StartCodeCard({required this.bookingId, super.key});
+
+  final String bookingId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final code = ref.watch(startCodeProvider(bookingId)).value;
+    if (code == null) return const SizedBox.shrink();
+    final l10n = AppL10n.of(context);
+    final text = Theme.of(context).textTheme;
+    final g = CrayGlass.of(context);
+    return GlassPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.password_rounded, color: g.ink),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l10n.startCodeTitle, style: text.titleMedium)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: Semantics(
+              label: l10n.visitCodeSemantics(code.split('').join(' ')),
+              // Digit by digit, never "four thousand eight hundred...".
+              excludeSemantics: true,
+              child: Text(
+                code,
+                style: text.displaySmall?.copyWith(letterSpacing: 16, fontFeatures: moneyFeatures),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.startCodeHow, style: text.bodyMedium),
+        ],
       ),
     );
   }

@@ -335,6 +335,8 @@ void main() {
     '/day/walk-in',
     '/attention',
     '/dashboard',
+    // 27 Oct 2026: the owner's banners.
+    '/more/banners',
   ];
 
   testWidgets('customer screens: no clipping in any language, at 200% text', (tester) async {
@@ -440,6 +442,8 @@ void main() {
       await check(tester, 'join: phone and notice (${v.name})');
       // The age question comes first since 0110; without it the code screen is
       // never reached, and this sweep would stop covering it without a word.
+      join.markNoticeRead();
+      join.setNoticeAccepted(true);
       join.setAdult(true);
       await join.submitPhone('9812344821');
       await tester.pumpAndSettle();

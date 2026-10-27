@@ -129,6 +129,13 @@ class FakeCustomerApi extends FakeCrayApi
   @override
   Future<List<UpcomingBooking>> closedBookings({int limit = 30}) async => closedList;
 
+  /// The start code a booking shows (0121); the same four digits for every
+  /// booking unless a test says otherwise.
+  String? startCode = '4821';
+
+  @override
+  Future<String?> myStartCode(String bookingId) async => startCode;
+
   @override
   Future<List<PastVisit>> history({int limit = 30}) async => visitsList;
 

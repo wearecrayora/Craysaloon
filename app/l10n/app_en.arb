@@ -1715,5 +1715,117 @@
   "kindMakeup": "Makeup",
   "kindColour": "Colour",
   "kindWax": "Waxing",
-  "kindOther": "More"
+  "kindOther": "More",
+  "staffDoorLink": "Salon owner or staff? Sign in here",
+  "staffDoorBack": "Not staff? Sign in as a customer",
+  "staffDoorTitle": "Staff sign-in",
+  "staffDoorIntro": "For the salon's owner, managers and stylists. Enter your salon's code, then the number the owner added for you.",
+  "staffPhoneTitle": "Your work number",
+  "staffPhoneSub": "The number {salon} added for your login. We'll text you a 6-digit code.",
+  "@staffPhoneSub": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "staffConfirmTitle": "Sign in to {salon}",
+  "@staffConfirmTitle": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "staffConfirmBody": "You'll sign in with your staff login. If you're also a customer here, that is a separate account - use the customer sign-in for it.",
+  "staffNotAdded": "This number isn't a login at this salon. Ask the owner to add it in the app, or sign in as a customer.",
+  "noticeGateTitle": "Privacy notice and terms",
+  "noticeGateSub": "Required - tap to open and read it to the end",
+  "noticeGateDone": "Read and agreed",
+  "noticeEnd": "End of the notice",
+  "noticeScrollHint": "Scroll to the end of the notice to continue.",
+  "noticeReadAll": "You've read it all. You can tick the box now.",
+  "noticeAgree": "I have read the notice and agree to the Terms of Service",
+  "noticeAgreeLocked": "Read the notice to the end first",
+  "noticeRequired": "Please open the privacy notice, read it to the end and tick the box.",
+  "startCodeTitle": "Your start code",
+  "startCodeHow": "Read it to your stylist when you sit down - they type it in to start. Only you can see it.",
+  "appearanceTitle": "Appearance",
+  "appearanceSystem": "As the phone is set",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "bannersTitle": "Banners",
+  "bannersSub": "Pictures on your customers' home screen",
+  "bannersAdd": "Add banner",
+  "bannersNone": "No banners yet. Add one to greet your customers with a picture.",
+  "bannersMax": "You have 5 banners, the most there can be. Delete one to add another.",
+  "bannersSizeTitle": "Upload {width} × {height} pixels",
+  "@bannersSizeTitle": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "bannersSizeBody": "A wide picture, 12:5. JPG, PNG or WebP, under 1.5 MB. Keep words and faces away from the edges.",
+  "bannersLive": "Showing",
+  "bannersNotLive": "Not showing",
+  "bannersEdit": "Edit",
+  "bannersMoveUp": "Move up",
+  "bannersMoveDown": "Move down",
+  "bannersDelete": "Delete",
+  "bannersDeleteAsk": "Delete this banner?",
+  "bannersKeep": "Keep it",
+  "bannersDeleted": "Banner deleted",
+  "bannersTooBig": "That picture is over 1.5 MB. Choose a smaller one.",
+  "bannersShapeNote": "This picture is {width} × {height}. It will be cropped to fit, as the preview shows - for a perfect fit use 1200 × 500.",
+  "@bannersShapeNote": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "bannersPickFirst": "Choose a picture first.",
+  "bannersBadDates": "The end date must be after the start date.",
+  "bannersSaved": "Banner saved. Customers see it within seconds.",
+  "bannersChoose": "Tap to choose a picture",
+  "bannersChange": "Change picture",
+  "bannersTitleLabel": "Description (optional)",
+  "bannersTitleHint": "e.g. Diwali makeovers",
+  "bannersTitleHelp": "Read out to customers who use a screen reader.",
+  "bannersActionLabel": "When tapped, open",
+  "bannersShow": "Show it",
+  "bannersFromNow": "From now",
+  "bannersFrom": "From {date}",
+  "@bannersFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannersNoEnd": "No end date",
+  "bannersUntil": "Until {date}",
+  "@bannersUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannersClearDates": "Clear dates",
+  "bannersSave": "Save banner",
+  "bannerActionNone": "Nothing",
+  "bannerActionBook": "Book",
+  "bannerActionBookings": "My bookings",
+  "bannerActionWallet": "Add money",
+  "bannerActionRefer": "Refer & Earn",
+  "bannerActionSearch": "Search"
 }

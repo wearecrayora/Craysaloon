@@ -3793,6 +3793,390 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'More'**
   String get kindOther;
+
+  /// No description provided for @staffDoorLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Salon owner or staff? Sign in here'**
+  String get staffDoorLink;
+
+  /// No description provided for @staffDoorBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Not staff? Sign in as a customer'**
+  String get staffDoorBack;
+
+  /// No description provided for @staffDoorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff sign-in'**
+  String get staffDoorTitle;
+
+  /// No description provided for @staffDoorIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For the salon\'s owner, managers and stylists. Enter your salon\'s code, then the number the owner added for you.'**
+  String get staffDoorIntro;
+
+  /// No description provided for @staffPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your work number'**
+  String get staffPhoneTitle;
+
+  /// No description provided for @staffPhoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The number {salon} added for your login. We\'ll text you a 6-digit code.'**
+  String staffPhoneSub(String salon);
+
+  /// No description provided for @staffConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {salon}'**
+  String staffConfirmTitle(String salon);
+
+  /// No description provided for @staffConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll sign in with your staff login. If you\'re also a customer here, that is a separate account - use the customer sign-in for it.'**
+  String get staffConfirmBody;
+
+  /// No description provided for @staffNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'This number isn\'t a login at this salon. Ask the owner to add it in the app, or sign in as a customer.'**
+  String get staffNotAdded;
+
+  /// No description provided for @noticeGateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice and terms'**
+  String get noticeGateTitle;
+
+  /// No description provided for @noticeGateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Required - tap to open and read it to the end'**
+  String get noticeGateSub;
+
+  /// No description provided for @noticeGateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and agreed'**
+  String get noticeGateDone;
+
+  /// No description provided for @noticeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the notice'**
+  String get noticeEnd;
+
+  /// No description provided for @noticeScrollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to the end of the notice to continue.'**
+  String get noticeScrollHint;
+
+  /// No description provided for @noticeReadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve read it all. You can tick the box now.'**
+  String get noticeReadAll;
+
+  /// No description provided for @noticeAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the notice and agree to the Terms of Service'**
+  String get noticeAgree;
+
+  /// No description provided for @noticeAgreeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the notice to the end first'**
+  String get noticeAgreeLocked;
+
+  /// No description provided for @noticeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please open the privacy notice, read it to the end and tick the box.'**
+  String get noticeRequired;
+
+  /// No description provided for @startCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your start code'**
+  String get startCodeTitle;
+
+  /// No description provided for @startCodeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it to your stylist when you sit down - they type it in to start. Only you can see it.'**
+  String get startCodeHow;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'As the phone is set'**
+  String get appearanceSystem;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
+  /// No description provided for @bannersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Banners'**
+  String get bannersTitle;
+
+  /// No description provided for @bannersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures on your customers\' home screen'**
+  String get bannersSub;
+
+  /// No description provided for @bannersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add banner'**
+  String get bannersAdd;
+
+  /// No description provided for @bannersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No banners yet. Add one to greet your customers with a picture.'**
+  String get bannersNone;
+
+  /// No description provided for @bannersMax.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 5 banners, the most there can be. Delete one to add another.'**
+  String get bannersMax;
+
+  /// No description provided for @bannersSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload {width} × {height} pixels'**
+  String bannersSizeTitle(int width, int height);
+
+  /// No description provided for @bannersSizeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A wide picture, 12:5. JPG, PNG or WebP, under 1.5 MB. Keep words and faces away from the edges.'**
+  String get bannersSizeBody;
+
+  /// No description provided for @bannersLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing'**
+  String get bannersLive;
+
+  /// No description provided for @bannersNotLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not showing'**
+  String get bannersNotLive;
+
+  /// No description provided for @bannersEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bannersEdit;
+
+  /// No description provided for @bannersMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get bannersMoveUp;
+
+  /// No description provided for @bannersMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get bannersMoveDown;
+
+  /// No description provided for @bannersDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get bannersDelete;
+
+  /// No description provided for @bannersDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this banner?'**
+  String get bannersDeleteAsk;
+
+  /// No description provided for @bannersKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get bannersKeep;
+
+  /// No description provided for @bannersDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner deleted'**
+  String get bannersDeleted;
+
+  /// No description provided for @bannersTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'That picture is over 1.5 MB. Choose a smaller one.'**
+  String get bannersTooBig;
+
+  /// No description provided for @bannersShapeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is {width} × {height}. It will be cropped to fit, as the preview shows - for a perfect fit use 1200 × 500.'**
+  String bannersShapeNote(int width, int height);
+
+  /// No description provided for @bannersPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture first.'**
+  String get bannersPickFirst;
+
+  /// No description provided for @bannersBadDates.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date must be after the start date.'**
+  String get bannersBadDates;
+
+  /// No description provided for @bannersSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner saved. Customers see it within seconds.'**
+  String get bannersSaved;
+
+  /// No description provided for @bannersChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a picture'**
+  String get bannersChoose;
+
+  /// No description provided for @bannersChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get bannersChange;
+
+  /// No description provided for @bannersTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get bannersTitleLabel;
+
+  /// No description provided for @bannersTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Diwali makeovers'**
+  String get bannersTitleHint;
+
+  /// No description provided for @bannersTitleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Read out to customers who use a screen reader.'**
+  String get bannersTitleHelp;
+
+  /// No description provided for @bannersActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When tapped, open'**
+  String get bannersActionLabel;
+
+  /// No description provided for @bannersShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it'**
+  String get bannersShow;
+
+  /// No description provided for @bannersFromNow.
+  ///
+  /// In en, this message translates to:
+  /// **'From now'**
+  String get bannersFromNow;
+
+  /// No description provided for @bannersFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String bannersFrom(String date);
+
+  /// No description provided for @bannersNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get bannersNoEnd;
+
+  /// No description provided for @bannersUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String bannersUntil(String date);
+
+  /// No description provided for @bannersClearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get bannersClearDates;
+
+  /// No description provided for @bannersSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save banner'**
+  String get bannersSave;
+
+  /// No description provided for @bannerActionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get bannerActionNone;
+
+  /// No description provided for @bannerActionBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bannerActionBook;
+
+  /// No description provided for @bannerActionBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'My bookings'**
+  String get bannerActionBookings;
+
+  /// No description provided for @bannerActionWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get bannerActionWallet;
+
+  /// No description provided for @bannerActionRefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer & Earn'**
+  String get bannerActionRefer;
+
+  /// No description provided for @bannerActionSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get bannerActionSearch;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

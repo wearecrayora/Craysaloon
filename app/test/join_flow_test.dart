@@ -50,10 +50,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The notice, folded into one card (27 Oct 2026): opened, scrolled to its
+  /// end inside its own box, and only then agreed to.
+  Future<void> openNotice(WidgetTester tester) async {
+    final header = find.text('Privacy notice and terms');
+    // Near the top: if the list has dropped it, back up the page first.
+    if (header.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(header, -120, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(header);
+    await tester.pumpAndSettle();
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> readToEnd(WidgetTester tester) async {
+    final end = find.text('End of the notice');
+    await tester.scrollUntilVisible(end, 120,
+        scrollable: find.descendant(of: find.byType(SingleChildScrollView), matching: find.byType(Scrollable)).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> readAndAgree(WidgetTester tester) async {
+    await openNotice(tester);
+    await readToEnd(tester);
+    // Folded away again, so the page scrolls freely under the thumb.
+    await openNotice(tester);
+    await tapBelow(tester, find.text('I have read the notice and agree to the Terms of Service'));
+  }
+
+  /// Asks for the code, then looks at the foot of the page, where a refusal
+  /// is said.
+  Future<void> requestCode(WidgetTester tester) async {
+    await tester.tap(find.text('Get my code'));
+    await tester.pumpAndSettle();
+    final list = find.byType(Scrollable).first;
+    if (list.evaluate().isNotEmpty) {
+      await tester.drag(list, const Offset(0, -4000));
+      await tester.pumpAndSettle();
+    }
+  }
+
   /// The age question has no default (0110): every join answers it.
   Future<void> answerAdult(WidgetTester tester) => tapBelow(tester, find.text('18 or older'));
 
   Future<void> enterCode(WidgetTester tester, String code) async {
+    // Below the scan card and the staff link - scrolled to, as a thumb would.
+    await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), code);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -108,11 +152,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your mobile number'), findsOneWidget);
 
-    // The notice is on this screen, with the salon named as the Data Fiduciary
-    // and the salon's OWN privacy contact - not Crayora's (RULES 11.7).
+    // The notice is on this screen - folded into one card, opened here - with
+    // the salon named as the Data Fiduciary and the salon's OWN privacy
+    // contact, not Crayora's (RULES 11.7).
+    await openNotice(tester);
     expect(find.text('What Studio Nine Salon will know about you'), findsOneWidget);
     expect(find.text('Sunita Rao'), findsOneWidget);
     expect(find.text('privacy@studionine.example'), findsOneWidget);
+    await openNotice(tester); // folded away again
 
     // The age question has no answer until the person gives one (0110).
     await scrollTo(tester, find.text('Under 18'));
@@ -125,15 +172,16 @@ void main() {
     // Marketing consent is opt-in, and starts unticked (RULES 11). WhatsApp is
     // not asked for while the paid channels are off (0108).
     await scrollTo(tester, find.text("Also send me offers, and a reminder when I'm due for a visit"));
-    final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox)).toList();
-    expect(boxes, hasLength(1));
-    expect(boxes.single.value, isFalse);
+    final offers = tester.widget<CheckboxListTile>(find.widgetWithText(
+        CheckboxListTile, "Also send me offers, and a reminder when I'm due for a visit"));
+    expect(offers.value, isFalse);
     expect(find.text('Offers on WhatsApp too'), findsNothing);
 
     await answerAdult(tester);
     await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), '8114325023');
-    await tapBelow(tester, find.text('Get my code'));
+    await readAndAgree(tester);
+    await requestCode(tester);
 
     expect(api.startedCodes, ['CRAY-22335S']);
     expect(api.sentTo, ['8114325023']);
@@ -170,7 +218,8 @@ void main() {
     // No guardian yet: refused BEFORE a code is spent.
     await scrollTo(tester, find.byType(TextField).last);
     await tester.enterText(find.byType(TextField).last, '8114325023');
-    await tapBelow(tester, find.text('Get my code'));
+    await readAndAgree(tester);
+    await requestCode(tester);
     expect(find.text('A parent or guardian must give their name and tick the box.'),
         findsOneWidget);
     expect(api.sentTo, isEmpty);
@@ -178,7 +227,7 @@ void main() {
     await scrollTo(tester, find.text("Parent or guardian's full name"));
     await tester.enterText(find.widgetWithText(TextField, "Parent or guardian's full name"), 'Meena Rao');
     await tapBelow(tester, find.textContaining("I am this person's parent or guardian"));
-    await tapBelow(tester, find.text('Get my code'));
+    await requestCode(tester);
     expect(api.sentTo, ['8114325023']);
 
     // The sixth digit sends it - no button to find (21 Oct 2026).
@@ -199,7 +248,8 @@ void main() {
 
     await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), '8114325023');
-    await tapBelow(tester, find.text('Get my code'));
+    await readAndAgree(tester);
+    await requestCode(tester);
 
     expect(find.text('Please say whether you are 18 or older.'), findsOneWidget);
     expect(api.sentTo, isEmpty, reason: 'an unanswered question never costs an OTP');
@@ -218,7 +268,8 @@ void main() {
     await answerAdult(tester);
     await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), '8114325023');
-    await tapBelow(tester, find.text('Get my code'));
+    await readAndAgree(tester);
+    await requestCode(tester);
     // The sixth digit sends it - no button to find (21 Oct 2026).
     await tester.enterText(find.byType(TextField), '573649');
     await tester.pumpAndSettle();
@@ -243,7 +294,8 @@ void main() {
     await answerAdult(tester);
     await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), '8114325023');
-    await tapBelow(tester, find.text('Get my code'));
+    await readAndAgree(tester);
+    await requestCode(tester);
 
     expect(
       find.text("This salon can't take sign-ins right now. Please ask at the counter."),
@@ -264,11 +316,83 @@ void main() {
     await answerAdult(tester);
     await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), '8114325023');
-    await tapBelow(tester, find.text('Get my code'));
+    await readAndAgree(tester);
+    await requestCode(tester);
     // The sixth digit sends it - no button to find (21 Oct 2026).
     await tester.enterText(find.byType(TextField), '111111');
     await tester.pumpAndSettle();
 
     expect(find.text("That code didn't match. 2 left."), findsOneWidget);
+  });
+
+  testWidgets('the agree box stays locked until the notice is read to its end', (tester) async {
+    final api = FakeCrayApi(salon: fakeSalon());
+    await pump(tester, api);
+    await enterCode(tester, 'CRAY-22335S');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    final agree = find.widgetWithText(CheckboxListTile, 'I have read the notice and agree to the Terms of Service');
+    await scrollTo(tester, agree);
+    expect(tester.widget<CheckboxListTile>(agree).onChanged, isNull,
+        reason: 'locked before the notice has been read');
+    expect(find.text('Read the notice to the end first'), findsOneWidget);
+
+    await openNotice(tester);
+    expect(find.text('Scroll to the end of the notice to continue.'), findsOneWidget);
+    await readToEnd(tester);
+    expect(find.text("You've read it all. You can tick the box now."), findsOneWidget);
+    await openNotice(tester); // folded away again
+    await scrollTo(tester, agree);
+    expect(tester.widget<CheckboxListTile>(agree).onChanged, isNotNull);
+    expect(tester.widget<CheckboxListTile>(agree).value, isFalse, reason: 'never ticked for anyone');
+
+    // And no code is sent until it is ticked.
+    await answerAdult(tester);
+    await scrollTo(tester, find.byType(TextField).last);
+    await tester.enterText(find.byType(TextField).last, '8114325023');
+    await requestCode(tester);
+    expect(api.sentTo, isEmpty);
+    expect(find.text('Please open the privacy notice, read it to the end and tick the box.'),
+        findsOneWidget);
+  });
+
+  testWidgets('owners and staff have their own door, and their own account', (tester) async {
+    final api = FakeCrayApi(salon: fakeSalon())..outcome = LoginOutcome.staff;
+    await pump(tester, api);
+    await tapBelow(tester, find.text('Salon owner or staff? Sign in here'));
+    expect(find.text('Staff sign-in'), findsOneWidget);
+
+    await enterCode(tester, 'CRAY-22335S');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    // Their work number - no customer notice or age question to agree to.
+    expect(find.text('Your work number'), findsOneWidget);
+    expect(find.text('Privacy notice and terms'), findsNothing);
+
+    await scrollTo(tester, find.byType(TextField));
+    await tester.enterText(find.byType(TextField), '8114325023');
+    await requestCode(tester);
+    await tester.enterText(find.byType(TextField), '573649');
+    await tester.pumpAndSettle();
+
+    expect(api.verifications.single['as'], 'staff');
+    expect(api.verifications.single['age'], isNull);
+  });
+
+  testWidgets('a number that is not a login is told so at the staff door', (tester) async {
+    final api = FakeCrayApi(salon: fakeSalon())
+      ..verifyError = const CrayApiException(CrayErrorKind.forbidden);
+    await pump(tester, api);
+    await tapBelow(tester, find.text('Salon owner or staff? Sign in here'));
+    await enterCode(tester, 'CRAY-22335S');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.byType(TextField));
+    await tester.enterText(find.byType(TextField), '8114325023');
+    await requestCode(tester);
+    await tester.enterText(find.byType(TextField), '573649');
+    await tester.pumpAndSettle();
+    expect(find.textContaining("This number isn't a login at this salon"), findsOneWidget);
   });
 }

@@ -449,6 +449,19 @@ Four things that are easy to get wrong and expensive to discover later:
   hoisted out of the per-row loop.
 - **`DELETE` policies exist for almost nothing.** Statuses, not deletes (PRD §8.4).
 
+### 5.3a Two doors, two accounts (0121, 27 Oct 2026)
+
+One phone number can be both a salon's login (owner, manager, stylist) and a customer - of the same
+salon or another. They are **separate Supabase accounts**: `auth_identities` is keyed on
+`(phone_hash, kind)` with `kind in ('customer','staff')`, and the app says which door it came
+through (`otp-verify { as }` -> `otp_choose_role` on the challenge before `otp_complete`). The staff
+account is linked only to `public.users`, the customer account only to `public.customers`, so the
+claims hook never has to choose and nothing about one role is reachable from the other's session.
+The staff door refuses a number the salon has not added (`not_staff`) and creates nothing; the
+customer door never looks at `users`. An app that does not say (older builds) keeps the old rule -
+staff first - so no sign-in changed under anyone. **Binding is untouched**: one number, one customer
+binding (RULES 4). Gates: `identity/login_as_test.sql` and its control.
+
 ### 5.4 Exclusive binding and the support-only transfer (D6) — the mechanism
 
 > **One phone number has exactly one *active* salon binding.** Enforced by a global constraint,
@@ -849,8 +862,9 @@ alter table public.bookings
 in it is not free.
 
 **Start code (0084).** `public.booking_start_codes` holds one 4-digit CSPRNG code per booking, RLS
-forced with **no policies** — only `my_visits_today()` (the customer, for their own booking) and
-`start_service()` (the check) reach it, both SECURITY DEFINER. Five wrong guesses lock it.
+forced with **no policies** — only `my_visits_today()` and `my_start_code(booking)` (the
+customer, for their own booking - the second from the moment of booking, 0121) and
+`start_service()` (the check) reach it, all SECURITY DEFINER. Five wrong guesses lock it.
 Wrong guesses are counted on the code row; every answer, refusals included, is stored against
 its action id in `idempotency_keys`, so a replayed wrong guess costs nothing. `bookings.start_method` / `start_note` record how every service started.
 

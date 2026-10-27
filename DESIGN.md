@@ -451,6 +451,15 @@ Motion exists to explain a change in state — where something came from, or wha
 
 All of it honours reduced motion: slides and scales become a 100ms fade.
 
+**27 Oct 2026.** *Colourful icons*: every action tile and menu row has its own colour from a
+**fixed** palette (`core/theme/icon_palette.dart`) - indigo Book, green Add money, orange
+Bookings, teal Bills, pink Refer, violet Birthday, blue Profile, slate Your data, amber Search -
+the same in every salon, never the brand, a deep shade in light mode and a light one in dark, the
+key or well behind washed 14% with it. Each tone is asserted at 3:1 on its key and its well, both
+modes (`button_contrast_test`). *Appearance*: Light, Dark, or as the phone is set - the
+customer's choice on Me (the owner's on More), kept on the phone; both themes come from the
+salon's published tokens.
+
 **Taken from the food and grocery apps, and left there (21 Oct 2026).** Copied: the order list,
 the order tracker, the "placed!" moment, the pinned search with rolling hints, the cart bar,
 sideways filter chips, haptics. **Not copied**, because a rule here forbids it: shimmer

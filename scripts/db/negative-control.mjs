@@ -444,6 +444,28 @@ const ANNOUNCEMENT_CANARY = `
 `;
 const ANNOUNCEMENT_MUST_FAIL = [/only the live announcement is readable/];
 
+// 0121: staff and customer are separate accounts. Make the login ignore the
+// door it came through and the owner's customer login reuses the staff one.
+const LOGIN_AS_TEST = 'supabase/tests/identity/login_as_test.sql';
+const LOGIN_AS_CANARY = `
+  create or replace function app.login_kind(p_challenge_id uuid)
+  returns text language sql stable security definer set search_path = '' as $$
+    select case when exists (select 1 from public.users u, public.otp_challenges c
+                              where c.id = p_challenge_id and u.salon_id = c.salon_id
+                                and u.phone_hash = c.phone_hash and u.active)
+                then 'staff' else 'customer' end
+  $$;
+`;
+const LOGIN_AS_MUST_FAIL = [/separate one/];
+
+// 0121: a banner image must be in the salon's own folder of the brand bucket.
+const BANNERS_TEST = 'supabase/tests/app/banners_test.sql';
+const BANNER_CANARY = `
+  create or replace function app.banner_url_ok(p_salon uuid, p_url text)
+  returns boolean language sql immutable set search_path = '' as $$ select true $$;
+`;
+const BANNER_MUST_FAIL = [/another salon's folder/, /nor any URL at all/];
+
 const BILLING_TEST = 'supabase/tests/billing/billing_test.sql';
 const GRACE_CANARY = `
   do $canary$
@@ -753,6 +775,18 @@ try {
       APP_CONFIG_TEST,
       ANNOUNCEMENT_CANARY,
       ANNOUNCEMENT_MUST_FAIL,
+    ),
+    await check(
+      'login as / a customer login that reuses the staff account',
+      LOGIN_AS_TEST,
+      LOGIN_AS_CANARY,
+      LOGIN_AS_MUST_FAIL,
+    ),
+    await check(
+      'banners / a banner image accepted from anywhere',
+      BANNERS_TEST,
+      BANNER_CANARY,
+      BANNER_MUST_FAIL,
     ),
     await check(
       'billing / a salon_writable that ignores a lapsed subscription',

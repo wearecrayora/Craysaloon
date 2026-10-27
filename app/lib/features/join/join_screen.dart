@@ -304,6 +304,8 @@ String? problemText(BuildContext context, JoinProblem problem) {
     JoinProblem.accountConflict => l10n.otpAccountConflict,
     JoinProblem.ageRequired => l10n.joinAgeRequired,
     JoinProblem.guardianRequired => l10n.joinGuardianRequired,
+    JoinProblem.noticeRequired => l10n.noticeRequired,
+    JoinProblem.notStaff => l10n.staffNotAdded,
     JoinProblem.generic => l10n.joinGenericError,
   };
 }
@@ -376,12 +378,23 @@ class _CodeStepState extends ConsumerState<_CodeStep> {
           onPressed: state.busy ? null : () => notifier.submitCode(_controller.text),
           child: Text(state.busy ? '…' : l10n.joinContinue),
         ),
+        const SizedBox(height: 4),
+        // The other door (0121): owners and staff sign in to their own
+        // account, separate from any customer account on the same number.
+        TextButton.icon(
+          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          onPressed: state.busy ? null : () => notifier.useStaffDoor(!state.staff),
+          icon: Icon(state.staff ? Icons.person_outline : Icons.storefront_outlined),
+          label: Text(state.staff ? l10n.staffDoorBack : l10n.staffDoorLink),
+        ),
       ],
       children: [
         const _Photo(asset: 'assets/images/salon_bright.jpg', height: 220),
-        _gutter(Appear(child: Text(l10n.joinTitle, style: text.headlineMedium))),
+        _gutter(Appear(
+          child: Text(state.staff ? l10n.staffDoorTitle : l10n.joinTitle, style: text.headlineMedium),
+        )),
         const SizedBox(height: 8),
-        _gutter(Text(l10n.joinIntro, style: text.bodyMedium)),
+        _gutter(Text(state.staff ? l10n.staffDoorIntro : l10n.joinIntro, style: text.bodyMedium)),
         const SizedBox(height: 24),
         // Scanning is the fast path; typing is the one that always works. Both
         // are offered, and a refused camera lands back here rather than in a
@@ -548,16 +561,22 @@ class _ConfirmStep extends ConsumerWidget {
           child: Align(alignment: Alignment.centerLeft, child: SalonMark(size: 72)),
         ),
         const SizedBox(height: 16),
-        Text(l10n.joinConfirmTitle(salon.displayName), style: text.headlineMedium),
-        const SizedBox(height: 16),
-        // What the app does for them - only what exists (no unsupported claims).
-        _Perk(icon: Icons.event_available_outlined, text: l10n.joinPerkBook),
-        _Perk(icon: Icons.account_balance_wallet_outlined, text: l10n.joinPerkWallet),
-        _Perk(icon: Icons.notifications_active_outlined, text: l10n.joinPerkRemind),
-        const SizedBox(height: 16),
-        // The licensing boundary, said plainly before anyone commits: credit is
-        // redeemable only at the issuing salon (RULES 2).
-        Text(l10n.joinConfirmBody, style: text.bodyMedium),
+        if (state.staff) ...[
+          Text(l10n.staffConfirmTitle(salon.displayName), style: text.headlineMedium),
+          const SizedBox(height: 12),
+          Text(l10n.staffConfirmBody, style: text.bodyMedium),
+        ] else ...[
+          Text(l10n.joinConfirmTitle(salon.displayName), style: text.headlineMedium),
+          const SizedBox(height: 16),
+          // What the app does for them - only what exists (no unsupported claims).
+          _Perk(icon: Icons.event_available_outlined, text: l10n.joinPerkBook),
+          _Perk(icon: Icons.account_balance_wallet_outlined, text: l10n.joinPerkWallet),
+          _Perk(icon: Icons.notifications_active_outlined, text: l10n.joinPerkRemind),
+          const SizedBox(height: 16),
+          // The licensing boundary, said plainly before anyone commits: credit
+          // is redeemable only at the issuing salon (RULES 2).
+          Text(l10n.joinConfirmBody, style: text.bodyMedium),
+        ],
       ],
     );
   }
@@ -609,6 +628,25 @@ class _PhoneStepState extends ConsumerState<_PhoneStep> {
     final text = Theme.of(context).textTheme;
     final state = ref.watch(joinControllerProvider);
     final notifier = ref.read(joinControllerProvider.notifier);
+    final staff = state.staff;
+
+    final phoneField = TextField(
+      controller: _controller,
+      // NOT autofocused: focus would scroll past the notice (DPDP s.5).
+      keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.go,
+      autofillHints: const [AutofillHints.telephoneNumberNational],
+      decoration: InputDecoration(
+        hintText: l10n.phoneHint,
+        prefixIcon: const Icon(Icons.smartphone_outlined),
+        prefixText: '+91 ',
+      ),
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(10),
+      ],
+      onSubmitted: notifier.submitPhone,
+    );
 
     return _StepFrame(
       progress: 1,
@@ -618,83 +656,239 @@ class _PhoneStepState extends ConsumerState<_PhoneStep> {
           child: Text(state.busy ? '…' : l10n.joinStart),
         ),
       ],
-      children: [
-        Text(l10n.phoneTitle, style: text.headlineSmall),
-        const SizedBox(height: 4),
-        Text(l10n.phoneSub, style: text.bodyMedium),
-        const SizedBox(height: 16),
-        // The notice comes FIRST, then the number and the boxes together:
-        // consent without notice is not consent (DPDP s.5, RULES 11.6a), and a
-        // notice wedged between the field and the button is a wall someone
-        // scrolls past twice. It names the salon as the Data Fiduciary and
-        // carries the salon's own privacy contact, which the pre-auth lookup
-        // published for exactly this moment - nobody has an account yet.
-        ConsentNotice(
-          salonName: state.salon?.displayName ?? '',
-          grievance: state.salon?.grievance,
-        ),
-        const SizedBox(height: 16),
-        // Age, before anything is sent (0110, DPDP s.9). Nothing pre-selected:
-        // the person says which, and under 18 brings a parent or guardian in.
-        const _AgeQuestion(),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _controller,
-          // NOT autofocused, unlike the code and OTP fields. Focus scrolls the
-          // field into view, which would carry the customer straight past the
-          // notice above it - and a notice nobody is shown is not a notice
-          // (DPDP s.5). They tap the field when they have read enough.
-          keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.go,
-          autofillHints: const [AutofillHints.telephoneNumberNational],
-          decoration: InputDecoration(
-            hintText: l10n.phoneHint,
-            prefixIcon: const Icon(Icons.smartphone_outlined),
-            prefixText: '+91 ',
+      children: staff
+          // The salon's own people: their number, nothing else to agree to
+          // here - they are not joining as customers (0121).
+          ? [
+              Text(l10n.staffPhoneTitle, style: text.headlineSmall),
+              const SizedBox(height: 4),
+              Text(l10n.staffPhoneSub(state.salon?.displayName ?? ''), style: text.bodyMedium),
+              const SizedBox(height: 16),
+              phoneField,
+              _Guide(l10n.phoneGuide, icon: Icons.sms_outlined),
+              _Problem(state.problem),
+            ]
+          : [
+              Text(l10n.phoneTitle, style: text.headlineSmall),
+              const SizedBox(height: 4),
+              Text(l10n.phoneSub, style: text.bodyMedium),
+              const SizedBox(height: 16),
+              // The notice comes first, folded into one card so the page is
+              // not a wall - but it must be opened and read to its end before
+              // it can be agreed to (DPDP s.5, RULES 11.6a).
+              _NoticeGate(
+                salonName: state.salon?.displayName ?? '',
+                grievance: state.salon?.grievance,
+              ),
+              const SizedBox(height: 16),
+              // Age, before anything is sent (0110, DPDP s.9). Nothing
+              // pre-selected.
+              const _AgeQuestion(),
+              const SizedBox(height: 16),
+              phoneField,
+              _Guide(l10n.phoneGuide, icon: Icons.sms_outlined),
+              const SizedBox(height: 8),
+              // Service messages ARE the service: stated, not asked for.
+              // Marketing is asked for, separately, and starts off (RULES 11).
+              Text(l10n.phoneServiceNote, style: text.bodySmall),
+              // A child is never asked (DPDP s.9) - the box is not offered.
+              if (state.adult != false)
+                CheckboxListTile(
+                  value: state.promotional,
+                  onChanged: (v) => notifier.setPromotional(v ?? false),
+                  title: Text(l10n.phoneConsentPromotional),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(l10n.joinMinorNoOffers, style: text.bodySmall),
+                ),
+              // WhatsApp offers are not asked for while the paid channels are
+              // off (0108): consent to a channel nothing uses is for nothing.
+              if (kWhatsappOffers && state.adult != false)
+                CheckboxListTile(
+                  value: state.whatsapp,
+                  onChanged: state.promotional ? (v) => notifier.setWhatsapp(v ?? false) : null,
+                  title: Text(l10n.phoneConsentWhatsapp),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+              _Problem(state.problem),
+            ],
+    );
+  }
+}
+
+/// The privacy notice and the terms, folded into one card (27 Oct 2026).
+///
+/// Tap to open: the notice scrolls in a box with "scroll to the end" said
+/// plainly under it, and the agree box stays locked until the end has been
+/// reached - so agreeing means having been shown it all, which is what DPDP
+/// s.5 asks of a notice. Nothing is ticked for anyone.
+class _NoticeGate extends ConsumerStatefulWidget {
+  const _NoticeGate({required this.salonName, required this.grievance});
+
+  final String salonName;
+  final GrievanceContact? grievance;
+
+  @override
+  ConsumerState<_NoticeGate> createState() => _NoticeGateState();
+}
+
+class _NoticeGateState extends ConsumerState<_NoticeGate> {
+  final _scroll = ScrollController();
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_check);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// At the end - or nothing to scroll, on a tall screen or large text.
+  void _check() {
+    if (!_scroll.hasClients) return;
+    final p = _scroll.position;
+    if (p.maxScrollExtent - p.pixels <= 16) {
+      ref.read(joinControllerProvider.notifier).markNoticeRead();
+    }
+  }
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    if (_open) WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final g = CrayGlass.of(context);
+    final state = ref.watch(joinControllerProvider);
+    final notifier = ref.read(joinControllerProvider.notifier);
+    final read = state.noticeRead;
+
+    return GlassPanel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Pressable(
+            onTap: _toggle,
+            scale: 0.99,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              child: Row(
+                children: [
+                  Icon(
+                    state.noticeAccepted ? Icons.verified_user : Icons.policy_outlined,
+                    color: state.noticeAccepted ? g.success : g.ink,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.noticeGateTitle, style: text.titleMedium),
+                        Text(
+                          state.noticeAccepted ? l10n.noticeGateDone : l10n.noticeGateSub,
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(_open ? Icons.expand_less : Icons.expand_more),
+                ],
+              ),
+            ),
           ),
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(10),
-          ],
-          onSubmitted: notifier.submitPhone,
-        ),
-        _Guide(l10n.phoneGuide, icon: Icons.sms_outlined),
-        const SizedBox(height: 16),
-        // Service messages ARE the service: they are stated, not asked for.
-        // Marketing is asked for, separately, and starts off (RULES 11).
-        Text(l10n.phoneServiceNote, style: text.bodySmall),
-        // A child is never asked (DPDP s.9) - the box is not offered at all.
-        if (state.adult != false)
+          AnimatedSize(
+            duration: Motion.of(context, Motion.standard),
+            curve: Motion.enter,
+            alignment: Alignment.topCenter,
+            child: !_open
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // The notice itself, in a box of its own that scrolls.
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: g.sunken,
+                            borderRadius: BorderRadius.circular(g.radius),
+                            border: Border.all(color: g.line),
+                          ),
+                          child: SizedBox(
+                            height: 300,
+                            child: Scrollbar(
+                              controller: _scroll,
+                              thumbVisibility: true,
+                              child: SingleChildScrollView(
+                                controller: _scroll,
+                                padding: const EdgeInsets.all(8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    ConsentNotice(
+                                      salonName: widget.salonName,
+                                      grievance: widget.grievance,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(l10n.joinTermsLine, style: text.bodyMedium),
+                                    NoticeLink(
+                                      label: l10n.linkTerms,
+                                      url: sitePageFor('terms', Localizations.localeOf(context)),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(l10n.noticeEnd, style: text.labelMedium),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // Said plainly: why the box below is not tickable yet.
+                        Row(
+                          children: [
+                            Icon(
+                              read ? Icons.check_circle : Icons.south,
+                              size: 18,
+                              color: read ? g.success : scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                read ? l10n.noticeReadAll : l10n.noticeScrollHint,
+                                style: text.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
           CheckboxListTile(
-            value: state.promotional,
-            onChanged: (v) => notifier.setPromotional(v ?? false),
-            title: Text(l10n.phoneConsentPromotional),
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(l10n.joinMinorNoOffers, style: text.bodySmall),
-          ),
-        // WhatsApp offers are not asked for while the paid channels are off
-        // (0108): consent to a channel nothing uses is consent for nothing.
-        if (kWhatsappOffers && state.adult != false)
-          CheckboxListTile(
-            value: state.whatsapp,
-            onChanged: state.promotional ? (v) => notifier.setWhatsapp(v ?? false) : null,
-            title: Text(l10n.phoneConsentWhatsapp),
-            contentPadding: EdgeInsets.zero,
+            value: state.noticeAccepted,
+            onChanged: read ? (v) => notifier.setNoticeAccepted(v ?? false) : null,
+            title: Text(l10n.noticeAgree),
+            subtitle: read ? null : Text(l10n.noticeAgreeLocked),
             controlAffinity: ListTileControlAffinity.leading,
           ),
-        _Problem(state.problem),
-        const SizedBox(height: 8),
-        Text(l10n.joinTermsLine, style: text.bodySmall),
-        NoticeLink(
-          label: l10n.linkTerms,
-          url: sitePageFor('terms', Localizations.localeOf(context)),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

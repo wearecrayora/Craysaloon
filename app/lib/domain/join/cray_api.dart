@@ -187,6 +187,9 @@ abstract interface class CrayApi {
     bool promotional = false,
     bool whatsapp = false,
     AgeDeclaration? age,
+    /// 'customer' or 'staff' - which door, so which account (0121). Null is
+    /// an older caller: the server keeps the old rule, staff first.
+    String? loginAs,
   });
 
   /// The signed-in caller's OWN salon, as currently published: name, branding

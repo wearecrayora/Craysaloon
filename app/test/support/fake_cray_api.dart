@@ -80,9 +80,11 @@ class FakeCrayApi implements CrayApi {
     bool promotional = false,
     bool whatsapp = false,
     AgeDeclaration? age,
+    String? loginAs,
   }) async {
     verifications.add({
       'challenge_id': challengeId,
+      'as': loginAs,
       'promotional': promotional,
       'whatsapp': whatsapp,
       'age': age?.toJson(),

@@ -2167,6 +2167,224 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get kindOther => 'और';
+
+  @override
+  String get staffDoorLink => 'सैलून मालिक या स्टाफ़? यहाँ साइन इन करें';
+
+  @override
+  String get staffDoorBack => 'स्टाफ़ नहीं हैं? ग्राहक के रूप में साइन इन करें';
+
+  @override
+  String get staffDoorTitle => 'स्टाफ़ साइन-इन';
+
+  @override
+  String get staffDoorIntro =>
+      'सैलून के मालिक, मैनेजर और स्टाइलिस्ट के लिए। सैलून कोड डालें, फिर वह नंबर जो मालिक ने आपके लिए जोड़ा है।';
+
+  @override
+  String get staffPhoneTitle => 'आपका काम का नंबर';
+
+  @override
+  String staffPhoneSub(String salon) {
+    return 'वह नंबर जो $salon ने आपके लॉगिन के लिए जोड़ा है। हम आपको 6 अंकों का कोड भेजेंगे।';
+  }
+
+  @override
+  String staffConfirmTitle(String salon) {
+    return '$salon में साइन इन करें';
+  }
+
+  @override
+  String get staffConfirmBody =>
+      'आप अपने स्टाफ़ लॉगिन से साइन इन करेंगे। अगर आप यहाँ ग्राहक भी हैं, तो वह अलग खाता है - उसके लिए ग्राहक साइन-इन इस्तेमाल करें।';
+
+  @override
+  String get staffNotAdded =>
+      'यह नंबर इस सैलून का लॉगिन नहीं है। मालिक से इसे ऐप में जोड़ने को कहें, या ग्राहक के रूप में साइन इन करें।';
+
+  @override
+  String get noticeGateTitle => 'निजता सूचना और शर्तें';
+
+  @override
+  String get noticeGateSub => 'ज़रूरी - खोलने के लिए टैप करें और अंत तक पढ़ें';
+
+  @override
+  String get noticeGateDone => 'पढ़ लिया और सहमत';
+
+  @override
+  String get noticeEnd => 'सूचना का अंत';
+
+  @override
+  String get noticeScrollHint =>
+      'आगे बढ़ने के लिए सूचना के अंत तक स्क्रॉल करें।';
+
+  @override
+  String get noticeReadAll =>
+      'आपने पूरा पढ़ लिया। अब आप बॉक्स पर टिक कर सकते हैं।';
+
+  @override
+  String get noticeAgree =>
+      'मैंने सूचना पढ़ ली है और सेवा की शर्तों से सहमत हूँ';
+
+  @override
+  String get noticeAgreeLocked => 'पहले सूचना अंत तक पढ़ें';
+
+  @override
+  String get noticeRequired =>
+      'कृपया निजता सूचना खोलें, अंत तक पढ़ें और बॉक्स पर टिक करें।';
+
+  @override
+  String get startCodeTitle => 'आपका स्टार्ट कोड';
+
+  @override
+  String get startCodeHow =>
+      'बैठने पर इसे अपने स्टाइलिस्ट को बताएँ - वे इसे डालकर शुरू करेंगे। इसे सिर्फ़ आप देख सकते हैं।';
+
+  @override
+  String get appearanceTitle => 'रूप';
+
+  @override
+  String get appearanceSystem => 'फ़ोन की सेटिंग के अनुसार';
+
+  @override
+  String get appearanceLight => 'हल्का';
+
+  @override
+  String get appearanceDark => 'गहरा';
+
+  @override
+  String get bannersTitle => 'बैनर';
+
+  @override
+  String get bannersSub => 'आपके ग्राहकों की होम स्क्रीन पर तस्वीरें';
+
+  @override
+  String get bannersAdd => 'बैनर जोड़ें';
+
+  @override
+  String get bannersNone =>
+      'अभी कोई बैनर नहीं। ग्राहकों का स्वागत एक तस्वीर से करने के लिए एक जोड़ें।';
+
+  @override
+  String get bannersMax =>
+      'आपके 5 बैनर हैं, जो अधिकतम है। दूसरा जोड़ने के लिए एक हटाएँ।';
+
+  @override
+  String bannersSizeTitle(int width, int height) {
+    return '$width × $height पिक्सेल अपलोड करें';
+  }
+
+  @override
+  String get bannersSizeBody =>
+      'एक चौड़ी तस्वीर, 12:5। JPG, PNG या WebP, 1.5 MB से कम। शब्द और चेहरे किनारों से दूर रखें।';
+
+  @override
+  String get bannersLive => 'दिख रहा है';
+
+  @override
+  String get bannersNotLive => 'नहीं दिख रहा';
+
+  @override
+  String get bannersEdit => 'बदलें';
+
+  @override
+  String get bannersMoveUp => 'ऊपर करें';
+
+  @override
+  String get bannersMoveDown => 'नीचे करें';
+
+  @override
+  String get bannersDelete => 'हटाएँ';
+
+  @override
+  String get bannersDeleteAsk => 'यह बैनर हटाएँ?';
+
+  @override
+  String get bannersKeep => 'रहने दें';
+
+  @override
+  String get bannersDeleted => 'बैनर हटा दिया गया';
+
+  @override
+  String get bannersTooBig => 'यह तस्वीर 1.5 MB से बड़ी है। छोटी तस्वीर चुनें।';
+
+  @override
+  String bannersShapeNote(int width, int height) {
+    return 'यह तस्वीर $width × $height है। पूर्वावलोकन के अनुसार यह कटकर फ़िट होगी - सटीक फ़िट के लिए 1200 × 500 इस्तेमाल करें।';
+  }
+
+  @override
+  String get bannersPickFirst => 'पहले एक तस्वीर चुनें।';
+
+  @override
+  String get bannersBadDates =>
+      'अंतिम तारीख़ शुरुआती तारीख़ के बाद होनी चाहिए।';
+
+  @override
+  String get bannersSaved =>
+      'बैनर सहेजा गया। ग्राहक इसे कुछ ही सेकंड में देखेंगे।';
+
+  @override
+  String get bannersChoose => 'तस्वीर चुनने के लिए टैप करें';
+
+  @override
+  String get bannersChange => 'तस्वीर बदलें';
+
+  @override
+  String get bannersTitleLabel => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get bannersTitleHint => 'जैसे दिवाली मेकओवर';
+
+  @override
+  String get bannersTitleHelp =>
+      'स्क्रीन रीडर इस्तेमाल करने वाले ग्राहकों को पढ़कर सुनाया जाता है।';
+
+  @override
+  String get bannersActionLabel => 'टैप करने पर खोलें';
+
+  @override
+  String get bannersShow => 'इसे दिखाएँ';
+
+  @override
+  String get bannersFromNow => 'अभी से';
+
+  @override
+  String bannersFrom(String date) {
+    return '$date से';
+  }
+
+  @override
+  String get bannersNoEnd => 'कोई अंतिम तारीख़ नहीं';
+
+  @override
+  String bannersUntil(String date) {
+    return '$date तक';
+  }
+
+  @override
+  String get bannersClearDates => 'तारीख़ें हटाएँ';
+
+  @override
+  String get bannersSave => 'बैनर सहेजें';
+
+  @override
+  String get bannerActionNone => 'कुछ नहीं';
+
+  @override
+  String get bannerActionBook => 'बुक करें';
+
+  @override
+  String get bannerActionBookings => 'मेरी बुकिंग';
+
+  @override
+  String get bannerActionWallet => 'पैसे जोड़ें';
+
+  @override
+  String get bannerActionRefer => 'रेफ़र करें और कमाएँ';
+
+  @override
+  String get bannerActionSearch => 'खोजें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -4349,4 +4567,224 @@ class AppL10nHiLatn extends AppL10nHi {
 
   @override
   String get kindOther => 'Aur';
+
+  @override
+  String get staffDoorLink => 'Salon owner ya staff? Yahan sign in karein';
+
+  @override
+  String get staffDoorBack =>
+      'Staff nahi hain? Customer ke roop mein sign in karein';
+
+  @override
+  String get staffDoorTitle => 'Staff sign-in';
+
+  @override
+  String get staffDoorIntro =>
+      'Salon ke owner, manager aur stylist ke liye. Salon code daalein, phir woh number jo owner ne aapke liye joda hai.';
+
+  @override
+  String get staffPhoneTitle => 'Aapka kaam ka number';
+
+  @override
+  String staffPhoneSub(String salon) {
+    return 'Woh number jo $salon ne aapke login ke liye joda hai. Hum aapko 6 ankon ka code bhejenge.';
+  }
+
+  @override
+  String staffConfirmTitle(String salon) {
+    return '$salon mein sign in karein';
+  }
+
+  @override
+  String get staffConfirmBody =>
+      'Aap apne staff login se sign in karenge. Agar aap yahan customer bhi hain, to woh alag account hai - uske liye customer sign-in use karein.';
+
+  @override
+  String get staffNotAdded =>
+      'Yeh number is salon ka login nahi hai. Owner se ise app mein jodne ko kahein, ya customer ke roop mein sign in karein.';
+
+  @override
+  String get noticeGateTitle => 'Privacy notice aur terms';
+
+  @override
+  String get noticeGateSub =>
+      'Zaroori - kholne ke liye tap karein aur ant tak padhein';
+
+  @override
+  String get noticeGateDone => 'Padh liya aur sahmat';
+
+  @override
+  String get noticeEnd => 'Notice ka ant';
+
+  @override
+  String get noticeScrollHint =>
+      'Aage badhne ke liye notice ke ant tak scroll karein.';
+
+  @override
+  String get noticeReadAll =>
+      'Aapne poora padh liya. Ab aap box par tick kar sakte hain.';
+
+  @override
+  String get noticeAgree =>
+      'Maine notice padh li hai aur Terms of Service se sahmat hoon';
+
+  @override
+  String get noticeAgreeLocked => 'Pehle notice ant tak padhein';
+
+  @override
+  String get noticeRequired =>
+      'Kripya privacy notice kholein, ant tak padhein aur box par tick karein.';
+
+  @override
+  String get startCodeTitle => 'Aapka start code';
+
+  @override
+  String get startCodeHow =>
+      'Baithne par ise apne stylist ko batayein - woh ise daal kar shuru karenge. Ise sirf aap dekh sakte hain.';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceSystem => 'Phone ki setting ke anusaar';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get bannersTitle => 'Banners';
+
+  @override
+  String get bannersSub => 'Aapke customers ki home screen par tasveerein';
+
+  @override
+  String get bannersAdd => 'Banner jodein';
+
+  @override
+  String get bannersNone =>
+      'Abhi koi banner nahi. Customers ka swagat ek tasveer se karne ke liye ek jodein.';
+
+  @override
+  String get bannersMax =>
+      'Aapke 5 banner hain, jo adhiktam hai. Doosra jodne ke liye ek hatayein.';
+
+  @override
+  String bannersSizeTitle(int width, int height) {
+    return '$width × $height pixel upload karein';
+  }
+
+  @override
+  String get bannersSizeBody =>
+      'Ek chaudi tasveer, 12:5. JPG, PNG ya WebP, 1.5 MB se kam. Shabd aur chehre kinaaron se door rakhein.';
+
+  @override
+  String get bannersLive => 'Dikh raha hai';
+
+  @override
+  String get bannersNotLive => 'Nahi dikh raha';
+
+  @override
+  String get bannersEdit => 'Badlein';
+
+  @override
+  String get bannersMoveUp => 'Upar karein';
+
+  @override
+  String get bannersMoveDown => 'Neeche karein';
+
+  @override
+  String get bannersDelete => 'Hatayein';
+
+  @override
+  String get bannersDeleteAsk => 'Yeh banner hatayein?';
+
+  @override
+  String get bannersKeep => 'Rehne dein';
+
+  @override
+  String get bannersDeleted => 'Banner hata diya gaya';
+
+  @override
+  String get bannersTooBig =>
+      'Yeh tasveer 1.5 MB se badi hai. Chhoti tasveer chunein.';
+
+  @override
+  String bannersShapeNote(int width, int height) {
+    return 'Yeh tasveer $width × $height hai. Preview ke anusaar yeh katkar fit hogi - perfect fit ke liye 1200 × 500 use karein.';
+  }
+
+  @override
+  String get bannersPickFirst => 'Pehle ek tasveer chunein.';
+
+  @override
+  String get bannersBadDates => 'End date start date ke baad honi chahiye.';
+
+  @override
+  String get bannersSaved =>
+      'Banner save ho gaya. Customers ise kuch hi second mein dekhenge.';
+
+  @override
+  String get bannersChoose => 'Tasveer chunne ke liye tap karein';
+
+  @override
+  String get bannersChange => 'Tasveer badlein';
+
+  @override
+  String get bannersTitleLabel => 'Vivaran (optional)';
+
+  @override
+  String get bannersTitleHint => 'Jaise Diwali makeover';
+
+  @override
+  String get bannersTitleHelp =>
+      'Screen reader use karne wale customers ko padhkar sunaya jaata hai.';
+
+  @override
+  String get bannersActionLabel => 'Tap karne par kholein';
+
+  @override
+  String get bannersShow => 'Ise dikhayein';
+
+  @override
+  String get bannersFromNow => 'Abhi se';
+
+  @override
+  String bannersFrom(String date) {
+    return '$date se';
+  }
+
+  @override
+  String get bannersNoEnd => 'Koi end date nahi';
+
+  @override
+  String bannersUntil(String date) {
+    return '$date tak';
+  }
+
+  @override
+  String get bannersClearDates => 'Dates hatayein';
+
+  @override
+  String get bannersSave => 'Banner save karein';
+
+  @override
+  String get bannerActionNone => 'Kuch nahi';
+
+  @override
+  String get bannerActionBook => 'Book';
+
+  @override
+  String get bannerActionBookings => 'Meri bookings';
+
+  @override
+  String get bannerActionWallet => 'Paise jodein';
+
+  @override
+  String get bannerActionRefer => 'Refer & Earn';
+
+  @override
+  String get bannerActionSearch => 'Khojein';
 }

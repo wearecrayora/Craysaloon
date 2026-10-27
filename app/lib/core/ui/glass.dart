@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../theme/cray_glass.dart';
+import '../theme/icon_palette.dart';
 
 /// The background behind every screen: a clean warm-grey gradient with soft
 /// washes of the salon's own primary (top-left) and accent (right) - its
@@ -125,15 +126,19 @@ class GlassPanel extends StatelessWidget {
 /// along its top edge, as light falls into a hollow. For the small squares
 /// icons sit in on menus.
 class Sunken extends StatelessWidget {
-  const Sunken({required this.child, this.size = 40, this.radius = 12, super.key});
+  const Sunken({required this.child, this.size = 40, this.radius = 12, this.tone, super.key});
 
   final Widget child;
   final double size;
   final double radius;
 
+  /// A colour washed softly into the floor, behind a coloured icon.
+  final Color? tone;
+
   @override
   Widget build(BuildContext context) {
     final g = CrayGlass.of(context);
+    final floor = tone == null ? g.sunken : toneWash(g.sunken, tone!);
     return Container(
       width: size,
       height: size,
@@ -143,7 +148,7 @@ class Sunken extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.lerp(g.sunken, g.shadow, 0.35)!, g.sunken, g.sunken],
+          colors: [Color.lerp(floor, g.shadow, 0.35)!, floor, floor],
           stops: const [0, 0.35, 1],
         ),
         border: Border.all(color: g.line),
@@ -165,6 +170,7 @@ class RaisedKey extends StatelessWidget {
     this.pressed = false,
     this.size = 56,
     this.radius,
+    this.tone,
     super.key,
   });
 
@@ -172,6 +178,9 @@ class RaisedKey extends StatelessWidget {
   final bool pressed;
   final double size;
   final double? radius;
+
+  /// A colour washed softly into the key's face, behind a coloured icon.
+  final Color? tone;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +193,15 @@ class RaisedKey extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: pressed ? g.pressedFace : g.face,
+        gradient: tone == null
+            ? (pressed ? g.pressedFace : g.face)
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: pressed
+                    ? [toneWash(g.sunken, tone!), toneWash(g.card, tone!)]
+                    : [toneWash(g.cardTop, tone!), toneWash(g.card, tone!)],
+              ),
         borderRadius: BorderRadius.circular(radius ?? g.radius + 4),
         border: Border.all(color: g.line),
         boxShadow: pressed ? g.pressedShadows : g.shadows,

@@ -5,9 +5,15 @@
 // issues a Supabase session.
 //
 //   POST { challenge_id, code, consents?: { promotional?, whatsapp? },
-//          age?: { adult, guardian_name?, guardian_confirms? } }
+//          age?: { adult, guardian_name?, guardian_confirms? },
+//          as?: 'customer' | 'staff' }
 //     ->  200 { outcome, access_token, refresh_token, ... }
-//     ->  409 already_bound | account_conflict,  403 salon_unavailable
+//     ->  409 already_bound | account_conflict,  403 salon_unavailable | not_staff
+//
+// `as` (0121) is the door the person came through: the customer join, or
+// "Sign in as salon owner / staff". Each is a SEPARATE account, so an owner can
+// also be a customer without the two roles sharing anything. Missing (an older
+// app) keeps the old rule: staff first.
 //
 // The client names neither the phone nor the salon. Both come from the
 // challenge the server issued, so a code cannot be checked against a
@@ -27,8 +33,10 @@ serve('otp', 'otp-verify', async (req) => {
   let code: unknown;
   let rawConsents: unknown;
   let rawAge: unknown;
+  let rawAs: unknown;
   try {
-    ({ challenge_id: challengeId, code, consents: rawConsents, age: rawAge } = await req.json());
+    ({ challenge_id: challengeId, code, consents: rawConsents, age: rawAge, as: rawAs } =
+      await req.json());
   } catch {
     return json(400, { error: 'invalid_request' });
   }
@@ -62,6 +70,8 @@ serve('otp', 'otp-verify', async (req) => {
   if (typeof code !== 'string' || !CODE.test(code)) {
     return json(400, { error: 'wrong_code' });
   }
+
+  const loginAs = rawAs === 'staff' || rawAs === 'customer' ? rawAs : 'auto';
 
   const db = admin();
 
@@ -100,8 +110,18 @@ serve('otp', 'otp-verify', async (req) => {
     return json(400, { error: 'wrong_code', attempts_left: att.attempts_left });
   }
 
-  // 3. Message Central confirmed. Consume the challenge - a second completion
-  //    of the same verification must never produce a second session.
+  // 3. Message Central confirmed. Which door this login came through decides
+  //    which account it signs into (0121) - recorded on the challenge before
+  //    it is consumed. Then consume it: a second completion of the same
+  //    verification must never produce a second session.
+  const { error: roleErr } = await db.rpc('otp_choose_role', {
+    p_challenge_id: challengeId,
+    p_as: loginAs,
+  });
+  if (roleErr) {
+    await alert('otp_choose_role_failed', { salon_id: att.salon_id });
+    return json(500, { error: 'internal' });
+  }
   const { data: done } = await db.rpc('otp_complete', { p_challenge_id: challengeId });
   if (!done?.ok) return json(400, { error: 'expired' });
 
@@ -159,6 +179,10 @@ serve('otp', 'otp-verify', async (req) => {
         return json(409, { error: 'already_bound' });
       case 'salon_unavailable':
         return json(403, { error: 'salon_unavailable' });
+      case 'not_staff':
+        // The staff door, with a number this salon has not added as a login.
+        // Nothing was created: the person can use the customer door instead.
+        return json(403, { error: 'not_staff' });
       default:
         await alert('otp_refused_account_conflict', { salon_id: done.salon_id });
         return json(409, { error: 'account_conflict' });

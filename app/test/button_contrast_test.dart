@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:craysalon/core/theme/brand_theme.dart';
 import 'package:craysalon/core/theme/brand_tokens.dart';
+import 'package:craysalon/core/theme/icon_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,5 +91,27 @@ void main() {
         expect(failures, isEmpty, reason: failures.join('\n'));
       });
     }
+  }
+
+  // The icon colours (27 Oct 2026): every tone, on the key and in the well it
+  // is washed into, light and dark - 3:1 for an icon (WCAG 1.4.11). Fixed
+  // colours, so one brand stands for all: the faces are the chassis's own.
+  for (final brightness in Brightness.values) {
+    test('every icon tone reads on its key and in its well (${brightness.name})', () {
+      final t = BrandTokens.fromPublished(publishedBranding(), brightness: brightness)!;
+      final failures = <String>[];
+      for (final tone in IconTone.values) {
+        final c = toneColor(tone, brightness);
+        for (final (where, surface) in [
+          ('key top', toneWash(t.cardTop, c)),
+          ('key foot', toneWash(t.glassCard, c)),
+          ('well', toneWash(t.sunken, c)),
+        ]) {
+          final r = contrast(c, surface);
+          if (r < 3) failures.add('${tone.name} on its $where: ${r.toStringAsFixed(2)}:1');
+        }
+      }
+      expect(failures, isEmpty, reason: failures.join('\n'));
+    });
   }
 }

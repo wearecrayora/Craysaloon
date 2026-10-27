@@ -67,6 +67,9 @@ void main() {
     await pump(tester, api);
 
     // They are already on the confirmation screen for Alpha.
+    await tester.scrollUntilVisible(find.byType(TextField), 120,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'CRAY-AAAQQQ');
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();

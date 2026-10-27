@@ -153,6 +153,42 @@ class LocaleNotifier extends Notifier<Locale> {
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
 
+/// Light, dark, or the phone's own setting (27 Oct 2026) - the customer's
+/// choice, kept on the phone. Both themes come from the salon's published
+/// tokens, so either way it stays the salon's app.
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const _key = 'cray.theme_mode';
+
+  @override
+  ThemeMode build() {
+    _restore();
+    return ThemeMode.system;
+  }
+
+  bool _chosen = false;
+
+  Future<void> _restore() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_key);
+      final mode = ThemeMode.values.where((m) => m.name == saved).firstOrNull;
+      if (mode != null && !_chosen) state = mode;
+    } catch (_) {
+      // No storage: the phone's own setting.
+    }
+  }
+
+  void select(ThemeMode mode) {
+    _chosen = true;
+    state = mode;
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setString(_key, mode.name))
+        .catchError((Object _) => false);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+
 class CraySalonApp extends ConsumerWidget {
   const CraySalonApp({super.key});
 
@@ -179,6 +215,7 @@ class CraySalonApp extends ConsumerWidget {
       supportedLocales: AppL10n.supportedLocales,
       theme: brandTheme(tokensFor(Brightness.light)),
       darkTheme: brandTheme(tokensFor(Brightness.dark)),
+      themeMode: ref.watch(themeModeProvider),
       // The shell comes from app_role: the join flow when there is no salon, the
       // customer's salon when there is, the owner's shell for staff (ARCH 9.1).
       routerConfig: ref.watch(routerProvider),

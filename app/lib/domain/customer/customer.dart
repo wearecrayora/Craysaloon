@@ -199,6 +199,11 @@ abstract interface class CustomerApi {
 
   Future<UpcomingBooking?> booking(String id);
 
+  /// The 4-digit code to read to the stylist, for one of the customer's own
+  /// bookings - from the moment it is booked until the service starts (0121).
+  /// Null once it has started, or for a booking that is not theirs.
+  Future<String?> myStartCode(String bookingId);
+
   /// Bookings that did not happen - cancelled, or missed - newest first, so
   /// "My bookings" can show everything in one place, as an order list does.
   Future<List<UpcomingBooking>> closedBookings({int limit = 30});

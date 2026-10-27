@@ -1,4 +1,7 @@
 import 'package:craysalon/app/providers.dart';
+import 'package:craysalon/features/banners/banners_screen.dart';
+import 'package:craysalon/features/banners/banners_providers.dart';
+import 'package:craysalon/domain/banners/banners.dart';
 import 'package:craysalon/features/app_config/app_config_providers.dart';
 import 'package:craysalon/domain/app_config/app_config.dart';
 import 'package:craysalon/core/ui/action_tile.dart';
@@ -22,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'salon_home_test.dart' show FakeNotifications, FakeShortcut;
 import 'support/fake_cray_api.dart';
 import 'support/fake_customer_api.dart';
+import 'banners_test.dart' show FakeBannersApi;
 import 'your_data_test.dart' show FakePrivacyApi;
 
 /// The 21 Oct 2026 redesign: what it promises, held.
@@ -47,6 +51,7 @@ void main() {
     FakeCustomerApi api, {
     FakePrivacyApi? privacy,
     int build = 10,
+    FakeBannersApi? banners,
   }) async {
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1;
@@ -62,6 +67,7 @@ void main() {
           salonNotificationsProvider.overrideWithValue(FakeNotifications()),
           if (privacy != null) privacyApiProvider.overrideWithValue(privacy),
           appVersionProvider.overrideWithValue(_Build(build)),
+          if (banners != null) bannersApiProvider.overrideWithValue(banners),
         ],
         child: const CraySalonApp(),
       ),
@@ -293,6 +299,51 @@ void main() {
     });
   });
 
+  group('27 Oct 2026', () {
+    testWidgets('the start code is on the booking from the moment it is made', (tester) async {
+      final soon = DateTime.now().add(const Duration(days: 4));
+      final api = FakeCustomerApi()
+        ..upcomingList = [
+          UpcomingBooking(
+            id: 'b-sat',
+            startsAt: DateTime(soon.year, soon.month, soon.day, 11),
+            endsAt: DateTime(soon.year, soon.month, soon.day, 12),
+            status: 'confirmed',
+            totalPaise: 50000,
+            serviceNames: 'Haircut',
+          ),
+        ];
+      final app = await pump(tester, api);
+      app.read(routerProvider).push('/booking/b-sat?new=1');
+      await tester.pumpAndSettle();
+      expect(find.text('Your start code'), findsOneWidget);
+      expect(find.text('4821'), findsOneWidget, reason: 'days before the visit, not only on the day');
+    });
+
+    testWidgets("light or dark is the customer's choice", (tester) async {
+      final app = await pump(tester, FakeCustomerApi());
+      app.read(routerProvider).go('/me');
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Appearance'), 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Appearance'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+      expect(Theme.of(tester.element(find.byType(NavigationBar))).brightness, Brightness.dark);
+    });
+
+    testWidgets("the salon's banners are on the customer's home", (tester) async {
+      final banners = FakeBannersApi()
+        ..list = [
+          const SalonBanner(id: 'b1', imageUrl: 'https://example.invalid/b1.jpg', title: 'Diwali looks'),
+        ];
+      await pump(tester, FakeCustomerApi(), banners: banners);
+      expect(find.byType(BannerCarousel), findsOneWidget);
+      expect(find.byType(BannerFrame), findsOneWidget);
+    });
+  });
+
   group('search and booking', () {
     testWidgets('search finds a service and books it with only that chosen', (tester) async {
       final api = FakeCustomerApi();
@@ -357,6 +408,8 @@ void main() {
           .read(joinControllerProvider.notifier);
       await join.submitCode('CRAY-22335S');
       join.confirmSalon();
+      join.markNoticeRead();
+      join.setNoticeAccepted(true);
       join.setAdult(true);
       await join.submitPhone('9812344821');
       await tester.pumpAndSettle();
