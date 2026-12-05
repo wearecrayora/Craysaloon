@@ -651,9 +651,21 @@ R2. The transaction boundary is what matters and it is already in place:
    the billing start date.
 7. Create the owner `users` row and queue the SMS invite. The owner then signs into **the same
    Android app** by OTP on that number and lands in the owner shell — there is no separate owner
-   app and no self-signup.
+   app and no in-app sign-up.
 8. Generate `join_code`, render the QR pack to R2.
 9. Write `audit_log`; emit `salon.provisioned`. The salon is left in status **`setup`**.
+
+**The second path: a paid website application (ADR-43, 0123).** The owner fills an eight-step
+form on `craysalon.crayoratech.workers.dev` (plan → verified mobile → salon → hours → services and
+stylists → logo and languages → review and consent → payment). The `salon-signup` Edge Function
+holds the only grants on the `signup_*` functions. Checkout creates an order on **Crayora's own**
+Razorpay account for the price in `public.plans`; on confirmation the function verifies the
+signature, fetches the payment from Razorpay, captures it if only authorized, and calls
+`signup_payment_confirmed`, which re-checks order, payment id and amount and then runs
+`app.provision_application` in a subtransaction: salon in `setup`, subscription (no setup fee,
+first month paid, `source 'razorpay'`), owner, services, stylists with the salon's hours, audit
+row. If that fails the application stays `paid` with `last_error`, and the console's Signups page
+retries it (`app_admin.retry_signup_provision`). Activation remains §6.3's human act.
 
 If any step fails, nothing is created — no half-provisioned tenant, no orphaned code. The
 operator sees one error and retries. **No step requires SQL, a migration, or a deploy** — that
@@ -2012,7 +2024,7 @@ invariants.
 | **ADR-02** | **Claim-based RLS for every principal, including customers** | v1.0's membership-derived customer policy | Exclusive binding (D6) makes one claim sufficient; the workaround is deleted, not adapted |
 | **ADR-15** | **Exclusivity enforced by a global `customer_identities` table with a peppered phone hash** | Unique index on `customers.phone`; application-level check | A per-tenant table cannot express a cross-tenant constraint; a plain hash is brute-forceable over a 10⁹ keyspace |
 | **ADR-16** | **`customer_identities` has RLS forced with zero policies** | A "read-only for admins" policy | The only correct tenant access to a cross-tenant table is none; access goes through `SECURITY DEFINER` functions |
-| **ADR-17** | **Provisioning is a single admin RPC, console-only** | In-app owner wizard (v1.0); operator-run SQL | The business is sales-led now, but "never touch a database" survives — and one transaction means no half-provisioned tenants |
+| **ADR-17** *(a second path added by ADR-43)* | **Provisioning is a single admin RPC, console-only** | In-app owner wizard (v1.0); operator-run SQL | The business is sales-led now, but "never touch a database" survives — and one transaction means no half-provisioned tenants |
 | **ADR-18** | **Audit written inside the same transaction as every admin mutation** | Audit as a separate call in the route handler | A separate call can be forgotten; a combined statement cannot |
 | **ADR-19** | **Per-salon secrets in Supabase Vault, write-only API** | Encrypted column with an app-held key; plaintext with tight RLS | A read API for secrets is a breach waiting to happen; the console genuinely never needs to read them back |
 | **ADR-20** | **Per-salon webhook path token; tenant resolved from the path** | One shared endpoint resolving the salon from the payload | The payload is attacker-controlled; the path token is not |
@@ -2028,7 +2040,7 @@ invariants.
 | **ADR-32** *(revised v2.6)* | **The OTP is accepted as unbrandable; salon identity on that step is carried by the app screen, not the SMS** | Inject the salon name into the OTP body; register a per-salon sender header | Neither is available: the OTP template and header belong to Message Central and cannot be changed by code. Moving the branding into the app is possible precisely because the salon code now precedes login (ADR-28) — the two decisions reinforce each other |
 | **ADR-31** | **Per-salon settlement and single-salon redeemability are treated as licensing boundaries, not design preferences** | Central collection with payouts; portable credit across salons | Central collection would make Crayora a payment aggregator needing RBI authorisation; portable credit would make the wallet a semi-closed PPI. Both are recorded here so a future "simplification" is recognised as a licensing change |
 | **ADR-28** | **Salon code before login; OTP routed to the salon by a server-side `join_intents` lookup** | Login first, then code (v2.1); pass the code as client metadata on `signInWithOtp` | Knowing the salon pre-auth is what allows the *first* OTP to come from the salon, and it brands the login screen. Resolving server-side rather than from client metadata keeps the routing untrusted-input-free — and lets us **refuse** OTP with no salon context, which removes the generic flood surface instead of merely rate-limiting it |
-| **ADR-29** *(revised v2.6)* | **Salons send OTP from their own account from day one; the platform account is a fault-only fallback** | Fail closed; stage the switchover behind a registration step | Message Central is top-up-and-send, so no registration gates onboarding and no waiting state exists. The fallback remains permanent because failing closed would couple one salon's Message Central billing lapse to a total login outage for its customers |
+| **ADR-29** *(revised v2.6; retired by ADR-42)* | **Salons send OTP from their own account from day one; the platform account is a fault-only fallback** | Fail closed; stage the switchover behind a registration step | Message Central is top-up-and-send, so no registration gates onboarding and no waiting state exists. The fallback remains permanent because failing closed would couple one salon's Message Central billing lapse to a total login outage for its customers |
 | ADR-03 | Business invariants in `SECURITY DEFINER` RPCs | Client-orchestrated multi-write | Atomicity, and the client is untrusted |
 | ADR-04 | Transactional outbox + pgmq | Triggers calling HTTP; external queue | HTTP-from-trigger is not transactional; offline replay demands idempotent at-least-once |
 | ADR-05 | Wallet as expiring lots + append-only ledger | Single mutable balance column | Expiry, refund unwinding and audit are impossible on a mutable balance |
@@ -2039,140 +2051,15 @@ invariants.
 | ADR-10 | Catalogue-driven leak test | Hand-written per-table tests | Manual tests rot; this covers a new table the day it is created |
 | ADR-11 | Admin plane fully separate, service-role server-side only | Super-admin as a privileged tenant role | A tenant role that can cross tenants defeats the isolation model |
 | ADR-12 | Grace/suspension enforced in RLS | UI-only gating | Business rules that exist only in the UI are not business rules |
-| ADR-13 *(superseded by ADR-36)* | Supabase Auth retained; Message Central via the Send-SMS hook | Fully custom OTP + custom JWT minting | Keeps sessions, refresh rotation and hook-based claims; far less security surface to own |
+| ADR-13 *(superseded by ADR-36, then ADR-42)* | Supabase Auth retained; Message Central via the Send-SMS hook | Fully custom OTP + custom JWT minting | Keeps sessions, refresh rotation and hook-based claims; far less security surface to own |
 | ADR-14 | Offline covers capture, never money or binding | Offline wallet writes; offline binding | A reconstructed ledger is unauditable; a global uniqueness decision cannot be made on a device |
 | **ADR-34** | **No local Supabase stack: hosted for development, a bare `supabase/postgres` container in CI, migrations and pgTAP driven by `scripts/db/run.mjs`** | `supabase start` locally and in CI; `supabase db reset` to prove migrations | The full stack is a large opaque dependency whose only failure signal was "Start a clean local stack: failed" with unreadable logs. The gates need Postgres, pgTAP and the Supabase roles — not Studio, Kong, GoTrue, Realtime or Storage. CI asserts the roles' `rolbypassrls` flags match production rather than setting them, because setting them would make CI's isolation guarantees true by construction |
 | **ADR-35** | **The admin plane is a separate schema (`app_admin`) whose functions are closed by an explicit `close_privileges()` call, and every mutating one writes `audit_log` in the same transaction** | Admin RPCs in `public` behind a role check; a route handler that writes the audit as a second statement; relying on default privileges to close the schema | `public` is what PostgREST exposes, so an admin function there is one missing grant from being tenant-callable. A separate audit statement can be forgotten; a combined one cannot. And default privileges were *tested* and do not stick here, so closure is an action the release gate verifies rather than a property assumed |
-| **ADR-36** | **Message Central generates, sends and verifies the OTP; Supabase Auth issues the session only after Message Central confirms it** | The Send SMS Hook (ADR-13) delivering Supabase's code; Supabase phone login via Twilio or similar; dropping Supabase Auth entirely | VerifyNow cannot deliver a code it did not generate, so the hook could not work. Every Supabase SMS provider needs DLT for Indian numbers, which VerifyNow avoids by sending under its own registered name. Dropping Supabase Auth would mean hand-building token signing, refresh and expiry and re-proving every RLS guarantee, all of which read the session token. Minting via generateLink + verifyOtp keeps a stock Supabase session, sends nothing, and was verified single-use |
-| **ADR-37** *(decision on trial end superseded by ADR-38)* | **An operator-granted messaging trial lets Crayora pay for a salon's OTPs on purpose, for up to 365 days; outside a trial, Crayora paying is still a fault** | Refusing to activate a salon until it has its own Message Central account; an open-ended silent fallback; letting a trial override a salon's own account | Salons should be able to open before their Message Central setup is done, and that is a commercial decision a person should make and own - hence a reason, a ceiling, and an audit row. Recording trial sends as `trial` rather than `platform` keeps the fault count meaningful. After a trial ends, customers are not locked out; the cost becomes a visible, alerted fault instead |
-| **ADR-38** | **After the trial, an optional grace period; then a salon with no Message Central account of its own is blocked — computed from dates, lifting as soon as its account is entered** | Letting customers log in on Crayora's account indefinitely after a trial (ADR-37's original choice); suspending the salon; a scheduled job that flips a flag | The owner's instruction: trial, grace, then block. Suspension would start the road to purging data over a setup step. A job can fail to run; a condition read at the moment of use cannot. Reads and consent withdrawal stay open because blocked customers still have money the salon owes them, and DPDP consent rights do not pause for a commercial dispute |
+| **ADR-36** *(provider superseded by ADR-42)* | **Message Central generates, sends and verifies the OTP; Supabase Auth issues the session only after Message Central confirms it** | The Send SMS Hook (ADR-13) delivering Supabase's code; Supabase phone login via Twilio or similar; dropping Supabase Auth entirely | VerifyNow cannot deliver a code it did not generate, so the hook could not work. Every Supabase SMS provider needs DLT for Indian numbers, which VerifyNow avoids by sending under its own registered name. Dropping Supabase Auth would mean hand-building token signing, refresh and expiry and re-proving every RLS guarantee, all of which read the session token. Minting via generateLink + verifyOtp keeps a stock Supabase session, sends nothing, and was verified single-use |
+| **ADR-37** *(retired by ADR-42)* | **An operator-granted messaging trial lets Crayora pay for a salon's OTPs on purpose, for up to 365 days; outside a trial, Crayora paying is still a fault** | Refusing to activate a salon until it has its own Message Central account; an open-ended silent fallback; letting a trial override a salon's own account | Salons should be able to open before their Message Central setup is done, and that is a commercial decision a person should make and own - hence a reason, a ceiling, and an audit row. Recording trial sends as `trial` rather than `platform` keeps the fault count meaningful. After a trial ends, customers are not locked out; the cost becomes a visible, alerted fault instead |
+| **ADR-38** *(retired by ADR-42)* | **After the trial, an optional grace period; then a salon with no Message Central account of its own is blocked — computed from dates, lifting as soon as its account is entered** | Letting customers log in on Crayora's account indefinitely after a trial (ADR-37's original choice); suspending the salon; a scheduled job that flips a flag | The owner's instruction: trial, grace, then block. Suspension would start the road to purging data over a setup step. A job can fail to run; a condition read at the moment of use cannot. Reads and consent withdrawal stay open because blocked customers still have money the salon owes them, and DPDP consent rights do not pause for a commercial dispute |
 | **ADR-39** | **Binding runs inside `otp-verify` before the session is minted, and a binding that moves or goes ends the customer's Auth sessions (a trigger on `customer_identities`) instead of bumping `cver`** | A tenant-callable `bind_customer` RPC after login, with a `cver` bump to force a refresh | Since ADR-36 the server, not the client, completes login, so it can bind first: the first token already carries the salon and no unbound window exists to design for. A `cver` bump works only if the client honours it; a deleted session cannot be refreshed by any client. A trigger covers every path that changes a binding, including ones not yet written |
 | **ADR-40** | **Branding is published RESOLVED: the console derives the light and dark token sets at publish, the database refuses a document without them, and the Flutter app only reads them** | Port `packages/design-tokens`' derivation to Dart so the app resolves its own tokens | Two implementations of the same maths in two languages drift, and the first palette where they disagreed would make the operator's preview lie about the customer's phone - the failure ADR-22 exists to prevent. Deriving once at publish also makes the published document self-contained, so an offline app themes from its cache with no maths at all |
 | **ADR-41** | **Intra-tenant isolation is enforced with RESTRICTIVE policies keyed on `app.current_customer_id()`, not by narrowing each tenant policy** | Rewrite every permissive tenant policy to include the role and ownership test | Permissive policies are OR'd, so the leak came from a *broad* policy sitting beside a narrow one; narrowing each one leaves the next table free to reintroduce it. A restrictive rule is AND-ed with everything, present and future, and reads as what it is: "a customer may only ever touch their own row" |
-
----
-
-## 21. Gaps closed
-
-The eleven gaps found reading PRD v3, plus four raised by the v4 model. All are resolved above.
-
-| # | Gap | Resolution | § |
-|---|---|---|---|
-| G1 | `salon_id`-claim RLS contradicted multi-salon customers | **Dissolved** by exclusive binding — one claim serves everyone | §5.3–5.4 |
-| G2 | Supabase phone OTP + Message Central isn't native | Send-SMS Auth Hook; custom-OTP fallback tracked as Q1 | §5.2, ADR-13 |
-| G3 | Bonus vs paid spend order, and bonus expiry, undefined | Lot-based wallet, bonus-first FIFO by expiry, Automation L | §6.4 |
-| G4 | "Push tried before WhatsApp" unverifiable with FCM alone | Delivery-ack protocol + per-purpose escalation windows | §12.3 |
-| G5 | No payments table for the package→wallet→UPI waterfall | `payments` + `payment_allocations` | §6.3 |
-| G6 | Slot double-booking not addressed | GiST exclusion constraint + shared availability function | §6.5 |
-| G7 | Read-only grace stated as policy, not mechanism | `app.salon_writable()` in every `with check` | §5.3 |
-| G8 | Offline mark-complete vs. server-only ledger unreconciled | Offline records intent; ledger effects run server-side at sync | §10.3 |
-| G9 | Historical prices would drift on re-pricing | `booking_items` snapshots price and duration | §6.2 |
-| G10 | Dashboard totals "must match" with no mechanism | Incremental metrics + nightly reconcile that **alerts** | §6.8 |
-| G11 | Erasure vs. immutable ledger appeared to conflict | `anonymise_customer()` — identity erased, ledger and binding retained | §15.4 |
-| **G12** | **"Change the app icon to the salon's logo" is not possible at runtime** | Pinned shortcut in Tier 1; per-salon signed build in Tier 3; stated plainly so nobody attempts it | §7.3 |
-| **G13** | **Per-salon API keys had no storage or handling model** | Vault, write-only API, service-role-only decryption, rotation without disclosure | §8 |
-| **G14** | **Exclusive binding needed a cross-tenant constraint** | Global `customer_identities`, peppered hash, no policies, non-disclosing error | §5.4 |
-| **G15** | **Setup fee had no place in the billing model** | Recorded on `subscriptions` as an offline payment; activation decoupled and manual; no trial | §13.2, §5.7 |
-| **G16** | **A transfer would silently strand the customer's wallet balance** | Wallet, history and loyalty stay with the old salon; support must state and record the forfeited balance; `acknowledged_balance_paise` is a required parameter | §5.4 |
-| **G17** | **Per-salon WhatsApp means per-salon Meta approval — a per-tenant launch blocker** | Template status tracked on `salon_integrations`; the ladder skips WhatsApp and records `no_channel_available` instead of blocking or retrying forever | §12.1–12.2 |
-| **G23** | **The OTP message cannot be branded — its template belongs to Message Central** | Accepted, not worked around. Salon identity on that step comes from the app screen, which the code-first reorder made possible | §12.5a, ADR-32 |
-| **G18** | **Removing manual adjustment left no way to fix a genuine system error** | Exactly one super-admin path, `app_admin.wallet_correct`, reason-required and audit-logged — the fifth of five enumerable ledger callers | §6.4 |
-| **G19** | **The Send SMS Hook example is unauthenticated — an open free-SMS endpoint** | Signature verification mandatory, rate limit before send, token never logged | §5.2 |
-| **G20** | **Plan tiers rested on message allowances Crayora no longer pays for** | Flagged as PRD §21 Q-A; recommend feature-only differentiation, counter retained for owner transparency and an optional soft cap | §12.4 |
-| **G21** | **The Send SMS Hook receives no salon context, so it cannot know whose account to bill** | `join_intents` written pre-auth by `start_join`, plus `customer_identities` and `users` lookups — resolved server-side from our own tables, never from client-supplied metadata | §5.2 |
-| **G22** | **The salon's Message Central account became a single point of failure for logging in at all** | Tested before activation; a logged, counted, alerted fallback to the platform account so a billing lapse cannot cause a login outage | §12.1, ADR-29 |
-
----
-
-## 22. Open questions
-
-### Resolved in v2.1
-
-| Was | Ruling | Landed in |
-|---|---|---|
-| Q1 — Send SMS Hook viable? | **No — superseded (ADR-36).** Supabase has the hook; Message Central cannot deliver a code it did not generate. The original answer below confirmed the first half only. Original: **Yes, confirmed.** Edge Function + hook config, with signature verification added | §5.2, ADR-13 |
-| Q2 — setup fee flat or tiered? | **Neither matters to the system** — collected manually offline, recorded, activation decoupled | §5.7, §13.2, ADR-26 |
-| Q3 — should unbind exist? | **Yes, plus a support-mediated transfer.** No self-service path | §5.4, ADR-15 |
-| Q4 — white-label APK distribution | **Deferred.** Built manually and separately when a salon needs one | §7.3 |
-| Q5 — bonus expiry default | **180 days, set by the owner in the app**, captured onto each lot at issue | §6.4, ADR-27 |
-| Q6 — per-salon Razorpay? | **Yes.** Money settles to the salon; per-salon webhook token and secret | §8.3, §13.1 |
-| Q7 — font strategy | **Curated Google Fonts allow-list** | §7.1 |
-| Q8 — manager adjustment rights | **Nobody has them.** The capability is removed, not defaulted off | §6.4, ADR-23 |
-| Q9 — retention window | **90 days**, notices at day 60 and 80 | §13.2 |
-
-### Closed in v2.3
-
-| # | Ruling | Landed in |
-|---|---|---|
-| **Q-A** | **Feature-only tiers.** The message-allowance entitlement is removed; the counter stays for owner transparency and an optional owner-set soft cap | §12.4 |
-| **Q-B** | **The old salon settles or honours the balance.** Silent forfeiture is not offered; the transfer records the balance and its disposition | §5.4, §15.6 |
-| **Q-C** | **Paid credit cannot expire — the field is removed.** Bonus expiry only | §6.4, ADR-27 |
-| **Q-D** | **Crayora sets up the salon's Message Central and WhatsApp Business accounts and authors that salon's WhatsApp templates in the Message Central dashboard** as part of the paid setup | §8, §12.5a, PRD §16A.5 |
-| **Q-E** | **Salons send OTP from their own account immediately; the platform account is a fault-only fallback, always alerted.** No registration dependency — Message Central is top-up-and-send | §5.2, §12.1, ADR-29 |
-| **Q-F** | **Yes** — branding only, `active` salons only, rate-limited | §5.6 |
-
-### Open again (v2.7 — RCS)
-
-| # | Question | Why it matters | Assumption until answered | Needed by |
-|---|---|---|---|---|
-| **Q-G** | Three things about Message Central's **RCS Now**: does it expose a **capability check**? does it perform **automatic SMS fallback**? what is it **priced at** versus WhatsApp and SMS? | Decides whether the RCS rung is capability-gated or attempt-and-see, whether it replaces the SMS rung entirely, and whether it belongs above WhatsApp at all | Capability check exists · no provider-side auto-fallback · cheaper than WhatsApp | **M8** |
-| **Q-H** | Is RCS agent verification per salon, and how long does it take? | It is a third per-salon onboarding item alongside WhatsApp templates. If it is slow, salons run on push + WhatsApp until it lands — which the ladder already tolerates | Per salon, days to weeks, non-blocking | **M2** |
-
-**No open architectural questions remain.** What is left is professional sign-off, not design:
-the ⚖️ items in PRD §16A.7 — counsel on the non-PPI / non-payment-aggregator position and the
-contracts, a CA on GST treatment and the statutory retention period.
-
----
-
-## 23. The rules, restated
-
-Repeat these into every implementation session. They are the compressed form of everything above.
-
-1. Every table has `salon_id`. Every query is tenant-scoped. RLS is **enabled and forced** in the
-   database. Never write a query that can return another salon's data.
-2. **One phone number has exactly one active salon binding.** No switch path in the app, no such
-   API, and the refusal never names the other salon. Unbind and transfer are audited super-admin
-   actions; a transfer moves the binding and **nothing else** — wallet, history and loyalty stay
-   with the old salon.
-3. Salons are created **only** through the console — never SQL, never a migration, never a
-   deploy — and **activating one is always a deliberate human action**, never a side effect.
-4. Secrets — platform and per-salon — live server-side only, encrypted at rest, and are **never
-   readable back** through any UI or API. The OTP hook verifies its caller's signature and never
-   logs the token.
-5. `wallet_transactions` and `loyalty_ledger` are append-only. Reversals are new rows.
-   **Money never moves offline.**
-6. Store credit and loyalty points are non-withdrawable as cash, **and top-ups are
-   non-refundable**. No cash-out path and no refund-to-source path exists. A cancelled service
-   reverses **into** the wallet.
-6b. **Only five callers may post to a ledger** (§6.4). Neither owner nor manager is one of them,
-   and no permission grants it. Do not build an adjustment screen, endpoint, or flag.
-6c. **Bonus** expiry is set by the owner in the app, captured onto each lot at issue, and
-   disclosed before payment. **Paid credit never expires — the field does not exist.** Bonus is
-   spent before paid credit.
-6d. **Licensing boundaries, never to be "simplified":** customer money settles into the salon's
-   own account (no Crayora float), and credit is redeemable only at the issuing salon. Breaking
-   either makes Crayora an unlicensed payment aggregator or PPI issuer (§15.6).
-6e. On salon closure or customer transfer, **outstanding credit must be settled by the salon.**
-   Never silently forfeit a balance.
-7. Add-ons are never pre-selected.
-8. Referral rewards release only after a **completed, paid** first visit.
-8b. **Salon code first, then login.** The app is themed as the salon before the phone-number
-   screen. Never build a flow that authenticates before the salon is known.
-9. Prefer push (free, platform-level) over WhatsApp (paid, **billed to the salon**), gate
-   escalation on a delivery **ack**, and record the evidence. **Every** message — the first OTP
-   included — sends from **the salon's own** accounts; Crayora's is a logged, alerted fallback.
-   An OTP request with no salon context is **refused**. If a salon's WhatsApp templates are not
-   yet approved, skip WhatsApp for that salon — never block the salon.
-10. Owner write-actions, above all mark-complete, work offline and sync idempotently. Rejected
-    actions surface in "Needs attention" — they are never dropped.
-11. Consent is per-purpose and withdrawable. Export and anonymisation both work, and
-    anonymisation preserves both ledger integrity and binding exclusivity. The **salon** is the
-    Data Fiduciary and Crayora the Processor, so the app carries a **per-salon** grievance
-    contact.
-11b. **Never delete a financial record.** Purging a salon removes personal and operational data;
-    `invoices`, `payments`, `wallet_transactions` and `loyalty_ledger` are archived and
-    anonymised for the statutory period instead (§13.2).
-12. **The launcher icon cannot be changed at runtime.** In-app branding plus a pinned shortcut is
-    the Tier 1 answer; a per-salon signed build is the Tier 3 answer. Do not attempt anything else.
-13. The cross-tenant leak test and the binding-exclusivity test are release gates. They are never
-    skipped, never deleted, and never made to pass by narrowing their scope.
+| **ADR-42** *(supersedes ADR-25's OTP clause, ADR-29, ADR-36's provider, ADR-37, ADR-38)* | **Every OTP is sent and verified by Crayora's one 2Factor account (`AUTOGEN` → session id → `VERIFY`); Supabase still issues the session only after 2Factor answers `OTP Matched`** | Keeping a per-salon Message Central account with trial, grace and block; 2Factor `AUTOGEN2` (which returns the code to us) | One sender makes onboarding a payment, not a credentials hunt, and deletes the trial/grace/block state machine. The cost of OTPs is Crayora's and is in the subscription price. The code never passes through our servers, as with ADR-36 |
+| **ADR-43** *(revises ADR-17, ADR-26)* | **Owners apply and pay on the website; the database creates the salon in `setup` only after the server has confirmed the payment with Razorpay; activation stays a human act** | Owner self-activation on payment; payment recorded by the browser; keeping sales-led provisioning only | Removes Crayora from the critical path of a sale without giving up the activation check (own Razorpay account, branding contrast, privacy contact). A browser callback is attacker-controlled, so the server asks Razorpay; the price is read from `public.plans`, never sent by the page |

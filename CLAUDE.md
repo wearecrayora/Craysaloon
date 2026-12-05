@@ -6,8 +6,11 @@ Multi-tenant SaaS Android app for local salons, **white-labelled per salon**. On
 database, many salons, fully isolated. Retention loop: wallet, reminders, add-ons, packages,
 loyalty, referrals, owner dashboard.
 
-**Crayora SELLS and PROVISIONS each salon** from a Next.js super-admin console on Cloudflare. Owners
-do **not** self-onboard.
+**Owners apply and pay on the website** (`site/`, ADR-43): an eight-step form, the first month paid
+through Razorpay on Crayora's own account, and the salon created in `setup` only after the server
+confirms the payment. Crayora can still provision one by hand in the Next.js super-admin console on
+Cloudflare, and **activation is always Crayora's human act**. Pricing: **no setup fee**; Starter
+₹4,999, Growth ₹8,999, Pro ₹9,999 a month (`public.plans`).
 
 ## Read these every session
 
@@ -43,13 +46,16 @@ session — drift between the documents is how a rule quietly dies.
   every minute; deploy with `npx wrangler deploy` in `cron/`, same account. **Never put sending
   back on a GitHub schedule** - it fired every 4-6 hours (0100). GitHub only watches
   (`Dispatch watchdog`)
-- **Auth:** Supabase Auth for **sessions** — the OTP itself is Message Central's (below)
-- **OTP:** **Message Central VerifyNow generates, sends and verifies the code**, from **the
-  salon's own account** (salon code is entered BEFORE login); Crayora's account is a logged,
-  alerted fallback. Supabase Auth then issues the session, only after Message Central confirms
-  (ADR-36). **There is no Send SMS Hook and no Supabase phone OTP** — VerifyNow cannot deliver a
-  code it did not generate. **No DLT registration anywhere**: OTPs go out under Message
-  Central's own DLT-registered name
+- **Auth:** Supabase Auth for **sessions** — the OTP itself is 2Factor's (below)
+- **OTP:** **2Factor generates, sends and verifies the code** (`AUTOGEN` then `VERIFY`), from
+  **Crayora's one account for every salon** (0122, ADR-42; key `TWOFACTOR_API_KEY`). The salon code
+  is still entered BEFORE login. Supabase Auth issues the session only after 2Factor answers
+  `OTP Matched`. **Never `AUTOGEN2`** (it returns the code), **no Send SMS Hook, no Supabase phone
+  OTP**. No DLT registration of our own: OTPs go out under 2Factor's registered sender. Message
+  Central remains only for salons' own WhatsApp/SMS reminders (paid fallback, currently off)
+- **Salon website:** static, in `site/`, served by the `craysalon` Worker
+  (`craysalon.crayoratech.workers.dev`); deploy with `npx wrangler deploy` in `site/`, same account.
+  The form talks only to the `salon-signup` Edge Function
 - **DB + isolation:** Supabase Postgres + Row-Level Security
 - **Files:** Cloudflare R2 (logos, photos, invoices, QR packs) — signed URLs for private objects
 - **Serverless + all messaging/payment calls:** Supabase Edge Functions
@@ -99,7 +105,9 @@ Full list in `RULES.md`. The ones most often broken:
    Razorpay account (no Crayora float), and credit is redeemable only at the issuing salon.
 9. Add-ons are **never pre-selected**.
 10. Referral rewards release only after a **completed, paid** first visit.
-11. Salons are provisioned **only** through the console — never SQL, never a deploy. Activation is
+11. Salons are created **only** by the console or by a **server-confirmed** website payment
+    (`salon-signup` → `signup_payment_confirmed`) — never SQL, never a deploy, never the browser's
+    say-so. The price comes from `public.plans`. A self-signup salon lands in `setup`; activation is
     a deliberate human action.
 12. Prefer push (free) over WhatsApp (paid, billed to the salon); gate escalation on a delivery
     **ack**, never on FCM's response. **Since 14 Oct 2026 the paid fallback is OFF**
@@ -118,8 +126,8 @@ Full list in `RULES.md`. The ones most often broken:
 15b. **Android ships first; the code stays iOS-compatible.** Never write platform-specific code
     outside a platform abstraction, and never let `app/ios` fall out of sync. CI builds iOS on a
     macOS runner because nobody here has a Mac.
-16. **The OTP message cannot be branded** — its template belongs to Message Central. Do not write
-    code that templates, brands or validates it.
+16. **The OTP message cannot be branded** — its template belongs to 2Factor. Do not write code
+    that templates, brands or validates it.
 
 ## Design
 
@@ -142,13 +150,13 @@ Each feature passes its PRD acceptance criteria, the milestone gates in `PHASES.
 per-screen checklist in `IMPLEMENTATION.md` §7.
 
 **Hard CI gates:** the catalogue-driven cross-tenant leak test, the binding-exclusivity test, the
-money test, the index-scope test, the admin-plane test, the join-flow test, the bind-flow test, the **customer-scope test**, the **write-scope test**, the **customer-list test**, the **booking test**, the **data-rights test**, the **reminder test**, the **staff-push test**, the **age test**, the **nominee test**, the **birthday test**, the **operators test**, the **profile test**, the **app-config test**, the **login-as test**, the **banners test**, the **referral test**, the **dashboard test**, the **start-and-pay test**, the **billing test**, the **offboarding test**, the **documents test**, the **bonus-expiry test**, the **hours test**, the OTP test and the messaging-access test — plus their **negative controls**,
+money test, the index-scope test, the admin-plane test, the join-flow test, the bind-flow test, the **customer-scope test**, the **write-scope test**, the **customer-list test**, the **booking test**, the **data-rights test**, the **reminder test**, the **staff-push test**, the **age test**, the **nominee test**, the **birthday test**, the **operators test**, the **profile test**, the **app-config test**, the **login-as test**, the **banners test**, the **referral test**, the **dashboard test**, the **start-and-pay test**, the **billing test**, the **offboarding test**, the **documents test**, the **bonus-expiry test**, the **hours test**, the **signup test**, the OTP test and the messaging-access test — plus their **negative controls**,
 which create - on purpose - an unprotected table, an unaudited `app_admin` function, an
 owner-callable payment-key function, a customer table protected only by `salon_id`, a dropped
 one-reminder-per-cycle index, an escalation sweep that ignores the ack, a `start_service` that
 accepts any code, a bill payment that credits the wallet, a `salon_writable` that ignores a
 lapsed subscription, a purge that keeps the closed salon's bindings, a support view that needs
-no session, a top-up receipt numbered as a tax invoice, a console rules save that resets the owner's bonus expiry, a salon holiday that blocks no booking, a capture that accepts another salon's payment, a consent trigger that no longer looks at age and a staff notifier that messages switched-off logins a nominee table any customer of the salon can read a birthday scan with no once-a-year constraint and an operator switch-off that leaves their session alive and a customer who can write their own phone number and an announcement readable outside its dates and a customer login that reuses the staff account and a banner image accepted from anywhere, and require
+no session, a top-up receipt numbered as a tax invoice, a console rules save that resets the owner's bonus expiry, a salon holiday that blocks no booking, a signup confirmation that ignores the amount paid, a capture that accepts another salon's payment, a consent trigger that no longer looks at age and a staff notifier that messages switched-off logins a nominee table any customer of the salon can read a birthday scan with no once-a-year constraint and an operator switch-off that leaves their session alive and a customer who can write their own phone number and an announcement readable outside its dates and a customer login that reuses the staff account and a banner image accepted from anywhere, and require
 the matching gate to go red. Never skipped, never deleted, never narrowed to pass. A gate that has
 only ever been seen passing is not known to be a gate.
 

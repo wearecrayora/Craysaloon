@@ -30,7 +30,8 @@ on and ask.
    balance. Five callers may post to a ledger; that list is closed (§5.2).
 4. **Ledgers are append-only.** Reversals are new rows. Never `UPDATE`, never `DELETE`.
 5. **Customer money settles into the salon's own Razorpay account.** Crayora holds no float, ever.
-6. **Salons are created only through the console** — never SQL, never a migration, never a deploy.
+6. **Salons are created only through the console or a paid website application** — never SQL, never a
+   migration, never a deploy. Either way, switching one on is a human act.
 7. **Salon code comes before login.** Never authenticate before the salon is known.
 8. **Secrets are server-side only, encrypted at rest, never readable back** through any UI or API.
 9. **Mark-complete works offline and syncs idempotently.** Money does not move offline.
@@ -52,8 +53,8 @@ missing; they are absent on purpose. If a ticket asks for one, escalate rather t
 | Credit usable at a salon other than the issuer | Would make the wallet a semi-closed PPI, requiring authorisation |
 | A "switch salon" / "join another salon" screen or API | Binding is exclusive; changes are audited Crayora-support actions only |
 | Runtime launcher-icon replacement | Both platforms compile the icon at build time. Android: use the pinned home-screen shortcut. **iOS has no equivalent at all** - in-app branding only (RULES 8.11) |
-| OTP templating, branding, or validation | The OTP template and sender belong to Message Central and cannot be changed by code |
-| An in-app owner self-signup or self-provisioning wizard | Crayora provisions salons; owners do not |
+| OTP templating, branding, or validation | The OTP template and sender belong to 2Factor (ADR-42) and cannot be changed by code |
+| An in-app owner self-signup, or **any** path that creates a salon without a payment Razorpay confirmed server-side, or that switches one on | Owners apply on the website and pay (ADR-43); the salon is created only when the server has confirmed the payment, and only Crayora activates it (§6.3) |
 | A hard delete of any row in `invoices`, `payments`, `wallet_transactions`, `loyalty_ledger` | Statutory retention. Archive and anonymise instead |
 | A global phone-number lookup across salons | Cross-tenant enumeration |
 | **Promotional SMS** - any marketing campaign delivered by SMS | Message Central's own DLT registration covers the OTP and service messages it sends under its name. Nobody has confirmed **in writing** that it extends to a salon's marketing content, and unregistered promotional SMS is a TRAI/TCCCPA violation billed to whoever sent it. Decision of 28 Sep 2026: **no promotional SMS until that confirmation exists.** Push and WhatsApp marketing are unaffected, and push is preferred anyway (§12) |
@@ -248,20 +249,34 @@ never rewrite past revenue.
 
 ## 6. Provisioning and the console
 
-6.1 Salons are created **only** through the console. No console action may require SQL, a
-migration, or a deploy.
+6.1 Salons are created through **one of two paths, and no other**: the console's provision form, or a
+**paid website application** (0123, ADR-43) - created by the database inside
+`signup_payment_confirmed`, only after the `salon-signup` Edge Function has confirmed with Razorpay,
+server to server, that the order was paid in full. The browser never creates a salon, and never
+decides that a payment succeeded. No path may require SQL, a migration, or a deploy.
 
 6.2 Provisioning is **one transaction**. A failure creates nothing — no half-provisioned tenant,
 no orphaned code.
 
 6.3 **Activation is always a deliberate human action.** Nothing else may flip `setup → active` —
-no payment event, no timer, no side effect of saving a form.
+no payment event, no timer, no side effect of saving a form. **A paid website application creates
+the salon in `setup`, never `active`** (ADR-43).
 
-6.4 The setup fee is collected **offline**. The console records amount, date, reference and who
-marked it paid. There is no payment integration for it. A salon cannot be activated until the fee
-is `paid`, or `waived` with a reason (0087) - **except** by a super-admin's "Activate anyway"
-(`app_admin.activate_salon_anyway`, 0116/0117): still a human act (§6.3), a reason is required, and
-the audit row lists every check it skipped (setup fee, privacy contact, own Message Central).
+6.4 **There is no setup fee** (5 Dec 2026). The subscription is monthly: Starter ₹4,999, Growth
+₹8,999, Pro ₹9,999 (`public.plans`, 0123). A salon cannot be activated until **a first payment is
+recorded** (`app.first_payment_made`, 0122): a Razorpay payment from the website (`source
+'razorpay'`, no `recorded_by`), or an offline one recorded in the console (`source 'offline'`, with
+who recorded it - the table refuses either half without the other). A setup fee settled before
+0122 still counts. **Except** by a super-admin's "Activate anyway"
+(`app_admin.activate_salon_anyway`, 0116/0122): still a human act (§6.3), a reason is required, and
+the audit row lists every check it skipped (first payment, privacy contact).
+
+6.4b **Website applications** (0123, ADR-43). The owner verifies their mobile by OTP first; the
+application is then reachable only with a 32-byte token whose SHA-256 is stored, never the token.
+One open application per phone; a phone that already owns a salon is refused. **The price comes
+from `public.plans`, never from the browser**, and the confirmation is refused unless the order,
+the payment id and the captured amount all match. A paid application whose creation fails is kept
+`paid` with the reason, alerted, and retried from the console's Signups page - never re-charged.
 
 6.4a **A lapsed subscription is read-only, computed from dates** (0087). `salon_writable()` requires
 `billing_open()`; do not replace it with a job that flips `salons.status`, and do not add a write
@@ -288,8 +303,8 @@ purge due, the owner offered an export, customer credit settled, a super-admin, 
 name typed back. It never deletes a financial row. A purged salon's status is final. A manual
 grace or suspension is lifted only by `reactivate_salon` (0092): super-admin, reason, audited.
 
-6.10 The owner logs into the **same Android app** with the mobile number registered in the console.
-No owner self-signup.
+6.10 The owner logs into the **same Android app** with the mobile number registered in the console, or
+verified on their website application. There is no in-app sign-up.
 
 ---
 
@@ -297,52 +312,28 @@ No owner self-signup.
 
 ### 7.1 Who sends
 
-7.1.1 Every message — OTP included — sends from **the salon's own** Message Central and WhatsApp
-Business accounts, from day one.
+7.1.1 **Every OTP goes out from Crayora's one 2Factor account** (0122, ADR-42), at Crayora's cost,
+for every salon. Push needs no account. WhatsApp and SMS reminders, when the paid fallback is on
+(it is off since 14 Oct 2026), send from **the salon's own** Message Central / WhatsApp accounts.
 
-7.1.2 **No DLT registration anywhere.** Message Central is top-up-and-send, and its OTPs go out
-under Message Central's own DLT-registered name.
+7.1.2 **No DLT registration of our own.** 2Factor's default OTP template goes out under 2Factor's
+DLT-registered sender. *(Get 2Factor's confirmation of that in writing before launch.)*
 
-7.1.2a **Message Central owns the OTP end to end** — it generates, sends and verifies the code.
-Supabase issues a session only after Message Central returns `VERIFICATION_COMPLETED`. Never
-call `signInWithOtp`, never enable Supabase's phone provider, never build a Send SMS Hook:
-VerifyNow cannot deliver a code it did not generate (ADR-36).
+7.1.2a **2Factor owns the OTP end to end** — its `AUTOGEN` call generates and sends the code, and
+`VERIFY` checks it against the session id it returned. Supabase issues a session only after
+2Factor answers `OTP Matched`. Never use `AUTOGEN2` or any call that returns the code to us, never
+call `signInWithOtp`, never enable Supabase's phone provider, never build a Send SMS Hook. The API
+key travels in the URL path, so request URLs are never logged.
 
-7.1.3 Crayora's account is a **fault-only fallback** (credentials missing, untested, send failed).
-Never a normal state, so every occurrence is logged, counted **and alerted** — **with one
-exception: an operator-granted messaging trial.**
+7.1.3 *(Retired by 0122.)* The salon-own OTP account, the fault fallback, the messaging trial
+(0032) and grace-then-block (0033) are gone: with one sender there is nothing to fall back from.
+`app.salon_messaging_state` answers `'crayora'` and `app.salon_blocked` answers false for every
+salon; `set_messaging_trial`, `set_messaging_grace` and `otp_salon_sender` were dropped. An OTP that
+cannot be sent because the 2Factor key is missing is refused and alerted (`otp_no_sender_available`).
 
-7.1.3a **Messaging trial** (0032, ADR-37). An operator may grant a salon a trial of up to 365 days,
-with a required reason, audited. Until it ends, that salon's customer OTPs are sent from Crayora's
-account **on purpose**, recorded as sender `trial`, and **not alerted** — so a salon can go live
-before setting up its own Message Central account. Three rules hold during a trial:
-- once Crayora has entered the salon's **own** account in the console, that account is used,
-  trial or not;
-- trial sends are counted separately and never inflate the fault-fallback count;
-- the trial is an **OTP-cost** concession only — it is not a billing trial, and it changes nothing
-  about the setup fee or the subscription.
-
-7.1.3b **Grace, then block** (0033, ADR-38). After the trial the operator may grant a **grace period**
-of up to 365 days, with a reason, audited; granted during a trial it starts when the trial ends.
-Crayora still sends the salon's OTPs during grace, recorded as sender `grace`, not alerted. When the
-trial and any grace have ended and the salon **still has no Message Central account of its own**, the
-salon is **blocked**: no new customer can join, no OTP is sent, and no write succeeds
-(`app.salon_writable()` is false). A block:
-- **never** gates reads — a customer already logged in can still see their wallet, which the salon
-  owes them (PRD §16A);
-- **never** stops a customer withdrawing consent (DPDP) — `consents_customer_insert` stays outside
-  `salon_writable`;
-- **never** changes the salon's status to `suspended`, which would start the road to purging its
-  data;
-- lifts **the moment Crayora enters the salon's own account in the console**. It is a condition
-  computed from dates,
-  not an event fired by a job.
-
-A salon that was never given a trial or grace is not blocked by this: it falls back to Crayora's
-account as an alerted fault (7.1.3), as before.
-
-7.1.4 OTP sender resolution, server-side, from our own tables — never from client-supplied data:
-pending join intent → existing binding → owner/staff record → **refuse**.
+7.1.4 OTP **salon** resolution, server-side, from our own tables — never from client-supplied data:
+pending join intent → existing binding → owner/staff record → **refuse**. The sender is always
+Crayora's 2Factor account; the salon is resolved so the session, binding and rate limits are right.
 
 7.1.5 A request with no salon context is **refused**. There is no code path that sends.
 
@@ -353,7 +344,7 @@ pending join intent → existing binding → owner/staff record → **refuse**.
 | **Push** | Us, entirely | Full body text per locale | **Full and guaranteed** |
 | **WhatsApp** | The operator, in the **Message Central dashboard**, per salon at setup | Template ID and variable order only — **never body text** | Full, once written there |
 | **RCS** | The operator, in the Message Central portal, per salon agent | Template id + variable order | **Full and native** — the verified agent carries the salon's name and logo |
-| **OTP SMS** | Message Central. Fixed | Nothing | **None** |
+| **OTP SMS** | 2Factor. Fixed | Nothing | **None** |
 
 7.2.1 Never write code that templates, brands or validates an OTP body. There is no hook.
 

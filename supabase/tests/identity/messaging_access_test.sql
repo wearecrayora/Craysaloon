@@ -1,16 +1,19 @@
--- RELEASE GATE: messaging trial, grace, and block (0032, 0033)
+-- RELEASE GATE: messaging access (ADR-42, 0122 - replaces the 0032/0033 gate)
 --
 -- Never skipped, never deleted, never narrowed to pass.
 --
--- The sequence, as the owner specified it: an operator-granted TRIAL during
--- which Crayora pays for a salon's OTPs; then an optional GRACE period; then,
--- if the salon still has no Message Central account of its own, it is
--- BLOCKED - no new customers, no OTPs, no writes.
+-- Until 5 Dec 2026 this gate walked a salon through trial -> grace -> BLOCKED,
+-- the lifecycle that pushed every salon onto a Message Central account of its
+-- own. ADR-42 retired that policy: one Crayora 2Factor account sends every
+-- salon's OTPs, by design. The property this gate now protects is the reverse
+-- one, and it matters as much: NO salon is ever cut off - no joins, no OTPs,
+-- no writes - for want of an OTP account. A regression that brought the block
+-- back would lock real customers out of their wallets' salon.
 --
--- Every assertion here walks one salon through that sequence in order, so the
--- test reads as the lifecycle it protects.
+-- What it still protects, unchanged: a block of any kind never hides a
+-- customer's own money, and never stops consent being withdrawn.
 
-select plan(22);
+select plan(13);
 
 insert into auth.users (id) values ('77777777-aaaa-4000-8000-000000000001');
 insert into public.platform_admins (id, email, name, is_super, active)
@@ -21,150 +24,99 @@ insert into public.salons (id, legal_name, display_name, join_code, status,
 values ('77777777-0000-4000-8000-00000000000a', 'Lifecycle Ltd', 'Lifecycle Salon',
         'CRAY-WWWXXX', 'active', '77777777-aaaa-4000-8000-000000000001', now());
 
-insert into public.subscriptions (salon_id, plan, status, setup_fee_paise, setup_fee_status)
-values ('77777777-0000-4000-8000-00000000000a', 'starter', 'active', 0, 'unpaid');
+-- The exact salon the old gate ended up BLOCKING: a trial and a grace period,
+-- both long over, and no OTP account of its own.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_paise, setup_fee_status,
+                                  messaging_trial_ends_at, messaging_grace_ends_at)
+values ('77777777-0000-4000-8000-00000000000a', 'starter', 'active', 0, 'unpaid',
+        now() - interval '60 days', now() - interval '30 days');
 
 insert into public.salon_integrations (salon_id, provider, status)
 values ('77777777-0000-4000-8000-00000000000a', 'message_central', 'missing');
 
+-- A salon still in setup: its code must stay dark whatever else changes.
+insert into public.salons (id, legal_name, display_name, join_code, status)
+values ('77777777-0000-4000-8000-00000000000b', 'Not Yet Ltd', 'Not Yet Salon',
+        'CRAY-WWWXXY', 'setup');
+
 -- ---------------------------------------------------------------------------
--- 0. Never sponsored: unchanged behaviour - Crayora's account as a fault
+-- One sender, nobody blocked
 -- ---------------------------------------------------------------------------
 
 select is(
   app.salon_messaging_state('77777777-0000-4000-8000-00000000000a'),
-  'fallback',
-  'a salon never given a trial is NOT blocked - it falls back, alerted, as before'
-);
-
--- ---------------------------------------------------------------------------
--- 1. Trial
--- ---------------------------------------------------------------------------
-
-select app_admin.set_messaging_trial(
-  '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-  14, 'Launch month');
-
-select is(
-  app.salon_messaging_state('77777777-0000-4000-8000-00000000000a'),
-  'trial',
-  'during the trial, Crayora pays on purpose'
-);
-
--- Grace granted WHILE the trial runs starts when the trial ends, so "7 days'
--- grace" means 7 days after the free period, not 7 days that overlap it.
-select app_admin.set_messaging_grace(
-  '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-  7, 'Setting up Message Central');
-
-select is(
-  (select (messaging_grace_ends_at - messaging_trial_ends_at) = interval '7 days'
-     from public.subscriptions where salon_id = '77777777-0000-4000-8000-00000000000a'),
-  true,
-  'grace granted during a trial starts when the trial ends'
+  'crayora',
+  'every salon''s OTPs come from Crayora''s 2Factor account, by design'
 );
 
 select is(
-  app.salon_messaging_state('77777777-0000-4000-8000-00000000000a'),
-  'trial',
-  'and does not shorten the trial it follows'
-);
-
--- ---------------------------------------------------------------------------
--- 2. Trial over, grace running
--- ---------------------------------------------------------------------------
-
-select app_admin.set_messaging_trial(
-  '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-  0, 'Trial ended early for the test');
--- Re-grant grace from now, since its anchor (the trial end) just moved.
-select app_admin.set_messaging_grace(
-  '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-  7, 'Setting up Message Central');
-
-select is(
-  app.salon_messaging_state('77777777-0000-4000-8000-00000000000a'),
-  'grace',
-  'after the trial, the grace period keeps OTPs flowing'
+  app.salon_blocked('77777777-0000-4000-8000-00000000000a'),
+  false,
+  'trial and grace long over, no own account: NOT blocked'
 );
 
 select is(
   public.resolve_join_code('CRAY-WWWXXX') ->> 'display_name',
   'Lifecycle Salon',
-  'a salon in grace can still take new customers'
+  'its code still resolves - new customers can join'
 );
 
-select public.start_join('CRAY-WWWXXX', '9833300001');
+select lives_ok(
+  $$select public.start_join('CRAY-WWWXXX', '9833300001')$$,
+  'start_join accepts a new customer'
+);
 
 select is(
-  public.otp_begin('9833300001', 'grace-caller') ->> 'messaging_state',
-  'grace',
-  'and its customers still get OTPs - recorded as grace, not as a fault'
+  public.otp_begin('9833300001', 'access-caller') ->> 'messaging_state',
+  'crayora',
+  'and that customer is sent an OTP, from Crayora''s account'
 );
 
 select lives_ok(
   $$select public.otp_record_challenge(
-      '9833300001', '77777777-0000-4000-8000-00000000000a', 'mc-grace-1', 'grace')$$,
-  'a grace send is recorded under its own sender, distinct from a fault fallback'
+      '9833300001', '77777777-0000-4000-8000-00000000000a', 'tf-session-1', 'platform')$$,
+  'the send is recorded under the platform sender'
 );
 
 select is(
   app.salon_writable('77777777-0000-4000-8000-00000000000a'),
   true,
-  'and the salon can still operate'
+  'and the salon can operate'
 );
 
 -- ---------------------------------------------------------------------------
--- 3. Grace over, no own account: BLOCKED
+-- The machinery that blocked is gone, not merely unused
 -- ---------------------------------------------------------------------------
 
-select app_admin.set_messaging_grace(
-  '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-  0, 'Grace ended');
-
 select is(
-  app.salon_messaging_state('77777777-0000-4000-8000-00000000000a'),
-  'blocked',
-  'trial over, grace over, no own account: the salon is blocked'
-);
-
-select is(
-  public.resolve_join_code('CRAY-WWWXXX'),
+  to_regprocedure('app_admin.set_messaging_trial(uuid, uuid, integer, text)'),
   null,
-  'no new customers - its code resolves to nothing, exactly like an unknown code'
-);
-
-select throws_ok(
-  $$select public.start_join('CRAY-WWWXXX', '9833300002')$$,
-  '22023', null,
-  'start_join refuses, with the same error as a bad code'
-);
-
--- The intent from step 2 is still live, so this customer HAS salon context.
--- Nobody is paying for this salon's OTPs any more, so none is sent.
-select is(
-  public.otp_begin('9833300001', 'blocked-caller') ->> 'reason',
-  'salon_blocked',
-  'no OTP is sent for a blocked salon - so no new logins'
+  'there is no messaging trial to grant'
 );
 
 select is(
-  app.salon_writable('77777777-0000-4000-8000-00000000000a'),
-  false,
-  'no writes - every INSERT and UPDATE policy goes through salon_writable'
-);
-
-select is(
-  (select status::text from public.salons where id = '77777777-0000-4000-8000-00000000000a'),
-  'active',
-  'the status is NOT changed to suspended - that would start the road to purging its data'
+  to_regprocedure('app_admin.set_messaging_grace(uuid, uuid, integer, text)'),
+  null,
+  'and no grace period whose end blocks a salon'
 );
 
 -- ---------------------------------------------------------------------------
--- What a block must never take away
+-- What still holds
 -- ---------------------------------------------------------------------------
 
--- Reads: a customer already logged in can still see their wallet - money the
+select is(
+  public.otp_begin('9833300099', 'access-caller-2') ->> 'reason',
+  'no_salon_context',
+  'a number with no salon context is still sent nothing'
+);
+
+select is(
+  public.resolve_join_code('CRAY-WWWXXY'),
+  null,
+  'a salon in setup still has a dark code - activation is a human act'
+);
+
+-- Reads: a customer already logged in can always see their wallet - money the
 -- salon owes them (PRD 16A). No SELECT policy may gate on salon status.
 select is(
   (select count(*)::int
@@ -173,7 +125,7 @@ select is(
     where n.nspname = 'public' and p.polcmd = 'r'
       and (pg_get_expr(p.polqual, p.polrelid) ~ 'salon_writable|salon_blocked')),
   0,
-  'no read policy is gated on the block - customers can still see their own money'
+  'no read policy is gated on salon state - customers can always see their own money'
 );
 
 -- Consent withdrawal: DPDP requires it to work at all times.
@@ -182,54 +134,7 @@ select is(
      from pg_policy p join pg_class c on c.oid = p.polrelid
     where c.relname = 'consents' and p.polname = 'consents_customer_insert'),
   false,
-  'a customer can still withdraw consent from a blocked salon (DPDP)'
-);
-
--- ---------------------------------------------------------------------------
--- 4. The way out: Crayora enters the salon's own account in the console, and
---    the block lifts at once. (Only Crayora can - RULES 2, 8.12.)
--- ---------------------------------------------------------------------------
-
-select app_admin.set_integration_secret(
-  '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-  'message_central', 'not-a-real-mc-token-FOR-TEST', 'C-LIFECYCLE0001', null);
-
-select is(
-  app.salon_messaging_state('77777777-0000-4000-8000-00000000000a'),
-  'own',
-  'once the salon''s own account is entered, it is no longer blocked'
-);
-
-select is(
-  public.resolve_join_code('CRAY-WWWXXX') ->> 'display_name',
-  'Lifecycle Salon',
-  'and new customers can join again - no operator action needed'
-);
-
-select is(
-  app.salon_writable('77777777-0000-4000-8000-00000000000a'),
-  true,
-  'and it can operate again'
-);
-
--- ---------------------------------------------------------------------------
--- Guard rails on the grant itself
--- ---------------------------------------------------------------------------
-
-select throws_ok(
-  $$select app_admin.set_messaging_grace(
-      '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-      30, '  ')$$,
-  'P0001', null,
-  'grace without a reason is refused - when it ends, a salon is blocked'
-);
-
-select throws_ok(
-  $$select app_admin.set_messaging_grace(
-      '77777777-aaaa-4000-8000-000000000001', '77777777-0000-4000-8000-00000000000a',
-      3650, 'typo')$$,
-  'P0001', null,
-  'grace longer than 365 days is refused'
+  'a customer can always withdraw consent (DPDP)'
 );
 
 select * from finish();

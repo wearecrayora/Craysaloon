@@ -22,9 +22,9 @@ export function ProvisionForm() {
         </p>
         <div className="notice">
           The salon exists, isolated, in <strong>setup</strong>: no customer can join it yet. Its
-          checklist walks through the rest - branding and logo, the menu and stylists, its
-          Message Central and Razorpay accounts, the privacy contact, the setup fee, and switching
-          it on.
+          checklist walks through the rest - branding and logo, the menu and stylists, its own
+          Razorpay account, the privacy contact, the first month&rsquo;s payment, and switching it
+          on.
         </div>
         <div className="actions">
           {state.salonId && (
@@ -94,24 +94,24 @@ export function ProvisionForm() {
         </div>
       </div>
       <p className="hint">
-        The owner signs into the same Android app with this number. There is no separate owner app
-        and no self-signup.
+        The owner signs into the same Android app with this number. There is no separate owner app.
+        Most salons apply on the website instead; use this form for one you are setting up by hand.
       </p>
 
       <h2 style={{ marginTop: 28 }}>Commercials</h2>
       <div className="row">
         <div>
           <label htmlFor="plan">Plan</label>
-          <input id="plan" name="plan" required defaultValue="starter" />
-        </div>
-        <div>
-          <label htmlFor="setupFeeRupees">Setup fee (₹)</label>
-          <input id="setupFeeRupees" name="setupFeeRupees" type="number" min={0} defaultValue={15000} />
+          <select id="plan" name="plan" required defaultValue="pro">
+            <option value="starter">Starter - ₹4,999 a month</option>
+            <option value="growth">Growth - ₹8,999 a month</option>
+            <option value="pro">Pro - ₹9,999 a month</option>
+          </select>
         </div>
       </div>
       <p className="hint">
-        Recorded as unpaid. The fee is collected offline — cash or bank transfer — and marked paid
-        separately, with a reference.
+        There is no setup fee. Set the monthly price and record the first month&rsquo;s payment
+        under Billing - activation is refused until a payment is recorded.
       </p>
 
       <div className="actions">

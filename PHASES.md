@@ -625,3 +625,9 @@ Three habits that keep this working:
 | 7 | 15+ | Tier 3 | ☐ |
 
 **Track B** (§8) runs alongside from Phase 0 and has its own checklist there.
+
+**5 Dec 2026 — off-plan change, not a milestone:** OTP moved to one Crayora 2Factor account (0122,
+ADR-42), and owners can apply and pay on the new website (`site/`, 0123, ADR-43; gate
+`admin/signup_test.sql` with a negative control). Pricing: no setup fee; ₹4,999 / ₹8,999 / ₹9,999 a
+month. Plan feature limits are sold but **not yet enforced in the app**, and renewals are still
+recorded by hand in the console.

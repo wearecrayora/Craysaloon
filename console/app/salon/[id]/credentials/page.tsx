@@ -21,7 +21,7 @@ const LABEL: Record<string, { name: string; what: string }> = {
   },
   message_central: {
     name: 'Message Central',
-    what: 'Sends the OTP and SMS from the salon’s own account. Top-up-and-send; no DLT registration.',
+    what: 'Optional, and only for SMS and WhatsApp reminders from the salon’s own account (off while the paid fallback is off). Login codes never use it: they all go out from Crayora’s 2Factor account.',
   },
   whatsapp: {
     name: 'WhatsApp Business',

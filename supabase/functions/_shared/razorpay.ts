@@ -4,6 +4,10 @@
 // into the SALON's own Razorpay account. Crayora holds no float. So there is no
 // platform key here - every call carries one salon's credentials, fetched from
 // Vault at the moment of use, and nothing is cached between requests.
+//
+// The one exception is salon-signup (ADR-43), which passes CRAYORA's own keys:
+// it charges a salon its subscription - Crayora's revenue, never customer
+// money - so the closed-loop boundary above is untouched.
 
 export interface RazorpayCreds {
   /** Public: it ships to the client to open the checkout sheet. */

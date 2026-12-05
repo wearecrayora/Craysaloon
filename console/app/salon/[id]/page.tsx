@@ -51,15 +51,8 @@ function steps(id: string, f: SetupFacts): Step[] {
       action: 'Add stylists',
     },
     {
-      title: 'One-time codes from the salon’s own Message Central',
-      why: 'Until this is set, customers’ login codes are sent from Crayora’s account, at Crayora’s cost, and each one raises an alert.',
-      done: f.mc_has_secret && f.mc_status !== 'failing',
-      href: `${base}/credentials`,
-      action: 'Enter Message Central',
-    },
-    {
       title: 'Payments: the salon’s own Razorpay',
-      why: 'Needed for wallet top-ups and paying bills in the app. Without it customers pay at the counter.',
+      why: 'Needed for wallet top-ups and paying bills in the app; the money settles straight into the salon’s account. Without it customers pay at the counter. A salon from the website expects this before it goes live.',
       done: f.razorpay_has_secret,
       optional: true,
       href: `${base}/credentials`,
@@ -82,12 +75,12 @@ function steps(id: string, f: SetupFacts): Step[] {
       action: 'Set the privacy contact',
     },
     {
-      title: 'Setup fee recorded',
-      why: 'Paid, or waived with a reason. There is no free trial - activation needs this.',
-      done: f.fee_status === 'paid' || f.fee_status === 'waived',
+      title: 'First month paid',
+      why: 'There is no setup fee. A salon from the website paid its first month there; for one you provisioned, record the first payment under Billing. There is no free trial - activation needs this.',
+      done: f.first_paid,
       required: true,
       href: `${base}/billing`,
-      action: 'Record the setup fee',
+      action: 'Record the first payment',
     },
     {
       title: 'Switched on',

@@ -1,14 +1,19 @@
-// otp-send (ADR-36)
+// otp-send (ADR-42, was ADR-36)
 //
-// Asks Message Central to send an OTP from the right salon's account, and
-// remembers which verification it started. Runs before anyone is logged in.
+// Asks 2Factor to send an OTP from Crayora's account, and remembers which
+// verification it started. Runs before anyone is logged in.
+//
+// Since ADR-42 there is ONE sender: Crayora's 2Factor account, for every salon.
+// The per-salon Message Central account, its trial, grace and block (ADR-37,
+// ADR-38) are gone - a salon no longer needs an OTP account of its own to go
+// live, which is what makes self-signup possible at all.
 //
 //   POST { phone }  ->  200 { challenge_id }
 //
 // The order is fixed: resolve the salon and apply the limits in the database,
 // THEN spend money. Nothing is sent for a number with no salon context.
 
-import { mcSend, platformCreds, type McCreds } from '../_shared/message-central.ts';
+import { platformCreds, tfSend } from '../_shared/two-factor.ts';
 import { admin, alert, clientAddress, json, serve } from '../_shared/runtime.ts';
 
 /**
@@ -21,7 +26,7 @@ import { admin, alert, clientAddress, json, serve } from '../_shared/runtime.ts'
  * against it fails exactly like a wrong code on an expired challenge.
  *
  * The delay matters as much as the body. Without it this path answers in a few
- * milliseconds while a real send waits on Message Central, and the difference
+ * milliseconds while a real send waits on 2Factor, and the difference
  * is the oracle all over again.
  */
 async function decoy(): Promise<Response> {
@@ -56,10 +61,9 @@ serve('otp', 'otp-send', async (req) => {
   if (!begin?.ok) {
     if (begin?.reason === 'rate_limited') return json(429, { error: 'rate_limited' });
     if (begin?.reason === 'salon_blocked') {
-      // A real customer of a real salon whose messaging trial and grace have
-      // both ended without it setting up its own account (0033). Not a decoy:
-      // they are owed a true answer, and a code that never arrives would look
-      // like the app is broken. The app tells them to contact the salon.
+      // 0033's block. Unreachable since ADR-42 (0122: no salon is blocked for
+      // want of an OTP account), kept so that if a block ever returns, the
+      // customer gets a true answer rather than a code that never arrives.
       return json(403, { error: 'salon_unavailable' });
     }
     return decoy();
@@ -68,47 +72,16 @@ serve('otp', 'otp-send', async (req) => {
   const salonId: string = begin.salon_id;
   const mobile: string = begin.mobile;
 
-  // 2. The salon's own account, decrypted at the moment of use (ARCH 8.1).
-  const { data: salonSender } = await db.rpc('otp_salon_sender', { p_salon_id: salonId });
-
-  let creds: McCreds | null = salonSender
-    ? { customerId: salonSender.customer_id, authToken: salonSender.auth_token }
-    : null;
-  let sender: 'salon' | 'trial' | 'grace' | 'platform' = 'salon';
-
-  if (!creds) {
-    creds = platformCreds();
-    const state: string = begin.messaging_state ?? (begin.messaging_trial_active ? 'trial' : 'fallback');
-    if (state === 'trial' || state === 'grace') {
-      // An operator-granted trial (0032) or grace period (0033): Crayora pays
-      // for this salon's OTPs ON PURPOSE until it ends. Intended, so not
-      // alerted, and recorded under its own sender so it never inflates the
-      // count of genuine fallbacks. A salon that HAS its own account never
-      // gets here: its own account is used even during a trial.
-      sender = state;
-    } else {
-      sender = 'platform';
-      await alert('otp_fallback_no_salon_credentials', { salon_id: salonId });
-    }
-  }
+  // 2. Crayora's account sends every salon's OTPs (ADR-42).
+  const creds = platformCreds();
   if (!creds) {
     await alert('otp_no_sender_available', { salon_id: salonId });
     return json(503, { error: 'send_unavailable' });
   }
+  const sender = 'platform';
 
-  // 3. Send. A salon account that fails falls back to Crayora's, once.
-  let sent = await mcSend(creds, mobile, begin.country_code);
-
-  if (!sent.ok && sender === 'salon') {
-    await alert('otp_fallback_salon_send_failed', { salon_id: salonId, reason: sent.reason });
-    const platform = platformCreds();
-    if (platform) {
-      creds = platform;
-      sender = 'platform';
-      sent = await mcSend(creds, mobile, begin.country_code);
-    }
-  }
-
+  // 3. Send.
+  const sent = await tfSend(creds, mobile);
   if (!sent.ok) {
     await alert('otp_send_failed', { salon_id: salonId, sender, reason: sent.reason });
     return json(502, { error: 'send_failed' });
@@ -126,7 +99,7 @@ serve('otp', 'otp-send', async (req) => {
     return json(500, { error: 'internal' });
   }
 
-  // expires_in is Message Central's window for the CODE, which is what the
-  // customer is racing - not our challenge's, which is longer.
+  // expires_in is 2Factor's window for the CODE, which is what the customer
+  // is racing - not our challenge's, which is longer.
   return json(200, { challenge_id: challengeId, expires_in: sent.timeoutSeconds });
 });

@@ -35,6 +35,7 @@ import {
   supportUnmaskPhone,
   completeAccessRequest,
   reactivateSalon,
+  retrySignupProvision,
   extendSubscription,
   setBilling,
   setFeatureFlag,
@@ -44,8 +45,6 @@ import {
   setSalonLoginActive,
   setMessagingIdentity,
   setWhatsappTemplate,
-  setMessagingGrace,
-  setMessagingTrial,
   setSalonRules,
   setGrievanceContact,
   setServiceAddOn,
@@ -103,7 +102,9 @@ const ProvisionSchema = z.object({
   ownerName: z.string().trim().min(2, "The owner's name is required"),
   ownerPhone: phone,
   plan: z.string().trim().min(1, 'Plan is required'),
-  setupFeeRupees: z.coerce.number().int().min(0, 'The setup fee cannot be negative'),
+  // No setup fee since 5 Dec 2026 (0122). Kept as an optional field for a deal
+  // negotiated by hand; blank or absent is zero.
+  setupFeeRupees: z.coerce.number().int().min(0, 'The setup fee cannot be negative').default(0),
   phone: z.string().trim().optional().or(z.literal('')),
   email: z.string().trim().email('Not a valid email').optional().or(z.literal('')),
   address: z.string().trim().optional().or(z.literal('')),
@@ -210,9 +211,9 @@ export async function grievanceAction(_prev: ActionState, form: FormData): Promi
 }
 
 const SKIPPED_WORDS: Record<string, string> = {
+  first_payment: 'no subscription payment is recorded',
   setup_fee: 'the setup fee is not recorded',
   privacy_contact: 'there is no privacy contact',
-  message_central: "OTPs go through Crayora's Message Central account until the salon's own is entered",
 };
 
 /** Super-admin only: activate before setup is complete, with a reason (0116). */
@@ -675,8 +676,8 @@ export async function setSecretAction(_prev: ActionState, form: FormData): Promi
     return {
       ok:
         provider === 'message_central'
-          ? 'Saved and checked with Message Central. From now on this salon\u2019s customers ' +
-            'get their OTP from its own account, and it pays for them.'
+          ? 'Saved and checked with Message Central. It is used only for this salon’s own ' +
+            'SMS and WhatsApp reminders; login codes always come from Crayora’s 2Factor account.'
           : `Saved for ${provider.replace('_', ' ')}. It cannot be read back - the console ` +
             `only ever shows the last four characters.`,
     };
@@ -988,74 +989,6 @@ export async function generateQrPackAction(
     const url = await signedUrl(key, 600);
     revalidatePath(`/salon/${salonId}/qr`);
     return { ok: 'QR pack generated. The link below works for 10 minutes.', url };
-  } catch (e) {
-    return { error: message(e) };
-  }
-}
-
-/**
- * Messaging trial (0032). Until it ends, the salon's customer OTPs are sent
- * from Crayora's Message Central account, intentionally - so a salon can go
- * live before it has set up its own. Every day is Crayora's money, so the
- * reason is required and the length is capped (365 days) in the database.
- */
-export async function setTrialAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
-  const salonId = String(form.get('salonId') ?? '');
-  const days = Number(String(form.get('days') ?? '').trim());
-  const reason = String(form.get('reason') ?? '').trim();
-
-  if (!Number.isInteger(days) || days < 0) {
-    return { error: 'Enter the trial length as a whole number of days (0 ends it now).' };
-  }
-  if (!reason) {
-    return { error: 'A reason is required - Crayora pays for every OTP sent under a trial.' };
-  }
-
-  try {
-    const ends = await setMessagingTrial(admin.id, salonId, days, reason);
-    revalidatePath('/');
-    return {
-      ok:
-        days === 0
-          ? 'Trial ended. From now on, OTPs use the salon’s own account - or, if it has none, Crayora’s as an alerted fallback.'
-          : `Trial granted until ${new Date(ends).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}. Until then Crayora pays for this salon’s OTPs.`,
-    };
-  } catch (e) {
-    return { error: message(e) };
-  }
-}
-
-/**
- * Messaging grace (0033). After the trial, a further period during which
- * Crayora still sends the salon's OTPs. When it ends, a salon with no Message
- * Central account of its own is BLOCKED - so the reason is required.
- */
-export async function setGraceAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
-  const salonId = String(form.get('salonId') ?? '');
-  const days = Number(String(form.get('days') ?? '').trim());
-  const reason = String(form.get('reason') ?? '').trim();
-
-  if (!Number.isInteger(days) || days < 0) {
-    return { error: 'Enter the grace period as a whole number of days (0 ends it now).' };
-  }
-  if (!reason) {
-    return { error: 'A reason is required - when grace ends, the salon is blocked.' };
-  }
-
-  try {
-    const ends = await setMessagingGrace(admin.id, salonId, days, reason);
-    revalidatePath('/');
-    const when = new Date(ends).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
-    });
-    return {
-      ok:
-        days === 0
-          ? 'Grace ended. If this salon has no Message Central account of its own, it is now blocked.'
-          : `Grace runs until ${when}. After that, unless you have entered the salon’s own Message Central account under Credentials, it is blocked.`,
-    };
   } catch (e) {
     return { error: message(e) };
   }
@@ -1467,6 +1400,29 @@ export async function endAnnouncementAction(_prev: ActionState, form: FormData):
     await endAnnouncement(admin.id, id);
     revalidatePath(`/salon/${salonId}/app`);
     return { ok: 'Ended. It is gone from the app.' };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Website signups (0123)
+// ---------------------------------------------------------------------------
+
+/**
+ * Re-run the creation of a salon whose owner has PAID on the website but whose
+ * automatic creation failed (the reason is on the row). The database refuses
+ * an unpaid application and is a no-op for one already created.
+ */
+export async function retrySignupAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const id = String(form.get('applicationId') ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: 'Unknown application.' };
+  try {
+    const out = await retrySignupProvision(admin.id, id);
+    revalidatePath('/signups');
+    revalidatePath('/');
+    return { ok: `Salon created - code ${out.join_code}. It is in setup; open it to finish and switch it on.` };
   } catch (e) {
     return { error: message(e) };
   }

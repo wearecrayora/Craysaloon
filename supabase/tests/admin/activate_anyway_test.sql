@@ -12,7 +12,8 @@ insert into public.platform_admins (id, email, name, is_super, active) values
   ('d1d1d1d1-aaaa-4000-8000-00000000000a', 'super@crayora.test', 'Super', true, true),
   ('d1d1d1d1-aaaa-4000-8000-00000000000b', 'op@crayora.test', 'Operator', false, true);
 
--- A salon in setup: no setup fee recorded, no privacy contact, no Message Central.
+-- A salon in setup: no first payment recorded and no privacy contact. (Since
+-- 0122 no salon needs an OTP account, so that is no longer a skipped check.)
 insert into public.salons (id, legal_name, display_name, join_code, status, timezone)
 values ('d1d1d1d1-0000-4000-8000-000000000001', 'Early Salon Ltd', 'Early Salon',
         'CRAY-EARYSN', 'setup', 'Asia/Kolkata');
@@ -38,7 +39,7 @@ select throws_ok(
 select is(
   (app_admin.activate_salon_anyway('d1d1d1d1-aaaa-4000-8000-00000000000a',
      'd1d1d1d1-0000-4000-8000-000000000001', 'Pilot salon, fee and contact this week') -> 'skipped'),
-  '["setup_fee", "privacy_contact", "message_central"]'::jsonb,
+  '["first_payment", "privacy_contact"]'::jsonb,
   'a super-admin switches it on, and is told exactly what was skipped');
 
 select is((select status::text from public.salons where id = 'd1d1d1d1-0000-4000-8000-000000000001'),
@@ -48,7 +49,7 @@ select is(
   (select after_state -> 'skipped' from public.audit_log
     where action = 'salon.activated_anyway'
       and salon_id = 'd1d1d1d1-0000-4000-8000-000000000001'),
-  '["setup_fee", "privacy_contact", "message_central"]'::jsonb,
+  '["first_payment", "privacy_contact"]'::jsonb,
   'and the audit log records what was skipped, with the reason');
 
 select * from finish();

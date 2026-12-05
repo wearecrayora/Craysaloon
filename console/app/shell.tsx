@@ -12,6 +12,7 @@ type Item = { key: string; href: string; label: string; icon: keyof typeof ICONS
 
 const SALONS: Item[] = [
   { key: 'salons', href: '/', label: 'Salons', icon: 'store' },
+  { key: 'signups', href: '/signups', label: 'Website signups', icon: 'list' },
   { key: 'provision', href: '/provision', label: 'New salon', icon: 'plus' },
 ];
 

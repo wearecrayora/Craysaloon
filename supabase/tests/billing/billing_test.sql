@@ -334,14 +334,15 @@ select is(
   'a payment never reactivates a salon - activation is a human act (RULES 6.3)');
 
 -- ---------------------------------------------------------------------------
--- Activation needs the setup fee
+-- Activation needs the commitment: a first payment (0122), or - for salons
+-- from before 5 Dec 2026 - a setup fee paid or waived
 -- ---------------------------------------------------------------------------
 
 select throws_ok(
   $q$select app_admin.activate_salon('77777777-aaaa-4000-8000-00000000000a',
        '77777777-0000-4000-8000-000000000002', 'go live')$q$,
   'P0001', null,
-  'a salon with an unpaid setup fee cannot be activated - there is no free trial');
+  'a salon with no first payment and no setup fee cannot be activated - there is no free trial');
 
 select throws_ok(
   $q$select app_admin.record_setup_fee('77777777-aaaa-4000-8000-00000000000a',
@@ -355,7 +356,7 @@ select app_admin.record_setup_fee('77777777-aaaa-4000-8000-00000000000a',
 select lives_ok(
   $q$select app_admin.activate_salon('77777777-aaaa-4000-8000-00000000000a',
        '77777777-0000-4000-8000-000000000002', 'go live')$q$,
-  'once the fee is recorded, the operator can activate');
+  'a setup fee recorded before 0122 still counts as the commitment');
 
 select is(
   (select setup_fee_paise from public.subscriptions

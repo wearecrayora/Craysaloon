@@ -123,43 +123,6 @@ export async function provisionSalon(
   return row.provision_salon;
 }
 
-/**
- * Grant, extend or end a messaging trial (0032). `days` counts from NOW; zero
- * ends it immediately. Capped at 365 in the database.
- */
-export async function setMessagingTrial(
-  actorAdminId: string,
-  salonId: string,
-  days: number,
-  reason: string,
-): Promise<string> {
-  const sql = client();
-  const [row] = await sql<{ ends: string }[]>`
-    select app_admin.set_messaging_trial(
-      ${actorAdminId}::uuid, ${salonId}::uuid, ${days}, ${reason}) as ends`;
-  if (!row) throw new Error('set_messaging_trial returned no row');
-  return row.ends;
-}
-
-/**
- * Grant or end a messaging grace period (0033). Granted while a trial runs, it
- * starts when the trial ends. When it ends, a salon with no Message Central
- * account of its own is BLOCKED. Zero ends it now; capped at 365 days.
- */
-export async function setMessagingGrace(
-  actorAdminId: string,
-  salonId: string,
-  days: number,
-  reason: string,
-): Promise<string> {
-  const sql = client();
-  const [row] = await sql<{ ends: string }[]>`
-    select app_admin.set_messaging_grace(
-      ${actorAdminId}::uuid, ${salonId}::uuid, ${days}, ${reason}) as ends`;
-  if (!row) throw new Error('set_messaging_grace returned no row');
-  return row.ends;
-}
-
 // ---------------------------------------------------------------------------
 // Customer binding (K12). Super-admin only - enforced by the database
 // (app_admin.assert_super_admin, 0036), not by this file.
@@ -648,22 +611,15 @@ export type SalonRow = {
   created_at: string;
   activated_at: string | null;
   plan: string | null;
-  setup_fee_paise: string | null;
-  setup_fee_status: string | null;
+  monthly_price_paise: string | null;
+  /** A subscription payment exists (or a legacy setup fee was settled): activation's money gate (0122). */
+  first_paid: boolean;
+  /** The salon came from the website (0123), not from the provision form. */
+  self_signup: boolean;
   integrations_ok: number;
   integrations_total: number;
-  /** The salon's own Message Central account is stored and not known-bad. */
-  otp_own_account: boolean;
-  /** OTPs sent from Crayora's account because something FAILED, last 7 days. */
-  otp_fallbacks_7d: number;
-  /** When the messaging trial ends (0032). Null: none was ever granted. */
-  messaging_trial_ends_at: string | null;
-  /** OTPs Crayora paid for ON PURPOSE under the trial, last 7 days. */
-  otp_trial_sends_7d: number;
-  /** When the post-trial grace period ends (0033). Null: none granted. */
-  messaging_grace_ends_at: string | null;
-  /** own | trial | grace | blocked | fallback - computed by the database, one definition. */
-  messaging_state: 'own' | 'trial' | 'grace' | 'blocked' | 'fallback';
+  /** Customer OTPs sent for this salon in the last 7 days - all from Crayora's 2Factor account (0122). */
+  otp_sends_7d: number;
 };
 
 export async function listSalons(): Promise<SalonRow[]> {
@@ -671,26 +627,19 @@ export async function listSalons(): Promise<SalonRow[]> {
   return sql<SalonRow[]>`
     select s.id, s.display_name, s.legal_name, s.join_code, s.status,
            s.created_at, s.activated_at,
-           sub.plan, sub.setup_fee_paise::text, sub.setup_fee_status::text,
+           sub.plan, sub.monthly_price_paise::text,
+           app.first_payment_made(s.id)                        as first_paid,
+           exists (select 1 from public.salon_applications sa
+                    where sa.provisioned_salon_id = s.id)      as self_signup,
            count(*) filter (where si.status = 'ok')::int      as integrations_ok,
            count(si.*)::int                                    as integrations_total,
-           coalesce(bool_or(si.provider = 'message_central'
-                   and si.vault_secret_id is not null
-                   and si.status <> 'failing'), false)         as otp_own_account,
            (select count(*)::int from public.otp_challenges oc
-             where oc.salon_id = s.id and oc.sender = 'platform'
-               and oc.created_at > now() - interval '7 days')  as otp_fallbacks_7d,
-           sub.messaging_trial_ends_at,
-           sub.messaging_grace_ends_at,
-           app.salon_messaging_state(s.id)                     as messaging_state,
-           (select count(*)::int from public.otp_challenges oc
-             where oc.salon_id = s.id and oc.sender = 'trial'
-               and oc.created_at > now() - interval '7 days')  as otp_trial_sends_7d
+             where oc.salon_id = s.id
+               and oc.created_at > now() - interval '7 days')  as otp_sends_7d
       from public.salons s
       left join public.subscriptions sub on sub.salon_id = s.id
       left join public.salon_integrations si on si.salon_id = s.id
-     group by s.id, sub.plan, sub.setup_fee_paise, sub.setup_fee_status,
-              sub.messaging_trial_ends_at, sub.messaging_grace_ends_at
+     group by s.id, sub.plan, sub.monthly_price_paise
      order by s.created_at desc`;
 }
 
@@ -1138,6 +1087,8 @@ export type SetupFacts = {
   whatsapp_approved: boolean;
   grievance_set: boolean;
   fee_status: string | null;
+  /** app.first_payment_made (0122): a subscription payment, or a settled legacy setup fee. */
+  first_paid: boolean;
   logins: number;
   customers: number;
 };
@@ -1162,6 +1113,7 @@ export async function getSetupFacts(salonId: string): Promise<SetupFacts | null>
              and coalesce(btrim(coalesce(s.grievance_email, s.grievance_phone)), '') <> '')
              as grievance_set,
            sub.setup_fee_status::text as fee_status,
+           app.first_payment_made(s.id) as first_paid,
            (select count(*)::int from public.users u
              where u.salon_id = s.id and u.active and u.role <> 'owner') as logins,
            (select count(*)::int from public.customers c where c.salon_id = s.id) as customers
@@ -1446,4 +1398,56 @@ export async function listAnnouncements(actorAdminId: string, salonId: string): 
   const sql = client();
   return sql<AnnouncementRow[]>`
     select * from app_admin.list_announcements(${actorAdminId}::uuid, ${salonId}::uuid)`;
+}
+
+// ---------------------------------------------------------------------------
+// Website signups (0123). Salons apply and pay on the website; the database
+// creates the salon when Razorpay confirms. Here Crayora watches the queue and
+// retries a paid application whose automatic creation failed.
+// ---------------------------------------------------------------------------
+
+export type SignupRow = {
+  id: string;
+  status: 'draft' | 'payment_pending' | 'paid' | 'provisioned';
+  plan: string;
+  salon_name: string | null;
+  owner_name: string | null;
+  owner_phone_last4: string;
+  city: string | null;
+  services: number;
+  amount_paise: string | null;
+  razorpay_payment_id: string | null;
+  provisioned_salon_id: string | null;
+  join_code: string | null;
+  last_error: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function listSignups(): Promise<SignupRow[]> {
+  const sql = client();
+  return sql<SignupRow[]>`
+    select a.id, a.status, a.plan,
+           a.data #>> '{salon,display_name}'                  as salon_name,
+           a.data #>> '{owner,name}'                          as owner_name,
+           right(a.owner_phone, 4)                            as owner_phone_last4,
+           a.data #>> '{salon,address,city}'                  as city,
+           coalesce(jsonb_array_length(case when jsonb_typeof(a.data -> 'services') = 'array'
+                                            then a.data -> 'services' end), 0)::int as services,
+           a.amount_paise::text, a.razorpay_payment_id,
+           a.provisioned_salon_id, s.join_code, a.last_error,
+           a.created_at, a.updated_at
+      from public.salon_applications a
+      left join public.salons s on s.id = a.provisioned_salon_id
+     order by (a.status = 'paid') desc, a.updated_at desc
+     limit 200`;
+}
+
+/** Re-runs the creation of a PAID application (app_admin.retry_signup_provision, audited). */
+export async function retrySignupProvision(actorAdminId: string, applicationId: string) {
+  const sql = client();
+  const [row] = await sql<{ out: { salon_id: string; join_code: string } }[]>`
+    select app_admin.retry_signup_provision(${actorAdminId}::uuid, ${applicationId}::uuid) as out`;
+  if (!row) throw new Error('retry_signup_provision returned no row');
+  return row.out;
 }

@@ -111,6 +111,13 @@ verify_jwt = true
 [functions.rzp-webhook]
 verify_jwt = false
 
+# The public salon-signup page (ADR-43): nobody is logged in yet. The owner
+# proves their phone by OTP and then holds a random application token; the
+# function checks both, and no salon is created without a payment Razorpay
+# itself confirms.
+[functions.salon-signup]
+verify_jwt = false
+
 [storage]
 enabled = false  # files live in Cloudflare R2, not Supabase Storage
 

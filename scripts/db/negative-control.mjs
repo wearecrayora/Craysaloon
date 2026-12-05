@@ -587,6 +587,29 @@ const HOURS_CANARY = `
 const HOURS_MUST_FAIL = [/a SALON holiday closes every chair/];
 
 
+// Website signup (0123): a confirmation that no longer compares the amount
+// Razorpay captured with the one the price list set. A ₹1 payment would then
+// create a Pro salon. The signup gate must notice.
+const SIGNUP_TEST = 'supabase/tests/admin/signup_test.sql';
+const SIGNUP_CANARY = `
+  do $canary$
+  declare
+    v_def text;
+    v_new text;
+  begin
+    select pg_get_functiondef(p.oid) into strict v_def
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'signup_payment_confirmed';
+    v_new := replace(v_def, 'if v_app.amount_paise is distinct from p_amount_paise then',
+                            'if false then');
+    if v_new = v_def then raise exception 'signup canary: the amount check moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+
+const SIGNUP_MUST_FAIL = [/nor a payment of a different amount/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -823,6 +846,12 @@ try {
       HOURS_TEST,
       HOURS_CANARY,
       HOURS_MUST_FAIL,
+    ),
+    await check(
+      'website signup / a confirmation that ignores the amount paid',
+      SIGNUP_TEST,
+      SIGNUP_CANARY,
+      SIGNUP_MUST_FAIL,
     ),
   ];
 

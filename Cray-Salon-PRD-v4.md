@@ -15,6 +15,25 @@
 
 ---
 
+## v4.8 (5 Dec 2026) — read this before anything below
+
+Three decisions override every older line in this document that disagrees with them:
+
+| Area | Before | Now |
+|---|---|---|
+| **OTP** | The salon's own Message Central account; Crayora's a fault fallback; trial, grace and block | **Crayora's one 2Factor account sends and verifies every salon's OTP** (ARCHITECTURE ADR-42, migration 0122). No per-salon OTP setup, no trial, no grace, no block |
+| **Acquisition** | Sales-led: Crayora provisions every salon in the console | **Owners apply and pay on the website** (`site/`, ADR-43, 0123): an eight-step form with a tracker, the first month paid by Razorpay to Crayora, the salon created in `setup` only after the server confirms the payment. **Crayora still switches every salon on.** The console path remains for salons set up by hand |
+| **Pricing** | Setup fee ₹10,000–₹20,000 + Starter ₹399 / Growth ₹799 / Pro ₹1,499 | **No setup fee. Monthly: Starter ₹4,999 · Growth ₹8,999 · Pro ₹9,999** (`public.plans`). Growth is priced so Pro is the obvious choice |
+
+Plan contents (sold on the website; enforcement in the app is not built yet):
+
+| | Starter | Growth | Pro |
+|---|---|---|---|
+| Branded app, bookings, wallet with online top-ups, push reminders, receipts, today's dashboard | ✓ | ✓ | ✓ |
+| Staff logins | 2 | 5 | Unlimited |
+| Add-ons at booking, birthday offers, home-screen banners | - | ✓ | ✓ |
+| Refer & earn, retention dashboard, announcements, own font, priority support | - | - | ✓ |
+
 ## What changed from v3 — read this first
 
 v3 assumed a **self-serve, product-led** business: the owner downloads the app and provisions his
@@ -1095,8 +1114,9 @@ own bank account** — Crayora never holds customer funds. Consequences:
 
 | Component | Detail |
 |---|---|
-| **Setup fee** | **₹10,000–₹20,000 one-time, collected manually** — cash or bank transfer, outside the system. The console records amount, date and reference, and the operator then **switches the salon on by hand** (§6.2) |
-| **Subscription** | Starter ₹399/mo · Growth ₹799/mo · Pro ₹1,499/mo *(proposals — validate in the pilot)* |
+| **Setup fee** | *(Removed 5 Dec 2026 - v4.8. Kept below for the record.)* **₹10,000–₹20,000 one-time, collected manually** — cash or bank transfer, outside the system. The console records amount, date and reference, and the operator then **switches the salon on by hand** (§6.2) |
+| **Subscription** | **Starter ₹4,999/mo · Growth ₹8,999/mo · Pro ₹9,999/mo** (v4.8). The first month is paid on the website through Razorpay, on **Crayora's own** account - this is Crayora's revenue, not customer money, so ADR-31's settlement boundary is untouched. Later months are recorded in the console |
+| **OTP** | **A Crayora cost** since v4.8: every OTP goes through Crayora's 2Factor account, priced into the subscription |
 | **Messaging** | **Not a Crayora cost.** Push is free and platform-level; WhatsApp and SMS are billed to the salon by the salon's own Message Central and Meta accounts (§12.1) |
 | **White-label APK** | Deferred (§10.11); built manually and quoted separately if a salon asks |
 
@@ -1105,7 +1125,9 @@ own bank account** — Crayora never holds customer funds. Consequences:
 > those messages. Plans should differentiate on **features** instead. Push-first is still worth
 > selling hard — it now saves *the owner* money, which is an easier pitch than saving ours.
 
-There is **no free trial** — the setup fee is the commitment. *(This is about the product. A
+There is **no free trial** — the first paid month is the commitment (v4.8; it used to be the setup
+fee). If Crayora cannot set a paid salon live, the first month is refunded in full; once live, a
+started month is not refunded (`site/public/salon-terms.html`). *(This is about the product. A
 **messaging trial** is a different thing: the operator may cover a salon's customer OTP costs for up
 to 365 days so it can go live before setting up its own Message Central account. It leaves the setup
 fee and the subscription untouched — see §6.2 and RULES 7.1.3a.)* Plans start on the billing start

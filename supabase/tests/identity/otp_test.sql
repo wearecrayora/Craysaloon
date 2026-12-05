@@ -1,8 +1,8 @@
--- RELEASE GATE: the OTP challenge (ADR-36)
+-- RELEASE GATE: the OTP challenge (ADR-42, was ADR-36)
 --
 -- Never skipped, never deleted, never narrowed to pass.
 --
--- Message Central generates, sends and verifies the code; the server only
+-- 2Factor generates, sends and verifies the code; the server only
 -- remembers which verification it started, for which phone, for which salon.
 -- Everything below is about that memory being impossible to misuse:
 --
@@ -125,38 +125,35 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- Sender credentials, at the moment of use
+-- One sender for everyone (ADR-42, 0122)
 -- ---------------------------------------------------------------------------
-
-select is(
-  public.otp_salon_sender('55555555-0000-4000-8000-00000000000a'),
-  null,
-  'a salon with no Message Central credential yields null - the caller falls back and alerts'
-);
 
 insert into public.platform_admins (id, email, name, is_super, active)
 values ('55555555-eeee-4000-8000-000000000001', 'otp@crayora.test', 'OTP Op', false, true);
 
-select app_admin.set_integration_secret(
-  '55555555-eeee-4000-8000-000000000001',
-  '55555555-0000-4000-8000-00000000000a',
-  'message_central', 'not-a-real-mc-token-FOR-TEST', 'C-TESTCUSTOMER', null);
-
 select is(
-  public.otp_salon_sender('55555555-0000-4000-8000-00000000000a') ->> 'customer_id',
-  'C-TESTCUSTOMER',
-  'once stored, the salon''s own account is used'
+  to_regprocedure('public.otp_salon_sender(uuid)'),
+  null,
+  'no OTP function reads a salon''s own credential any more - Crayora''s 2Factor account sends every code'
 );
 
--- A credential already seen to fail must not cost a customer a login attempt
--- to rediscover.
-update public.salon_integrations set status = 'failing'
- where salon_id = '55555555-0000-4000-8000-00000000000a' and provider = 'message_central';
+select is(
+  app.salon_messaging_state('55555555-0000-4000-8000-00000000000a'),
+  'crayora',
+  'every salon''s messaging state is Crayora''s account, by design - not a fallback'
+);
+
+-- The old lifecycle: a trial that ended long ago, with no own account, used
+-- to BLOCK the salon (0033). It must not any more.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_paise, setup_fee_status,
+                                  messaging_trial_ends_at, messaging_grace_ends_at)
+values ('55555555-0000-4000-8000-00000000000a', 'starter', 'active', 0, 'unpaid',
+        now() - interval '30 days', now() - interval '20 days');
 
 select is(
-  public.otp_salon_sender('55555555-0000-4000-8000-00000000000a'),
-  null,
-  'a credential marked failing is not tried again - straight to the fallback'
+  app.salon_blocked('55555555-0000-4000-8000-00000000000a'),
+  false,
+  'an ended trial and grace no longer block a salon - it never needs an OTP account of its own'
 );
 
 -- ---------------------------------------------------------------------------

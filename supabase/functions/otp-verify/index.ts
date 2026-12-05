@@ -1,8 +1,7 @@
-// otp-verify (ADR-36)
+// otp-verify (ADR-42, was ADR-36)
 //
-// Checks the code with Message Central and, ONLY if Message Central says
-// VERIFICATION_COMPLETED, binds the number to the salon (first login) and then
-// issues a Supabase session.
+// Checks the code with 2Factor and, ONLY if 2Factor says "OTP Matched", binds
+// the number to the salon (first login) and then issues a Supabase session.
 //
 //   POST { challenge_id, code, consents?: { promotional?, whatsapp? },
 //          age?: { adult, guardian_name?, guardian_confirms? },
@@ -20,7 +19,7 @@
 // verification the client did not start, and a login cannot be moved to a
 // different salon by editing a request.
 
-import { mcValidate, platformCreds, type McCreds } from '../_shared/message-central.ts';
+import { platformCreds, tfValidate } from '../_shared/two-factor.ts';
 import { admin, alert, json, serve } from '../_shared/runtime.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -83,34 +82,31 @@ serve('otp', 'otp-verify', async (req) => {
     return json(400, { error: att?.reason ?? 'expired' });
   }
 
-  // 2. Validate with the SAME account that sent it. A code sent from
-  //    Crayora's account - as a fallback, or under a messaging trial - can
-  //    only be checked against Crayora's account.
-  let creds: McCreds | null = null;
-  if (att.sender === 'salon') {
-    const { data: s } = await db.rpc('otp_salon_sender', { p_salon_id: att.salon_id });
-    creds = s ? { customerId: s.customer_id, authToken: s.auth_token } : null;
-  } else {
-    creds = platformCreds();
-  }
+  // 2. Validate with the account that sent it: since ADR-42, always Crayora's
+  //    2Factor account. A challenge recorded under an older sender (a
+  //    Message Central verification still in flight across the switch) cannot
+  //    be checked by 2Factor, so it is treated as expired and the app offers a
+  //    resend.
+  if (att.sender !== 'platform') return json(400, { error: 'expired' });
+  const creds = platformCreds();
   if (!creds) {
     await alert('otp_verify_no_credentials', { salon_id: att.salon_id, sender: att.sender });
     return json(503, { error: 'verify_unavailable' });
   }
 
-  const checked = await mcValidate(creds, att.verification_id, code);
+  const checked = await tfValidate(creds, att.verification_id, code);
   if (!checked.ok) {
     // Status word only - never the code, the token or the verification id.
     console.log(JSON.stringify({ otp_verify_failed: checked.reason }));
     if (checked.expired) {
-      // Message Central's code has died (about 60 seconds). The app should
-      // offer a resend, not ask the customer to retype a code that was right.
+      // 2Factor's code has died. The app should offer a resend, not ask the
+      // customer to retype a code that was right.
       return json(400, { error: 'expired' });
     }
     return json(400, { error: 'wrong_code', attempts_left: att.attempts_left });
   }
 
-  // 3. Message Central confirmed. Which door this login came through decides
+  // 3. 2Factor confirmed. Which door this login came through decides
   //    which account it signs into (0121) - recorded on the challenge before
   //    it is consumed. Then consume it: a second completion of the same
   //    verification must never produce a second session.
@@ -135,7 +131,7 @@ serve('otp', 'otp-verify', async (req) => {
       email_confirm: true,
       // Not `provider`: Supabase reserves that key and silently overwrites it
       // with 'email' - observed on the first live account, 2026-09-15.
-      app_metadata: { signup_via: 'message_central_otp' },
+      app_metadata: { signup_via: 'two_factor_otp' },
     });
 
     if (error) {

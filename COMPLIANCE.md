@@ -19,7 +19,7 @@ Last reviewed: **28 September 2026**, against the DPDP Rules as notified on 14 N
 | **The salon** | **Data Fiduciary** | It decides the purpose: it runs the salon, holds the customer relationship, sends the reminders, keeps the money |
 | **Crayora** | **Data Processor** | It processes on the salon's instructions. It sells software; it does not decide why a customer's number is held |
 | **The customer** | Data Principal | |
-| Supabase, Cloudflare R2, Razorpay, Message Central, Sentry, Google (FCM) | Sub-processors | Engaged by Crayora, used on the salon's behalf |
+| Supabase, Cloudflare R2, Razorpay, **2Factor** (every OTP, since 0122), Message Central (salons' own WhatsApp/SMS, when on), Sentry, Google (FCM) | Sub-processors | Engaged by Crayora, used on the salon's behalf |
 
 This is already stated in `RULES.md` 11.7 and the app is built around it: the grievance contact a
 customer sees must be **the salon's**, not only Crayora's.
@@ -124,7 +124,8 @@ contained incident into a regulatory failure. §7 item 3.
 |---|---|
 | **Database, auth, Edge Functions** — Supabase, `ap-south-1` (Mumbai) | **In India** ✓ |
 | **Payments** — Razorpay | India ✓ |
-| **OTP/SMS** — Message Central | India ✓ |
+| **OTP** — 2Factor | India ✓ |
+| **SMS/WhatsApp reminders** — Message Central (off while the paid fallback is off) | India ✓ |
 | **Files (QR packs, later logos/photos/invoices)** — Cloudflare R2, region `auto` | **Flag** — `auto` means Cloudflare chooses; the objects may sit outside India. Fixable at bucket creation with a location hint. §7 item 7 |
 | **Crash reports** — Sentry | **Flag** — likely US/EU. PII is scrubbed, so the exposure is low, but it is a transfer and should be named in the notice and the sub-processor list |
 | **Push** — Firebase Cloud Messaging | Global. Tokens only |
@@ -230,6 +231,23 @@ columns or `is_minor`, and staff could flip a child to an adult. The grant is no
 `language` only; every other write is a server function. Asserted in `birthday_test.sql`.
 
 ---
+
+## 4A. The salon website (0123, 5 Dec 2026)
+
+The website at `craysalon.crayoratech.workers.dev` collects the **owner's** name, email and mobile,
+the salon's address and GSTIN, and a privacy contact. For this data **Crayora is the Data
+Fiduciary** (it is Crayora's customer relationship), not the salon. What is built:
+
+- The mobile is verified by OTP before anything is stored; the application is then reachable only
+  with a token whose hash is stored.
+- The form links the subscription and **data-processing terms** (`/salon-terms`, version
+  `2026-12-05`) and records acceptance of each separately, with the version, before payment. The
+  DPA states the salon is Fiduciary for its customers and Crayora is Processor, lists the
+  sub-processors and the 6-hour CERT-In clock.
+- `robots.txt` keeps `/start` out of search; the page sets a strict CSP; no analytics or cookies.
+
+Gaps: the website has no privacy notice of its own for owner data (it links the join site's
+customer policy), and abandoned draft applications are not yet purged on a schedule.
 
 ## 5. What changed today
 

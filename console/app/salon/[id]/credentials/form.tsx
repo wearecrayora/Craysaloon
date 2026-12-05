@@ -63,21 +63,11 @@ export function CredentialForm({
 
       {row.provider === 'message_central' && (
         <div className="notice" style={{ marginTop: 0 }}>
-          <strong>This is the account the salon’s customers get their OTP from, and it pays
-          for every one.</strong> Both values are in the salon’s own Message Central dashboard.
-          They are checked with Message Central before saving - no SMS is sent - and a pair that
-          does not belong together is refused.
-          {!row.has_secret && (
-            <>
-              {' '}
-              <strong>Until this is filled in, this salon’s customers get their OTP from
-              Crayora’s account, at Crayora’s cost</strong>, and every one raises an alert.
-            </>
-          )}
-          <br />
-          The customer sees no difference either way: the text arrives under Message
-          Central’s registered sender with Message Central’s wording, which cannot be
-          changed.
+          <strong>Not used for login codes.</strong> Since December 2026 every salon&rsquo;s customer
+          OTPs go out from Crayora&rsquo;s one 2Factor account (0122). This account only matters if
+          the salon sends SMS or WhatsApp reminders from its own Message Central, and that paid
+          fallback is switched off for every salon. Both values are in the salon&rsquo;s Message
+          Central dashboard; they are checked before saving and no SMS is sent.
         </div>
       )}
 

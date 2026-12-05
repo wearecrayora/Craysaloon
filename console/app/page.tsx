@@ -26,15 +26,18 @@ export default async function Page() {
           <summary style={{ cursor: 'pointer', fontWeight: 600 }}>How this console works</summary>
           <ol style={{ margin: '12px 0 0', paddingLeft: 20, lineHeight: 1.75 }}>
             <li>
-              <strong>Provision</strong> the salon under <Link href="/provision">New salon</Link>: its
-              names, the owner&rsquo;s name and mobile number, the plan and setup fee. It is created
-              in <em>setup</em> - nobody can join it yet.
+              Most salons <strong>apply on the website</strong> and pay their first month there; the
+              salon appears here in <em>setup</em> the moment Razorpay confirms the payment (see{' '}
+              <Link href="/signups">Signups</Link>). You can also <strong>provision</strong> one
+              yourself under <Link href="/provision">New salon</Link>. Either way nobody can join it
+              yet.
             </li>
             <li>
               Open the salon&rsquo;s <strong>Set up</strong> checklist (click its name below). It shows
               what is done, what is missing, and links to each page: branding and logo, the menu
-              and stylists, Message Central and Razorpay, SMS/WhatsApp, the privacy contact and the
-              setup fee.
+              and stylists, the salon&rsquo;s own Razorpay account, the privacy contact and the
+              first subscription payment. Customer OTPs need nothing per salon: they all go out
+              from Crayora&rsquo;s 2Factor account.
             </li>
             <li>
               <strong>Switch it on</strong> under Billing and activation once the required steps are
@@ -64,14 +67,14 @@ export default async function Page() {
                   <th>Salon</th>
                   <th>Code</th>
                   <th>Status</th>
-                  <th>Setup fee</th>
-                  <th>OTP &amp; integrations</th>
+                  <th>Plan &amp; payment</th>
+                  <th>Integrations</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {salons.map((s) => (
-                  <SalonRow key={s.id} salon={s} feeLabel={formatPaise(s.setup_fee_paise)} />
+                  <SalonRow key={s.id} salon={s} priceLabel={formatPaise(s.monthly_price_paise)} />
                 ))}
               </tbody>
             </table>

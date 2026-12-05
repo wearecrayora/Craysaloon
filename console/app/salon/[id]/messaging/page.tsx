@@ -16,8 +16,8 @@ const CHANNEL: Record<string, string> = {
 
 const SENDER: Record<string, string> = {
   salon: 'The salon’s own account',
-  platform: 'Crayora’s account - a fallback',
-  trial: 'Crayora’s account - messaging trial',
+  platform: 'Crayora’s 2Factor account',
+  trial: 'Crayora’s account - messaging trial (before Dec 2026)',
   grace: 'Crayora’s account - grace period',
   unknown: 'Unknown',
 };
@@ -64,8 +64,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <strong style={{ fontSize: 22, fontVariantNumeric: 'tabular-nums' }}>{formatPaise(String(cost))}</strong>
         </div>
         <div>
-          <div className="hint" style={{ margin: 0 }}>Login codes on Crayora&rsquo;s account</div>
-          <strong style={{ fontSize: 22, color: fallbacks ? 'var(--warn)' : undefined }}>{fallbacks}</strong>
+          <div className="hint" style={{ margin: 0 }}>Login codes sent (Crayora&rsquo;s 2Factor)</div>
+          <strong style={{ fontSize: 22 }}>{fallbacks}</strong>
         </div>
       </div>
 
@@ -137,12 +137,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             </tbody>
           </table>
         )}
-        {!facts?.mc_has_secret && (
-          <div className="notice" style={{ marginBottom: 0 }}>
-            This salon has no Message Central account of its own yet, so its login codes are sent
-            from Crayora&rsquo;s. <Link href={`/salon/${id}/credentials`}>Add it on Credentials →</Link>
-          </div>
-        )}
+        <p className="hint" style={{ marginBottom: 0 }}>
+          Every salon&rsquo;s login codes go out from Crayora&rsquo;s one 2Factor account (0122), at
+          Crayora&rsquo;s cost. Nothing to set up per salon.
+        </p>
       </div>
 
       <div className="card">

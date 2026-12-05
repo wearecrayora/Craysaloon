@@ -1,0 +1,15 @@
+{
+  // The salon-owners' site (craysalon.crayoratech.workers.dev) - ADR-43.
+  // Marketing, pricing, and the self-signup application at /start. Public and
+  // static: it holds no secret. Its only backend is the salon-signup Edge
+  // Function, called from the browser (CORS-allowed for this origin).
+  // Deploy: npx wrangler deploy   (from this directory, Crayoratech account)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "craysalon",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
