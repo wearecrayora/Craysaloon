@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ui/load_failed.dart';
 import '../../core/format/money.dart';
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../domain/join/cray_api.dart';
 import '../../domain/join/join_code.dart';
 import '../../domain/join/join_link.dart';
@@ -48,6 +49,8 @@ class ReferralScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const SpotArt(Spot.gift, size: 120),
+                const SizedBox(height: 8),
                 Text(
                   l10n.referHeadline(
                     rupees(value.referredPaise),

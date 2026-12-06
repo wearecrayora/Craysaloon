@@ -8,6 +8,7 @@ import '../../core/format/money.dart';
 import '../../core/ui/cache_banner.dart';
 import '../../core/ui/salon_mark.dart';
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../domain/records/records.dart';
 import '../../l10n/app_localizations.dart';
 import '../salon/salon_account.dart';
@@ -336,6 +337,8 @@ class _EmptyDay extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const SpotArt(Spot.calendar, alignment: Alignment.center),
+          const SizedBox(height: 12),
           Text(
             l10n.dayEmptyTitle,
             style: text.titleLarge,

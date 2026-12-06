@@ -600,6 +600,14 @@ targets are larger than the marks. On mobile, tap-to-pin rather than hover.
   behind money. Motion may be richer - press feedback, sheet and card transitions, success
   states - within §7: money never animates, mark-complete stays instant, reduced motion is
   honoured, and skeletons still do not shimmer.
+- **Spot illustrations (decided 6 Dec 2026).** One 3D family - Icons8 *3D Fluency*, the same
+  set the salon website uses - through one widget, `SpotArt` (`core/ui/spot_art.dart`), on
+  **empty states** (bookings, search, the owner's day, customers, needs attention, receipts) and
+  the **referral** screen only. Always beside the words and the action of §6.8, never alone,
+  never behind text, never on money, consent or confirmation screens (the wallet stays plain),
+  never in place of an icon - the icon set above stays one outline family. Fixed across salons
+  and never tinted by the brand. Decorative to screen readers. Licence and source in
+  `assets/illustrations/CREDITS.md`; the Icons8 link is on the licences page.
 - The salon logo appears **once per screen** — in the app bar. Not repeated in cards.
 - **Menus you can see (decided 21 Oct 2026).** Every option a customer or owner has is on
   the surface, never behind a menu they would have to know to open: the home and Me screens

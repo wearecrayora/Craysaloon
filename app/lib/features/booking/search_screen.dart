@@ -8,6 +8,7 @@ import '../../core/ui/glass.dart';
 import '../../core/ui/load_failed.dart';
 import '../../core/ui/service_icon.dart';
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../domain/records/records.dart' show Service;
 import '../../l10n/app_localizations.dart';
 import '../customer/customer_providers.dart';
@@ -144,7 +145,7 @@ class _Empty extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(32),
       children: [
-        Icon(Icons.search_off_rounded, size: 48, color: style.bodySmall?.color),
+        const SpotArt(Spot.search),
         const SizedBox(height: 16),
         Text(text, style: style.bodyLarge),
       ],

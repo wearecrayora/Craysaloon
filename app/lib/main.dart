@@ -38,6 +38,12 @@ Future<void> main() async {
         const ['Google Fonts'],
         await rootBundle.loadString('assets/licenses/OFL.txt'),
       );
+      // The empty-state art (assets/illustrations/CREDITS.md): the Icons8
+      // licence asks for a link to Icons8 where the art is used.
+      yield const LicenseEntryWithLineBreaks(
+        ['Icons8 illustrations'],
+        '3D illustrations by Icons8, style 3D Fluency - https://icons8.com',
+      );
     });
     await Push.init();
     // Registered before anything else touches Firebase: most pushes arrive when

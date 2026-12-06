@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../app/providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'day_controller.dart';
@@ -42,7 +43,11 @@ class AttentionScreen extends ConsumerWidget {
             if (rows.isEmpty) {
               return ListView(
                 padding: const EdgeInsets.all(16),
-                children: [Text(l10n.attentionEmpty)],
+                children: [
+                  const SpotArt(Spot.allClear),
+                  const SizedBox(height: 12),
+                  Text(l10n.attentionEmpty),
+                ],
               );
             }
             return ListView.separated(

@@ -12,6 +12,7 @@ import '../../core/ui/load_failed.dart';
 import '../../core/ui/salon_mark.dart';
 import '../../core/ui/service_icon.dart';
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../domain/customer/customer.dart';
 import '../../domain/records/records.dart' show Service;
 import '../../l10n/app_localizations.dart';
@@ -529,7 +530,7 @@ class _Empty extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Icons.event_note_outlined, size: 48, color: text.bodySmall?.color),
+          const SpotArt(Spot.calendar),
           const SizedBox(height: 12),
           Text(
             switch (filter) {

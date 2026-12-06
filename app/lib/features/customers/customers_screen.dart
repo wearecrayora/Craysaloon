@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../core/format/money.dart';
 import '../../core/ui/cache_banner.dart';
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../domain/records/records.dart';
 import '../../l10n/app_localizations.dart';
 import 'customers_controller.dart';
@@ -106,6 +107,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (!state.fromCache || state.search.isNotEmpty) ...[
+            SpotArt(state.search.isEmpty ? Spot.qr : Spot.search),
+            const SizedBox(height: 12),
+          ],
           Text(
             state.search.isEmpty
                 ? (state.fromCache ? l10n.cachedNeverLoaded : l10n.customersEmpty)

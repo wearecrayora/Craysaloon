@@ -5,6 +5,7 @@ import '../../core/format/money.dart';
 import '../../core/ui/glass.dart';
 import '../../core/ui/salon_mark.dart';
 import '../../core/ui/skeleton.dart';
+import '../../core/ui/spot_art.dart';
 import '../../domain/customer/customer.dart';
 import '../../l10n/app_localizations.dart';
 import '../join/join_controller.dart';
@@ -36,9 +37,13 @@ class DocumentsScreen extends ConsumerWidget {
             Text(l10n.docsTitle, style: text.headlineMedium),
             const SizedBox(height: 12),
             switch (docs) {
-              AsyncData(:final value) when value.isEmpty => Text(
-                l10n.docsEmpty,
-                style: text.bodyLarge,
+              AsyncData(:final value) when value.isEmpty => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SpotArt(Spot.receipts),
+                  const SizedBox(height: 12),
+                  Text(l10n.docsEmpty, style: text.bodyLarge),
+                ],
               ),
               AsyncData(:final value) => Column(
                 children: [
