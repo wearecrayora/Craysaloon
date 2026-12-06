@@ -20,6 +20,8 @@ const MILESTONES = [
 ];
 // Which milestone each server stage has REACHED (0124 app.signup_stage).
 const REACHED = { account: 0, plan: 0, wizard: 1, ready: 1, checkout: 2, paid: 3, review: 3, live: 4 };
+// The picture beside "what to do next" (Icons8 3D Fluency, img/i8).
+const ART = { account: 'clipboard', plan: 'clipboard', wizard: 'clipboard', ready: 'inspection', checkout: 'card', paid: 'hourglass', review: 'hourglass', live: 'rocket' };
 
 let D = null;
 const gateway = createGateway({ onSaved: () => load() });
@@ -80,10 +82,13 @@ function render() {
       <p class="hint">${new Date(D.review_note_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Reply to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></section>` : ''}
 
     <section class="card-step lead-card">
-      <h2>${n.title}</h2>
-      <p>${n.text}</p>
-      ${D.join_code ? `<div class="code-box">${esc(D.join_code)}</div><p class="hint">Your salon code. Customers type it or scan your QR to join.</p>` : ''}
-      ${n.href ? `<a class="btn accent" href="${n.href}">${n.cta} <span class="arrow" aria-hidden="true">→</span></a>` : ''}
+      <div>
+        <h2>${n.title}</h2>
+        <p>${n.text}</p>
+        ${D.join_code ? `<div class="code-box">${esc(D.join_code)}</div><p class="hint">Your salon code. Customers type it or scan your QR to join.</p>` : ''}
+        ${n.href ? `<a class="btn accent" href="${n.href}">${n.cta} <span class="arrow" aria-hidden="true">→</span></a>` : ''}
+      </div>
+      <img class="lead-art" src="/img/i8/${ART[D.stage] || 'clipboard'}.webp" alt="" width="132" height="132">
     </section>
 
     <section class="card-step">

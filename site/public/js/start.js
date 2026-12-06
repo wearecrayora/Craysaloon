@@ -554,18 +554,18 @@ function viewPay() {
       ${S.busy ? '<span class="spin"></span> Please wait' : c ? `Pay ${rupees(amount)}` : '<span class="spin"></span> Preparing'}</button>
     ${S.status === 'payment_pending' ? '<button class="linkbtn" type="button" data-checkagain>I’ve paid. Check again</button>' : ''}
   </div>
-  <p class="secure">🔒 Paid securely through Razorpay with UPI, card or netbanking. Crayora never sees your card details.</p>`;
+  <p class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Paid securely through Razorpay with UPI, card or netbanking. Crayora never sees your card details.</p>`;
 }
 
 function viewDone() {
   if (S.done.pending) {
-    return `<div class="done-card"><div class="tick">✓</div>
+    return `<div class="done-card"><img class="done-art" src="/img/i8/hourglass.webp" alt="" width="120" height="120">
       <h1>Payment received</h1>
       <p class="sub">We’re finishing setting up your salon. Our team will contact you on +91 ${esc(S.phone)} shortly. You don’t need to pay again.</p>
       <button class="btn ghost" type="button" data-checkagain>Check again</button>
       <p style="margin-top:18px"><a class="linkbtn" href="/account">Open your dashboard</a></p></div>`;
   }
-  return `<div class="done-card"><div class="tick">✓</div>
+  return `<div class="done-card"><img class="done-art" src="/img/i8/confetti.webp" alt="" width="120" height="120">
     <h1>Your salon is created</h1>
     <p class="sub">Payment confirmed. This is your salon code; customers will type it or scan your QR.</p>
     <div class="code-box">${esc(S.done.code)}</div>
