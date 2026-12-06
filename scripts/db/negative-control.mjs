@@ -632,6 +632,28 @@ const GATEWAY_CANARY = `
 
 const GATEWAY_MUST_FAIL = [/once live, the website cannot change the salon's keys/];
 
+// 0125: the plan decides the features. Two ways it quietly stops: the plan
+// lookup hands every plan everything (which is exactly what 0087 shipped), and
+// the staff-login cap left only to the owner's screen, so the console or any
+// direct write walks past it. The plans gate must notice both.
+const PLANS_TEST = 'supabase/tests/billing/plans_test.sql';
+const PLANS_CANARY = `
+  create or replace function app.plan_features(p_plan text)
+  returns text[] language sql stable security definer set search_path = ''
+  as $canary$ select app.gated_features() || array['dashboard_today'] $canary$;
+`;
+
+const PLANS_MUST_FAIL = [
+  /Starter carries the dashboard and none of the paid extras/,
+  /a Starter salon cannot create an add-on/,
+];
+
+const LOGIN_CAP_CANARY = `
+  drop trigger users_login_cap on public.users;
+`;
+
+const LOGIN_CAP_MUST_FAIL = [/a third staff login is refused by the table/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -880,6 +902,18 @@ try {
       SIGNUP_TEST,
       GATEWAY_CANARY,
       GATEWAY_MUST_FAIL,
+    ),
+    await check(
+      'plans / a plan lookup that grants every plan every feature',
+      PLANS_TEST,
+      PLANS_CANARY,
+      PLANS_MUST_FAIL,
+    ),
+    await check(
+      "plans / a staff-login cap enforced only by the owner's screen",
+      PLANS_TEST,
+      LOGIN_CAP_CANARY,
+      LOGIN_CAP_MUST_FAIL,
     ),
   ];
 

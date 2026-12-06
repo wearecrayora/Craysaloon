@@ -1627,6 +1627,10 @@ class AppL10nEn extends AppL10n {
       'That number already signs in to a salon. They need that login switched off first.';
 
   @override
+  String get loginsPlanLimit =>
+      'Your plan has room for no more staff logins. Switch one off, or ask Crayora to move you to a bigger plan.';
+
+  @override
   String get loginsBadPhone => 'That is not a valid mobile number.';
 
   @override

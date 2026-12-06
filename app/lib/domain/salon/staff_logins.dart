@@ -27,7 +27,17 @@ class StaffLogin {
 
 /// Why an add or a switch did not happen. Each is a sentence the owner can act
 /// on - none of them names another salon (RULES 4.4).
-enum LoginRefusal { numberInUse, badPhone, nameRequired, ownerLogin, notFound, salonUnavailable }
+enum LoginRefusal {
+  numberInUse,
+  badPhone,
+  nameRequired,
+  ownerLogin,
+  notFound,
+  salonUnavailable,
+
+  /// The plan's staff-login limit is reached (0125): 2 on Starter, 5 on Growth.
+  planLimit,
+}
 
 class LoginOutcomeResult {
   const LoginOutcomeResult.ok() : refusal = null;
@@ -48,5 +58,8 @@ abstract interface class StaffLoginsApi {
     required LoginRole role,
   });
 
-  Future<LoginOutcomeResult> setStaffLoginActive(String id, {required bool active});
+  Future<LoginOutcomeResult> setStaffLoginActive(
+    String id, {
+    required bool active,
+  });
 }

@@ -452,6 +452,7 @@
   "loginsSwitchOff": "Band kijiye",
   "loginsSwitchOn": "Chaalu kijiye",
   "loginsNumberInUse": "Yeh number pehle se kisi salon mein sign in karta hai. Pehle woh login band karwana hoga.",
+  "loginsPlanLimit": "Aapke plan mein aur staff login ki jagah nahin hai. Koi ek login band kijiye, ya bade plan ke liye Crayora se kahiye.",
   "loginsBadPhone": "Yeh sahi mobile number nahin hai.",
   "loginsNameRequired": "Unka naam likhiye.",
   "loginsOwnLogin": "Aapka apna login band nahin kiya ja sakta.",

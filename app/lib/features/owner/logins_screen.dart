@@ -34,6 +34,7 @@ String loginRefusalText(AppL10n l10n, LoginRefusal r) => switch (r) {
   LoginRefusal.badPhone => l10n.loginsBadPhone,
   LoginRefusal.nameRequired => l10n.loginsNameRequired,
   LoginRefusal.ownerLogin => l10n.loginsOwnLogin,
+  LoginRefusal.planLimit => l10n.loginsPlanLimit,
   LoginRefusal.salonUnavailable || LoginRefusal.notFound => l10n.loginsFailed,
 };
 

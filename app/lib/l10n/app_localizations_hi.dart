@@ -1620,6 +1620,10 @@ class AppL10nHi extends AppL10n {
       'यह नंबर पहले से किसी सैलून में साइन इन करता है। पहले वह लॉगिन बंद करवाना होगा।';
 
   @override
+  String get loginsPlanLimit =>
+      'आपके प्लान में और स्टाफ़ लॉगिन की जगह नहीं है। कोई एक लॉगिन बंद करें, या बड़े प्लान के लिए Crayora से कहें।';
+
+  @override
   String get loginsBadPhone => 'यह सही मोबाइल नंबर नहीं है।';
 
   @override
@@ -4012,6 +4016,10 @@ class AppL10nHiLatn extends AppL10nHi {
   @override
   String get loginsNumberInUse =>
       'Yeh number pehle se kisi salon mein sign in karta hai. Pehle woh login band karwana hoga.';
+
+  @override
+  String get loginsPlanLimit =>
+      'Aapke plan mein aur staff login ki jagah nahin hai. Koi ek login band kijiye, ya bade plan ke liye Crayora se kahiye.';
 
   @override
   String get loginsBadPhone => 'Yeh sahi mobile number nahin hai.';

@@ -310,6 +310,8 @@ void main() {
     final account = FakeAccount(
       const SalonBilling(state: 'active', readOnly: false),
       profile: profile,
+      // Birthday offers are Growth's and Pro's (0125).
+      features: const {'dashboard', 'referrals', 'birthday'},
     );
     await pump(tester, account: account);
     await openRules(tester);
@@ -325,6 +327,17 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(account.birthdayOffers, ['a free head massage']);
+  });
+
+  testWidgets('a plan without birthday offers does not show the setting (0125)', (tester) async {
+    final account = FakeAccount(
+      const SalonBilling(state: 'active', readOnly: false),
+      profile: profile,
+      features: const {'dashboard'},
+    );
+    await pump(tester, account: account);
+    await openRules(tester);
+    expect(find.text('Birthday offer'), findsNothing);
   });
 
   testWidgets('a manager sees the expiry but cannot change it', (tester) async {

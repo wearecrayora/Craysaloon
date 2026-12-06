@@ -85,13 +85,15 @@ class MoreScreen extends ConsumerWidget {
                 subtitle: l10n.moreServicesSub,
                 onTap: () => context.push('/catalogue/services'),
               ),
-              MenuRow(
-                icon: Icons.add_circle_outline,
-                title: l10n.catalogueAddOns,
-                tone: IconTone.violet,
-                subtitle: l10n.moreAddOnsSub,
-                onTap: () => context.push('/catalogue/addons'),
-              ),
+              // Add-ons are Growth's and Pro's (0125).
+              if (hasFeature(ref, 'add_ons'))
+                MenuRow(
+                  icon: Icons.add_circle_outline,
+                  title: l10n.catalogueAddOns,
+                  tone: IconTone.violet,
+                  subtitle: l10n.moreAddOnsSub,
+                  onTap: () => context.push('/catalogue/addons'),
+                ),
               MenuRow(
                 icon: Icons.badge_outlined,
                 title: l10n.staffTitle,
@@ -114,7 +116,7 @@ class MoreScreen extends ConsumerWidget {
             title: l10n.moreSectionSalon,
             children: [
               // The owner's banners on their customers' home screen (0121).
-              if (ownerOrManager)
+              if (ownerOrManager && hasFeature(ref, 'banners'))
                 MenuRow(
                   icon: Icons.view_carousel_outlined,
                   title: l10n.bannersTitle,
@@ -420,12 +422,13 @@ class _BonusExpiryRowState extends ConsumerState<_BonusExpiryRow> {
 
 /// O10 - the salon's rules, as the money and the reminders actually apply
 /// them: the same keys the ledger and the referral release read.
-class RulesScreen extends StatelessWidget {
+class RulesScreen extends ConsumerWidget {
   const RulesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
+    final birthday = hasFeature(ref, 'birthday');
     return _WithProfile(
       builder: (context, p) {
         final every = _paise(p.walletRule, 'topup_paise');
@@ -467,8 +470,10 @@ class RulesScreen extends StatelessWidget {
               ),
             ],
             // The owner words it; nothing reaches the wallet (0113).
-            _Heading(l10n.rulesBirthdayHeading),
-            _BirthdayOfferRow(offer: p.birthdayOffer),
+            if (birthday) ...[
+              _Heading(l10n.rulesBirthdayHeading),
+              _BirthdayOfferRow(offer: p.birthdayOffer),
+            ],
             if (p.reminderCycleDays != null) ...[
               _Heading(l10n.rulesReminders),
               _Field(
@@ -576,7 +581,6 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-
 /// The birthday offer, in the owner's words (0113). Shown to everyone on the
 /// team; changed by the owner only, as bonus expiry is.
 class _BirthdayOfferRow extends ConsumerStatefulWidget {
@@ -634,11 +638,16 @@ class _BirthdayOfferRowState extends ConsumerState<_BirthdayOfferRow> {
       constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
+        ),
       ),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text(l10n.rulesBirthdayOffer, style: text.bodyMedium)),
+          Expanded(
+            flex: 2,
+            child: Text(l10n.rulesBirthdayOffer, style: text.bodyMedium),
+          ),
           const SizedBox(width: 12),
           Expanded(
             flex: 3,
@@ -692,14 +701,25 @@ class _BirthdayOfferSheetState extends State<_BirthdayOfferSheet> {
     final l10n = AppL10n.of(context);
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.rulesBirthdayAsk, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              l10n.rulesBirthdayAsk,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
-            Text(l10n.rulesBirthdayNote, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              l10n.rulesBirthdayNote,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _controller,
@@ -709,7 +729,8 @@ class _BirthdayOfferSheetState extends State<_BirthdayOfferSheet> {
             ),
             const SizedBox(height: 8),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+              onPressed: () =>
+                  Navigator.of(context).pop(_controller.text.trim()),
               child: Text(l10n.rulesBirthdaySave),
             ),
             if (widget.current != null) ...[

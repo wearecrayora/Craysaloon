@@ -29,6 +29,11 @@ values ('ab0ab0ab-0000-4000-8000-000000000001', 'Bday Salon Ltd', 'Bday Salon',
         'CRAY-BDAYSN', 'active', 'Asia/Kolkata',
         'ab0ab0ab-aaaa-4000-8000-00000000000f', now());
 
+-- 0125: features follow the plan. This gate tests birthday offers, which Growth carries.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_status) values
+  ('ab0ab0ab-0000-4000-8000-000000000001', 'growth', 'active', 'waived')
+on conflict (salon_id) do update set plan = excluded.plan;
+
 insert into public.customers (id, salon_id, auth_user_id, name, phone_hash, is_minor)
 values
   ('ab0ab0ab-1111-4000-8000-00000000000a', 'ab0ab0ab-0000-4000-8000-000000000001',

@@ -12,6 +12,7 @@ import '../../domain/records/records.dart';
 import '../../l10n/app_localizations.dart';
 import '../customers/customers_controller.dart';
 import '../join/join_controller.dart';
+import '../salon/salon_account.dart';
 import 'day_controller.dart';
 
 /// O2 - the walk-in booking.
@@ -107,7 +108,10 @@ class _WalkInScreenState extends ConsumerState<WalkInScreen> {
     final l10n = AppL10n.of(context);
     final services =
         ref.watch(servicesProvider).value?.value ?? const <Service>[];
-    final addOns = ref.watch(addOnsProvider).value?.value ?? const <AddOn>[];
+    // Add-ons are Growth's and Pro's (0125); the server refuses one anyway.
+    final addOns = hasFeature(ref, 'add_ons')
+        ? ref.watch(addOnsProvider).value?.value ?? const <AddOn>[]
+        : const <AddOn>[];
     final staff =
         ref.watch(staffProvider).value?.value ?? const <StaffMember>[];
     final customers = ref.watch(customersControllerProvider).customers;

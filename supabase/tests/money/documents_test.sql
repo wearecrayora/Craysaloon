@@ -51,6 +51,12 @@ values
    'active', 'dddddddd-aaaa-4000-8000-00000000000f', now(),
    '{"topup_paise": 50000, "bonus_paise": 5000, "min_topup_paise": 10000}'::jsonb);
 
+-- 0125: features follow the plan. This gate tests add-ons, which Growth carries.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_status) values
+  ('dddddddd-0000-4000-8000-000000000001', 'growth', 'active', 'waived'),
+  ('dddddddd-0000-4000-8000-000000000002', 'growth', 'active', 'waived')
+on conflict (salon_id) do update set plan = excluded.plan;
+
 insert into public.customers (id, salon_id, auth_user_id, name, phone_hash)
 values
   ('dddddddd-1111-4000-8000-00000000000a', 'dddddddd-0000-4000-8000-000000000001',

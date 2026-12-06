@@ -27,8 +27,9 @@ values
   ('c3c3c3c3-0000-4000-8000-000000000002', 'Banner B Ltd', 'Banner B', 'CRAY-BNRBBB',
    'active', 'Asia/Kolkata', 'c3c3c3c3-aaaa-4000-8000-00000000000f', now());
 
+-- 0125: banners are Growth's.
 insert into public.subscriptions (salon_id, plan, status, setup_fee_status)
-select s.id, 'starter', 'active', 'waived' from public.salons s
+select s.id, 'growth', 'active', 'waived' from public.salons s
  where s.id in ('c3c3c3c3-0000-4000-8000-000000000001', 'c3c3c3c3-0000-4000-8000-000000000002')
 on conflict do nothing;
 

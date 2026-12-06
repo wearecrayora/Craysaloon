@@ -28,6 +28,12 @@ values
   ('a1a1a1a1-0000-4000-8000-000000000002', 'Config Salon B Ltd', 'Config B', 'CRAY-CFGBBB',
    'active', 'Asia/Kolkata', 'a1a1a1a1-aaaa-4000-8000-00000000000f', now());
 
+-- 0125: features follow the plan. This gate tests announcements, which Pro carries.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_status) values
+  ('a1a1a1a1-0000-4000-8000-000000000001', 'pro', 'active', 'waived'),
+  ('a1a1a1a1-0000-4000-8000-000000000002', 'pro', 'active', 'waived')
+on conflict (salon_id) do update set plan = excluded.plan;
+
 insert into public.customers (id, salon_id, auth_user_id, name, phone_hash) values
   ('a1a1a1a1-1111-4000-8000-00000000000a', 'a1a1a1a1-0000-4000-8000-000000000001',
    'a1a1a1a1-aaaa-4000-8000-00000000000a', 'Asha', app.phone_hash('9799900051'));

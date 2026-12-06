@@ -32,6 +32,11 @@ values ('11111111-0000-4000-8000-000000000001', 'Refer Salon Ltd', 'Refer Salon'
         'CRAY-RFRSAB', 'active', '11111111-bbbb-4000-8000-00000000000f', now(),
         '{"referrer_paise": 10000, "referred_paise": 5000, "bonus_expiry_days": 90}'::jsonb);
 
+-- 0125: features follow the plan. This gate tests refer & earn, which Pro carries.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_status) values
+  ('11111111-0000-4000-8000-000000000001', 'pro', 'active', 'waived')
+on conflict (salon_id) do update set plan = excluded.plan;
+
 insert into public.customers (id, salon_id, auth_user_id, name, phone_hash)
 values
   ('11111111-1111-4000-8000-00000000000a', '11111111-0000-4000-8000-000000000001',

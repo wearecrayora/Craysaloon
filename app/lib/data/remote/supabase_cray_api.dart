@@ -1218,6 +1218,7 @@ class SupabaseCrayApi
         'name_required' || 'bad_role' => LoginRefusal.nameRequired,
         'owner_login' => LoginRefusal.ownerLogin,
         'salon_unavailable' => LoginRefusal.salonUnavailable,
+        'plan_limit' => LoginRefusal.planLimit,
         _ => LoginRefusal.notFound,
       });
     } on PostgrestException catch (e) {

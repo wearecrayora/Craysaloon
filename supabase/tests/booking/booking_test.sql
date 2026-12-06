@@ -26,6 +26,11 @@ values ('ffffffff-0000-4000-8000-000000000001', 'Book Salon Ltd', 'Book Salon',
         'CRAY-BKKQQQ', 'active', 'Asia/Kolkata',
         'ffffffff-aaaa-4000-8000-00000000000f', now());
 
+-- 0125: features follow the plan. This gate tests add-ons, which Growth carries.
+insert into public.subscriptions (salon_id, plan, status, setup_fee_status) values
+  ('ffffffff-0000-4000-8000-000000000001', 'growth', 'active', 'waived')
+on conflict (salon_id) do update set plan = excluded.plan;
+
 insert into public.users (id, salon_id, auth_user_id, role, name, phone, phone_hash, active)
 values ('ffffffff-5555-4000-8000-00000000000f', 'ffffffff-0000-4000-8000-000000000001',
         'ffffffff-aaaa-4000-8000-00000000000f', 'owner', 'Book Owner', '9888800009',

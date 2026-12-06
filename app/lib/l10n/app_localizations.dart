@@ -2810,6 +2810,12 @@ abstract class AppL10n {
   /// **'That number already signs in to a salon. They need that login switched off first.'**
   String get loginsNumberInUse;
 
+  /// No description provided for @loginsPlanLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan has room for no more staff logins. Switch one off, or ask Crayora to move you to a bigger plan.'**
+  String get loginsPlanLimit;
+
   /// No description provided for @loginsBadPhone.
   ///
   /// In en, this message translates to:

@@ -9,6 +9,7 @@ import '../../domain/dashboard/dashboard.dart';
 import '../../domain/join/cray_api.dart';
 import '../../l10n/app_localizations.dart';
 import '../join/join_controller.dart';
+import '../salon/salon_account.dart';
 
 final dashboardApiProvider = Provider<DashboardApi?>((ref) {
   final api = ref.watch(crayApiProvider);
@@ -47,7 +48,7 @@ class DashboardScreen extends ConsumerWidget {
         child: switch (dashboard) {
           AsyncData(:final value) => RefreshIndicator(
             onRefresh: () async => ref.invalidate(dashboardProvider),
-            child: _Body(value),
+            child: _Body(value, retention: hasFeature(ref, 'retention')),
           ),
           AsyncValue(hasError: true) => LoadFailed(
             onRetry: () => ref.invalidate(dashboardProvider),
@@ -60,9 +61,12 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body(this.d);
+  const _Body(this.d, {required this.retention});
 
   final Dashboard d;
+
+  /// The cohort table is Pro's (0125). The server sends none without it.
+  final bool retention;
 
   @override
   Widget build(BuildContext context) {
@@ -125,8 +129,10 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 24),
         _MessagingCard(d),
 
-        const SizedBox(height: 24),
-        _CohortSection(d.cohorts),
+        if (retention) ...[
+          const SizedBox(height: 24),
+          _CohortSection(d.cohorts),
+        ],
         const SizedBox(height: 32),
       ],
     );

@@ -1420,6 +1420,7 @@
   "loginsSwitchOff": "Switch off",
   "loginsSwitchOn": "Switch on",
   "loginsNumberInUse": "That number already signs in to a salon. They need that login switched off first.",
+  "loginsPlanLimit": "Your plan has room for no more staff logins. Switch one off, or ask Crayora to move you to a bigger plan.",
   "loginsBadPhone": "That is not a valid mobile number.",
   "loginsNameRequired": "Enter their name.",
   "loginsOwnLogin": "Your own login cannot be switched off.",

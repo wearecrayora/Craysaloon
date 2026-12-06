@@ -1697,8 +1697,16 @@ sold  ──(fee paid offline: cash / bank transfer)──> recorded in console
   for UI gating — the UI gate is a courtesy, the server gate is the control. *(0087:
   `app.plan_features(plan)` + a per-salon `feature_flags` override = `app.salon_has_feature`;
   gated today: `owner_dashboard` (`dashboard`), `my_referral_code` / `claim_referral`
-  (`referrals`); the app reads `my_features()`. Every plan carries every built feature until
-  PRD §21 Q-A is settled — setting tiers is a one-line change.)* Note that
+  (`referrals`); the app reads `my_features()`.)* *(0125, 6 Dec 2026: **the tiers are enforced.**
+  `app.plan_features` reads `public.plans.features` - the list the website sells - so Starter has
+  today's dashboard only; Growth adds add-ons, birthday offers and banners; Pro adds referrals, the
+  retention table, announcements and the salon's own font. Staff logins are capped at
+  `plans.staff_logins` (2 / 5 / unlimited) by a trigger on `users`. Add-ons and banners are refused
+  by triggers and hidden from customers by restrictive policies (`app.current_salon_has`); a
+  booking cannot carry an add-on; birthday, retention, announcements and the font are refused in
+  their functions. A downgrade deletes nothing: what is lost cannot be added or switched back on,
+  and customers stop being offered it; removing stays open. Gate: `billing/plans_test.sql` plus two
+  negative controls.)* Note that
   entitlements are now **feature-based only**; message allowances no longer differentiate plans
   (§12.4, PRD §21 Q-A).
 
