@@ -128,3 +128,12 @@ enabled = false  # files live in Cloudflare R2, not Supabase Storage
 
 [analytics]
 enabled = false
+
+# The owner adds a staff login and the number's holder proves it by 2Factor
+# code (0126). The function is its own gate: `send` runs AS the owner through
+# PostgREST, which verifies the JWT and lets only the salon's owner begin;
+# `verify` asks Supabase Auth who the token belongs to and finishes only that
+# session's challenge. Off here for the same reason as the OTP functions: the
+# gateway's legacy check predates the ES256 keys.
+[functions.staff-login]
+verify_jwt = false

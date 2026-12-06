@@ -1425,6 +1425,23 @@
   "loginsNameRequired": "Enter their name.",
   "loginsOwnLogin": "Your own login cannot be switched off.",
   "loginsFailed": "That did not work. Check your connection and try again.",
+  "loginsSendCode": "Send them a code",
+  "loginsCodeIntro": "We sent a code to ••••{last4}. Ask {name} to read it out, and type it here.",
+  "@loginsCodeIntro": {
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginsCode": "Their code",
+  "loginsWrongCode": "That code didn't match. Ask them to read it again.",
+  "loginsTooManyCodes": "Too many codes for this number. Wait a few minutes and try again.",
+  "loginsSendFailed": "The code could not be sent. Try again in a minute.",
+  "loginsWhyCode": "A login is added only for a number its owner has with them - so nobody can be signed up with someone else's number.",
   "homeGreetingMorning": "Good morning, {name}",
   "@homeGreetingMorning": {
     "placeholders": {

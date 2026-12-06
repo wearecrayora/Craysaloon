@@ -1644,6 +1644,33 @@ class AppL10nEn extends AppL10n {
       'That did not work. Check your connection and try again.';
 
   @override
+  String get loginsSendCode => 'Send them a code';
+
+  @override
+  String loginsCodeIntro(String last4, String name) {
+    return 'We sent a code to ••••$last4. Ask $name to read it out, and type it here.';
+  }
+
+  @override
+  String get loginsCode => 'Their code';
+
+  @override
+  String get loginsWrongCode =>
+      'That code didn\'t match. Ask them to read it again.';
+
+  @override
+  String get loginsTooManyCodes =>
+      'Too many codes for this number. Wait a few minutes and try again.';
+
+  @override
+  String get loginsSendFailed =>
+      'The code could not be sent. Try again in a minute.';
+
+  @override
+  String get loginsWhyCode =>
+      'A login is added only for a number its owner has with them - so nobody can be signed up with someone else\'s number.';
+
+  @override
   String homeGreetingMorning(String name) {
     return 'Good morning, $name';
   }

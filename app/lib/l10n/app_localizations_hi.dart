@@ -1636,6 +1636,33 @@ class AppL10nHi extends AppL10n {
   String get loginsFailed => 'यह नहीं हुआ। इंटरनेट देखें और फिर से कोशिश करें।';
 
   @override
+  String get loginsSendCode => 'उन्हें कोड भेजें';
+
+  @override
+  String loginsCodeIntro(String last4, String name) {
+    return 'हमने ••••$last4 पर कोड भेजा है। $name से कोड पढ़कर बताने को कहें, और यहाँ लिखें।';
+  }
+
+  @override
+  String get loginsCode => 'उनका कोड';
+
+  @override
+  String get loginsWrongCode =>
+      'यह कोड मैच नहीं हुआ। उनसे फिर से पढ़कर बताने को कहें।';
+
+  @override
+  String get loginsTooManyCodes =>
+      'इस नंबर पर बहुत सारे कोड भेजे जा चुके हैं। कुछ मिनट रुककर फिर कोशिश करें।';
+
+  @override
+  String get loginsSendFailed =>
+      'कोड नहीं भेजा जा सका। एक मिनट बाद फिर कोशिश करें।';
+
+  @override
+  String get loginsWhyCode =>
+      'लॉगिन सिर्फ़ उसी नंबर के लिए जुड़ता है जो उस व्यक्ति के पास है - ताकि कोई किसी और के नंबर से न जोड़ा जाए।';
+
+  @override
   String homeGreetingMorning(String name) {
     return 'सुप्रभात, $name';
   }
@@ -4033,6 +4060,33 @@ class AppL10nHiLatn extends AppL10nHi {
   @override
   String get loginsFailed =>
       'Yeh nahin hua. Internet dekhiye aur phir se koshish kijiye.';
+
+  @override
+  String get loginsSendCode => 'Unhe code bhejiye';
+
+  @override
+  String loginsCodeIntro(String last4, String name) {
+    return 'Humne ••••$last4 par code bheja hai. $name se code padhkar batane ko kahiye, aur yahan likhiye.';
+  }
+
+  @override
+  String get loginsCode => 'Unka code';
+
+  @override
+  String get loginsWrongCode =>
+      'Yeh code match nahi hua. Unse phir se padhkar batane ko kahiye.';
+
+  @override
+  String get loginsTooManyCodes =>
+      'Is number par bahut saare code bheje ja chuke hain. Kuch minute rukkar phir koshish kijiye.';
+
+  @override
+  String get loginsSendFailed =>
+      'Code nahin bheja ja saka. Ek minute baad phir koshish kijiye.';
+
+  @override
+  String get loginsWhyCode =>
+      'Login sirf usi number ke liye judta hai jo us vyakti ke paas hai - taaki koi kisi aur ke number se na joda jaye.';
 
   @override
   String homeGreetingMorning(String name) {

@@ -654,6 +654,28 @@ const LOGIN_CAP_CANARY = `
 
 const LOGIN_CAP_MUST_FAIL = [/a third staff login is refused by the table/];
 
+// 0126: a challenge any session can finish. The owner's code would then be
+// redeemable by whoever learned the challenge id - the logins gate must notice.
+const STAFF_OTP_TEST = 'supabase/tests/admin/logins_test.sql';
+const STAFF_OTP_CANARY = `
+  create or replace function public.staff_login_attempt(p_challenge_id uuid, p_actor uuid)
+  returns jsonb language plpgsql security definer set search_path = '' as $$
+  declare v_row public.staff_login_challenges%rowtype;
+  begin
+    update public.staff_login_challenges set attempts = attempts + 1
+     where id = p_challenge_id and verification_id is not null and consumed_at is null
+       and expires_at > now() and attempts < 5
+    returning * into v_row;
+    if v_row.id is null then
+      return jsonb_build_object('ok', false, 'reason', 'expired');
+    end if;
+    return jsonb_build_object('ok', true, 'verification_id', v_row.verification_id,
+                              'attempts_left', 5 - v_row.attempts);
+  end $$;
+`;
+
+const STAFF_OTP_MUST_FAIL = [/another session cannot try codes against this owner/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -914,6 +936,12 @@ try {
       PLANS_TEST,
       LOGIN_CAP_CANARY,
       LOGIN_CAP_MUST_FAIL,
+    ),
+    await check(
+      'logins / a staff-number code any session can redeem',
+      STAFF_OTP_TEST,
+      STAFF_OTP_CANARY,
+      STAFF_OTP_MUST_FAIL,
     ),
   ];
 

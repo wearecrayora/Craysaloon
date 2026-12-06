@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ui/load_failed.dart';
@@ -35,6 +38,10 @@ String loginRefusalText(AppL10n l10n, LoginRefusal r) => switch (r) {
   LoginRefusal.nameRequired => l10n.loginsNameRequired,
   LoginRefusal.ownerLogin => l10n.loginsOwnLogin,
   LoginRefusal.planLimit => l10n.loginsPlanLimit,
+  LoginRefusal.wrongCode => l10n.loginsWrongCode,
+  LoginRefusal.codeExpired => l10n.otpExpired,
+  LoginRefusal.tooManyCodes => l10n.loginsTooManyCodes,
+  LoginRefusal.sendFailed => l10n.loginsSendFailed,
   LoginRefusal.salonUnavailable || LoginRefusal.notFound => l10n.loginsFailed,
 };
 
@@ -82,29 +89,19 @@ class LoginsScreen extends ConsumerWidget {
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final l10n = AppL10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final draft = await showModalBottomSheet<_Draft>(
+    final api = ref.read(staffLoginsApiProvider);
+    if (api == null) return;
+    // The sheet does both steps itself (0126): the details, then the code the
+    // staff member reads out. It returns the name only once the login exists.
+    final added = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => const _AddLoginSheet(),
+      builder: (context) => _AddLoginSheet(api: api),
     );
-    if (draft == null) return;
-    final api = ref.read(staffLoginsApiProvider);
-    if (api == null) return;
-    try {
-      final r = await api.addStaffLogin(
-        name: draft.name,
-        phone: draft.phone,
-        role: draft.role,
-      );
-      messenger.notice(
-        r.ok ? l10n.loginsAdded(draft.name) : loginRefusalText(l10n, r.refusal!),
-        kind: r.ok ? NoticeKind.done : NoticeKind.problem,
-      );
-      if (r.ok) ref.invalidate(staffLoginsProvider);
-    } on CrayApiException {
-      messenger.notice(l10n.loginsFailed, kind: NoticeKind.problem);
-    }
+    if (added == null) return;
+    messenger.notice(l10n.loginsAdded(added), kind: NoticeKind.done);
+    ref.invalidate(staffLoginsProvider);
   }
 }
 
@@ -178,15 +175,10 @@ class _LoginTile extends ConsumerWidget {
   }
 }
 
-class _Draft {
-  const _Draft(this.name, this.phone, this.role);
-  final String name;
-  final String phone;
-  final LoginRole role;
-}
-
 class _AddLoginSheet extends StatefulWidget {
-  const _AddLoginSheet();
+  const _AddLoginSheet({required this.api});
+
+  final StaffLoginsApi api;
 
   @override
   State<_AddLoginSheet> createState() => _AddLoginSheetState();
@@ -195,19 +187,98 @@ class _AddLoginSheet extends StatefulWidget {
 class _AddLoginSheetState extends State<_AddLoginSheet> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _code = TextEditingController();
   LoginRole _role = LoginRole.staff;
+
+  /// Set once a code has gone out: the sheet is on its second step.
+  String? _challengeId;
+  int _secondsLeft = 0;
+  Timer? _timer;
+  bool _busy = false;
+  String? _problem;
 
   @override
   void dispose() {
+    _timer?.cancel();
     _name.dispose();
     _phone.dispose();
+    _code.dispose();
     super.dispose();
+  }
+
+  String get _last4 {
+    final digits = _phone.text.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.length >= 4 ? digits.substring(digits.length - 4) : digits;
+  }
+
+  Future<void> _send() async {
+    final l10n = AppL10n.of(context);
+    final name = _name.text.trim();
+    final phone = _phone.text.trim();
+    if (name.isEmpty) return setState(() => _problem = l10n.loginsNameRequired);
+    if (phone.isEmpty) return setState(() => _problem = l10n.loginsBadPhone);
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      final r = await widget.api.sendStaffCode(name: name, phone: phone, role: _role);
+      if (!mounted) return;
+      if (!r.sent) return setState(() => _problem = loginRefusalText(l10n, r.refusal!));
+      _code.clear();
+      _challengeId = r.challengeId;
+      _countdown(r.expiresIn);
+    } on CrayApiException {
+      if (mounted) setState(() => _problem = l10n.loginsFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _countdown(int seconds) {
+    _timer?.cancel();
+    setState(() => _secondsLeft = seconds);
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _secondsLeft = _secondsLeft > 0 ? _secondsLeft - 1 : 0);
+      if (_secondsLeft == 0) t.cancel();
+    });
+  }
+
+  Future<void> _confirm() async {
+    final l10n = AppL10n.of(context);
+    final code = _code.text.trim();
+    final id = _challengeId;
+    if (id == null || code.length < 4) return;
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      final r = await widget.api.confirmStaffCode(challengeId: id, code: code);
+      if (!mounted) return;
+      if (r.ok) return Navigator.of(context).pop(_name.text.trim());
+      setState(() {
+        _problem = loginRefusalText(l10n, r.refusal!);
+        // A dead code cannot be retried; only a new one can.
+        if (r.refusal == LoginRefusal.codeExpired) _secondsLeft = 0;
+        // Refusals about the person, not the code, send the owner back a step.
+        if (r.refusal != LoginRefusal.wrongCode && r.refusal != LoginRefusal.codeExpired) {
+          _challengeId = null;
+        }
+      });
+    } on CrayApiException {
+      if (mounted) setState(() => _problem = l10n.loginsFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final text = Theme.of(context).textTheme;
+    final onCode = _challengeId != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -221,45 +292,89 @@ class _AddLoginSheetState extends State<_AddLoginSheet> {
         children: [
           Text(l10n.loginsAdd, style: text.titleLarge),
           const SizedBox(height: 16),
-          TextField(
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: l10n.loginsName),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: l10n.loginsPhone),
-          ),
-          const SizedBox(height: 16),
-          RadioGroup<LoginRole>(
-            groupValue: _role,
-            onChanged: (r) => setState(() => _role = r ?? _role),
-            child: Column(
+          if (!onCode) ...[
+            TextField(
+              controller: _name,
+              enabled: !_busy,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: l10n.loginsName),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _phone,
+              enabled: !_busy,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: l10n.loginsPhone),
+            ),
+            const SizedBox(height: 16),
+            RadioGroup<LoginRole>(
+              groupValue: _role,
+              onChanged: (r) => setState(() => _role = r ?? _role),
+              child: Column(
+                children: [
+                  RadioListTile<LoginRole>(
+                    value: LoginRole.staff,
+                    title: Text(l10n.loginsRoleStylist),
+                    subtitle: Text(l10n.loginsStylistHint),
+                  ),
+                  RadioListTile<LoginRole>(
+                    value: LoginRole.manager,
+                    title: Text(l10n.loginsRoleManager),
+                    subtitle: Text(l10n.loginsManagerHint),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.loginsWhyCode, style: text.bodySmall),
+          ] else ...[
+            Text(
+              l10n.loginsCodeIntro(_last4, _name.text.trim()),
+              style: text.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _code,
+              enabled: !_busy,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(8),
+              ],
+              decoration: InputDecoration(labelText: l10n.loginsCode),
+              onSubmitted: (_) => _confirm(),
+            ),
+            const SizedBox(height: 8),
+            Row(
               children: [
-                RadioListTile<LoginRole>(
-                  value: LoginRole.staff,
-                  title: Text(l10n.loginsRoleStylist),
-                  subtitle: Text(l10n.loginsStylistHint),
-                ),
-                RadioListTile<LoginRole>(
-                  value: LoginRole.manager,
-                  title: Text(l10n.loginsRoleManager),
-                  subtitle: Text(l10n.loginsManagerHint),
+                if (_secondsLeft > 0)
+                  Text(l10n.otpExpiresIn(_secondsLeft), style: text.bodySmall)
+                else
+                  TextButton(
+                    onPressed: _busy ? null : _send,
+                    child: Text(l10n.otpResend),
+                  ),
+                const Spacer(),
+                TextButton(
+                  onPressed: _busy ? null : () => setState(() {
+                    _challengeId = null;
+                    _problem = null;
+                    _timer?.cancel();
+                  }),
+                  child: Text(l10n.otpChangeNumber),
                 ),
               ],
             ),
-          ),
+          ],
+          if (_problem case final p?) ...[
+            const SizedBox(height: 8),
+            Text(p, style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
+          ],
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () {
-              final name = _name.text.trim();
-              final phone = _phone.text.trim();
-              if (name.isEmpty || phone.isEmpty) return;
-              Navigator.of(context).pop(_Draft(name, phone, _role));
-            },
-            child: Text(l10n.loginsSave),
+            onPressed: _busy ? null : (onCode ? _confirm : _send),
+            child: Text(onCode ? l10n.otpVerify : l10n.loginsSendCode),
           ),
         ],
       ),

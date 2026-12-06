@@ -73,7 +73,10 @@ select is(
         -- 0094: the last receipt/invoice number issued. Only the two issuing
         -- functions touch it; a tenant who could write it could skip or
         -- reuse a statutory invoice number.
-        'document_series'
+        'document_series',
+        -- 0126: a staff member's number being checked by 2Factor while the
+        -- owner adds them. Only the staff_login_* definer functions touch it.
+        'staff_login_challenges'
       )),
   0,
   'every tenant table has policies, or is a documented no-policy table'
@@ -95,7 +98,9 @@ select is(
                         -- Support-mode sessions (0089).
                         'support_sessions',
                         -- Invoice numbering (0094).
-                        'document_series')),
+                        'document_series',
+                        -- 2Factor sessions for staff numbers (0126).
+                        'staff_login_challenges')),
   0,
   'cross-tenant and secret tables have NO policies at all'
 );

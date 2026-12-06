@@ -5,11 +5,12 @@
 -- Before 0105 nothing could create a manager or stylist login - the owner's,
 -- made at provisioning, was the only one a salon could ever have.
 
-select plan(18);
+select plan(29);
 
 select set_config('app.phone_hash_pepper', 'logins-test-pepper', true);
 
-insert into auth.users (id) values ('10501050-aaaa-4000-8000-00000000000f');
+insert into auth.users (id) values ('10501050-aaaa-4000-8000-00000000000f'),
+  ('10501050-1111-4000-8000-000000000001');
 insert into public.platform_admins (id, email, name, is_super, active)
 values ('10501050-aaaa-4000-8000-00000000000f', 'logins@crayora.test', 'Logins Op', true, true);
 
@@ -20,9 +21,10 @@ values
   ('10501050-0000-4000-8000-000000000002', 'Other Salon Ltd', 'Other Salon', 'CRAY-KGNQ33',
    'active', '10501050-aaaa-4000-8000-00000000000f', now());
 
-insert into public.users (id, salon_id, role, name, phone, phone_hash, active)
+insert into public.users (id, salon_id, role, name, phone, phone_hash, active, auth_user_id)
 values ('10501050-1111-4000-8000-000000000001', '10501050-0000-4000-8000-000000000001',
-        'owner', 'Owner', '9810501050', app.phone_hash('9810501050'), true);
+        'owner', 'Owner', '9810501050', app.phone_hash('9810501050'), true,
+        '10501050-1111-4000-8000-000000000001');
 
 create temp table stylist as
   select app_admin.add_salon_login('10501050-aaaa-4000-8000-00000000000f',
@@ -87,7 +89,36 @@ select is(
 
 -- ---------------------------------------------------------------------------
 -- 0106: the owner adds their own staff, from the app
+-- 0126: ...and only for a number its holder has proved with a 2Factor code
 -- ---------------------------------------------------------------------------
+
+-- The whole verified path, as the staff-login Edge Function runs it: the owner
+-- begins; after the send, the function records 2Factor's session; after
+-- "OTP Matched", it completes as the same session. Definer, because record and
+-- complete are service_role's - which is the point.
+create function pg_temp.verified_login(p_name text, p_phone text, p_role text)
+returns jsonb language plpgsql security definer as $$
+declare b jsonb;
+begin
+  b := public.staff_login_begin(p_name, p_phone, p_role);
+  if not coalesce((b ->> 'ok')::boolean, false) then return b; end if;
+  perform public.staff_login_record((b ->> 'challenge_id')::uuid, 'tf-session-test');
+  return public.staff_login_complete((b ->> 'challenge_id')::uuid, auth.uid());
+end $$;
+
+select is(to_regprocedure('public.add_staff_login(text, text, text)'), null,
+  'the unverified add is gone - no build of the app can skip the code');
+
+select results_eq(
+  $q$select p.proname::text collate "C", has_function_privilege('authenticated', p.oid, 'EXECUTE')
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public'
+        and p.proname::text collate "C" in ('staff_login_begin', 'staff_login_record',
+                                            'staff_login_attempt', 'staff_login_complete')
+      order by 1$q$,
+  $q$values ('staff_login_attempt'::text collate "C", false), ('staff_login_begin', true),
+            ('staff_login_complete', false), ('staff_login_record', false)$q$,
+  'the owner can only BEGIN; recording, attempting and completing are the server''s');
 
 create function pg_temp.as_role(p_role text, p_salon uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -99,7 +130,7 @@ set local role authenticated;
 select pg_temp.as_role('owner', '10501050-0000-4000-8000-000000000001');
 
 create temp table owner_added as
-  select public.add_staff_login('Ravi', '9810501061', 'staff') as r;
+  select pg_temp.verified_login('Ravi', '9810501061', 'staff') as r;
 
 select is((select r ->> 'ok' from owner_added), 'true',
   'the owner adds a stylist from the app - no wait for Crayora');
@@ -109,9 +140,59 @@ select is(
   1, 'and sees them in the list of who can sign in');
 
 select is(
-  (public.add_staff_login('Ravi again', '9810501061', 'manager') ->> 'reason'),
+  (public.staff_login_begin('Ravi again', '9810501061', 'manager') ->> 'reason'),
   'number_in_use',
-  'one number, one salon - and the refusal names no salon');
+  'one number, one salon - refused before any SMS, and naming no salon');
+
+-- No code was ever sent for this one (no 2Factor session recorded).
+create temp table unsent as select public.staff_login_begin('Asha', '9810501063', 'staff') as b;
+reset role;
+select is(
+  (public.staff_login_complete((select (b ->> 'challenge_id')::uuid from unsent),
+     '10501050-1111-4000-8000-000000000001') ->> 'reason'),
+  'expired', 'a challenge whose code was never sent cannot be completed');
+
+-- A code that was sent: another session cannot finish it, and five wrong codes end it.
+create temp table sent as select public.staff_login_begin('Asha', '9810501063', 'staff') as b;
+select ok((select (b ->> 'ok')::boolean from sent), 'a resend supersedes the first code');
+select public.staff_login_record((select (b ->> 'challenge_id')::uuid from sent), 'tf-session-asha');
+select is(
+  (public.staff_login_attempt((select (b ->> 'challenge_id')::uuid from sent),
+     '10501050-aaaa-4000-8000-00000000000f') ->> 'reason'),
+  'expired', 'another session cannot try codes against this owner''s challenge');
+select is(
+  (public.staff_login_complete((select (b ->> 'challenge_id')::uuid from sent),
+     '10501050-aaaa-4000-8000-00000000000f') ->> 'reason'),
+  'expired', 'nor complete it');
+select is(
+  (select count(*)::int from generate_series(1, 5) g
+    where (public.staff_login_attempt((select (b ->> 'challenge_id')::uuid from sent),
+             '10501050-1111-4000-8000-000000000001') ->> 'ok')::boolean),
+  5, 'the owner''s session gets five attempts');
+select is(
+  (public.staff_login_attempt((select (b ->> 'challenge_id')::uuid from sent),
+     '10501050-1111-4000-8000-000000000001') ->> 'reason'),
+  'too_many_attempts', 'and not a sixth');
+select is((select count(*)::int from public.users where phone = '9810501063'), 0,
+  'no login exists for a number nobody proved');
+
+-- Proved, but in the ten minutes another salon's login took the number.
+set local role authenticated;
+create temp table raced as select public.staff_login_begin('Kiran', '9810501064', 'staff') as b;
+reset role;
+select public.staff_login_record((select (b ->> 'challenge_id')::uuid from raced), 'tf-session-kiran');
+select app_admin.add_salon_login('10501050-aaaa-4000-8000-00000000000f',
+  '10501050-0000-4000-8000-000000000002', 'Kiran elsewhere', '9810501064', 'staff');
+select is(
+  (public.staff_login_complete((select (b ->> 'challenge_id')::uuid from raced),
+     '10501050-1111-4000-8000-000000000001') ->> 'reason'),
+  'number_in_use', 'completing checks the number again - one number, one salon');
+
+set local role authenticated;
+select is(
+  (select count(*)::int from generate_series(1, 4) g
+    where public.staff_login_begin('Spam', '9810501065', 'staff') ->> 'reason' = 'rate_limited'),
+  1, 'a fourth code to one number in ten minutes is refused - every code is an SMS');
 
 select is(
   (public.set_staff_login_active('10501050-1111-4000-8000-000000000001', false) ->> 'reason'),
@@ -131,7 +212,7 @@ select is(
   'another salon''s owner cannot touch this salon''s logins - not even see that they exist');
 
 select pg_temp.as_role('manager', '10501050-0000-4000-8000-000000000001');
-select throws_ok($q$select public.add_staff_login('Sneha', '9810501062', 'staff')$q$,
+select throws_ok($q$select public.staff_login_begin('Sneha', '9810501062', 'staff')$q$,
   '42501', null, 'a manager cannot add logins - the owner decides who gets in');
 
 select pg_temp.as_role('staff', '10501050-0000-4000-8000-000000000001');

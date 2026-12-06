@@ -1192,17 +1192,65 @@ class SupabaseCrayApi
     }
   }
 
+  // 0126: the number's holder proves it. The staff-login Edge Function sends
+  // the code (2Factor, Crayora's account) and creates the login only after
+  // "OTP Matched"; the owner's session is the one that must finish it.
   @override
-  Future<LoginOutcomeResult> addStaffLogin({
+  Future<StaffCodeResult> sendStaffCode({
     required String name,
     required String phone,
     required LoginRole role,
-  }) =>
-      _loginCall('add_staff_login', {
-        'p_name': name,
-        'p_phone': phone,
-        'p_role': role == LoginRole.manager ? 'manager' : 'staff',
-      });
+  }) async {
+    final response = await _invoke('staff-login', {
+      'action': 'send',
+      'name': name,
+      'phone': phone,
+      'role': role == LoginRole.manager ? 'manager' : 'staff',
+    });
+    final body = _asMap(response.data) ?? const {};
+    final id = body['challenge_id'] as String?;
+    if (response.status == 200 && id != null) {
+      return StaffCodeResult.sent(id, (body['expires_in'] as num?)?.toInt() ?? 120);
+    }
+    if (response.status == 403 || response.status == 401) {
+      throw const CrayApiException(CrayErrorKind.forbidden);
+    }
+    if (response.status >= 500 && body['error'] != 'send_failed') {
+      throw const CrayApiException(CrayErrorKind.server);
+    }
+    return StaffCodeResult.refused(_loginRefusal(body['error']));
+  }
+
+  @override
+  Future<LoginOutcomeResult> confirmStaffCode({
+    required String challengeId,
+    required String code,
+  }) async {
+    final response = await _invoke('staff-login', {
+      'action': 'verify',
+      'challenge_id': challengeId,
+      'code': code,
+    });
+    final body = _asMap(response.data) ?? const {};
+    if (response.status == 200 && body['ok'] == true) return const LoginOutcomeResult.ok();
+    if (response.status == 401) throw const CrayApiException(CrayErrorKind.forbidden);
+    if (response.status >= 500) throw const CrayApiException(CrayErrorKind.server);
+    return LoginOutcomeResult.refused(_loginRefusal(body['error']));
+  }
+
+  static LoginRefusal _loginRefusal(Object? reason) => switch (reason) {
+        'number_in_use' => LoginRefusal.numberInUse,
+        'bad_phone' || 'invalid_phone' => LoginRefusal.badPhone,
+        'name_required' || 'bad_role' => LoginRefusal.nameRequired,
+        'owner_login' => LoginRefusal.ownerLogin,
+        'salon_unavailable' => LoginRefusal.salonUnavailable,
+        'plan_limit' => LoginRefusal.planLimit,
+        'wrong_code' => LoginRefusal.wrongCode,
+        'expired' || 'too_many_attempts' => LoginRefusal.codeExpired,
+        'rate_limited' => LoginRefusal.tooManyCodes,
+        'send_failed' => LoginRefusal.sendFailed,
+        _ => LoginRefusal.notFound,
+      };
 
   @override
   Future<LoginOutcomeResult> setStaffLoginActive(String id, {required bool active}) =>
@@ -1212,15 +1260,7 @@ class SupabaseCrayApi
     try {
       final body = _asMap(await _client.rpc<dynamic>(fn, params: params)) ?? const {};
       if (body['ok'] == true) return const LoginOutcomeResult.ok();
-      return LoginOutcomeResult.refused(switch (body['reason']) {
-        'number_in_use' => LoginRefusal.numberInUse,
-        'bad_phone' => LoginRefusal.badPhone,
-        'name_required' || 'bad_role' => LoginRefusal.nameRequired,
-        'owner_login' => LoginRefusal.ownerLogin,
-        'salon_unavailable' => LoginRefusal.salonUnavailable,
-        'plan_limit' => LoginRefusal.planLimit,
-        _ => LoginRefusal.notFound,
-      });
+      return LoginOutcomeResult.refused(_loginRefusal(body['reason']));
     } on PostgrestException catch (e) {
       throw CrayApiException(e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e));
     } catch (_) {

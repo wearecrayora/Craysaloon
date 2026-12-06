@@ -462,6 +462,17 @@ customer door never looks at `users`. An app that does not say (older builds) ke
 staff first - so no sign-in changed under anyone. **Binding is untouched**: one number, one customer
 binding (RULES 4). Gates: `identity/login_as_test.sql` and its control.
 
+**A staff login is added only for a number its holder has proved (0126, 6 Dec 2026).** The owner
+types name, number and role; the `staff-login` Edge Function runs `staff_login_begin` AS the owner
+(every refusal that costs no SMS, plus per-number and per-salon SMS limits), sends a 2Factor code to
+that number from Crayora's account, and records the session (`staff_login_record`, service-role).
+The staff member reads the code out; `verify` takes the caller's uid from Supabase Auth, counts the
+attempt (`staff_login_attempt`, five tries) and, only on "OTP Matched", runs
+`staff_login_complete` - which re-checks owner, salon, number-in-use and the plan cap, and creates
+the login. A challenge is finished only by the session that started it. `add_staff_login` is
+dropped, so no build of the app can skip the code. Crayora's console (`app_admin.add_salon_login`)
+is unchanged. Gate: `admin/logins_test.sql` and its control.
+
 ### 5.4 Exclusive binding and the support-only transfer (D6) — the mechanism
 
 > **One phone number has exactly one *active* salon binding.** Enforced by a global constraint,

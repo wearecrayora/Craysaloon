@@ -15,6 +15,19 @@
 
 select plan(27);
 
+-- 0126: a login is created only through the verified path. This runs it as
+-- the staff-login Edge Function does (begin as the owner; record and complete
+-- as the server).
+create function pg_temp.verified_login(p_name text, p_phone text, p_role text)
+returns jsonb language plpgsql security definer as $$
+declare b jsonb;
+begin
+  b := public.staff_login_begin(p_name, p_phone, p_role);
+  if not coalesce((b ->> 'ok')::boolean, false) then return b; end if;
+  perform public.staff_login_record((b ->> 'challenge_id')::uuid, 'tf-session-test');
+  return public.staff_login_complete((b ->> 'challenge_id')::uuid, auth.uid());
+end $$;
+
 insert into auth.users (id) values
   ('d5d5d5d5-aaaa-4000-8000-00000000000f'),
   ('d5d5d5d5-aaaa-4000-8000-0000000000a1'),
@@ -97,11 +110,11 @@ set local role authenticated;
 select is(public.my_features(), array['dashboard'],
   'the app is told a Starter salon has the dashboard and nothing else');
 
-select is((public.add_staff_login('One', '9877700101', 'staff') ->> 'ok'), 'true',
+select is((pg_temp.verified_login('One', '9877700101', 'staff') ->> 'ok'), 'true',
   'a Starter salon adds its first staff login');
-select is((public.add_staff_login('Two', '9877700102', 'manager') ->> 'ok'), 'true',
+select is((pg_temp.verified_login('Two', '9877700102', 'manager') ->> 'ok'), 'true',
   'and its second');
-select is((public.add_staff_login('Three', '9877700103', 'staff') ->> 'reason'), 'plan_limit',
+select is((pg_temp.verified_login('Three', '9877700103', 'staff') ->> 'reason'), 'plan_limit',
   'but not a third: Starter is two staff logins, and the owner is told why');
 
 select throws_ok(
@@ -188,7 +201,7 @@ select lives_ok($q$insert into public.add_ons (name, price_paise) values ('Head 
 select is((public.set_birthday_offer('A free hair spa on your birthday') ->> 'ok'), 'true',
   'and sets a birthday offer');
 select is((select count(*)::int from (
-    select public.add_staff_login('G' || g, '98777002' || lpad(g::text, 2, '0'), 'staff') ->> 'ok' as ok
+    select pg_temp.verified_login('G' || g, '98777002' || lpad(g::text, 2, '0'), 'staff') ->> 'ok' as ok
       from generate_series(1, 6) g) x where ok = 'true'), 5,
   'Growth is five staff logins: the sixth is refused');
 reset role;
@@ -211,7 +224,7 @@ select set_config('request.jwt.claims',
   '"salon_id":"d5d5d5d5-0000-4000-8000-000000000003"}', true);
 set local role authenticated;
 select is((select count(*)::int from (
-    select public.add_staff_login('P' || g, '98777003' || lpad(g::text, 2, '0'), 'staff') ->> 'ok' as ok
+    select pg_temp.verified_login('P' || g, '98777003' || lpad(g::text, 2, '0'), 'staff') ->> 'ok' as ok
       from generate_series(1, 7) g) x where ok = 'true'), 7,
   'Pro has no staff-login limit');
 select is(jsonb_array_length(public.owner_dashboard() -> 'cohorts'), 1,

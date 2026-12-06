@@ -2840,6 +2840,48 @@ abstract class AppL10n {
   /// **'That did not work. Check your connection and try again.'**
   String get loginsFailed;
 
+  /// No description provided for @loginsSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send them a code'**
+  String get loginsSendCode;
+
+  /// No description provided for @loginsCodeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to ••••{last4}. Ask {name} to read it out, and type it here.'**
+  String loginsCodeIntro(String last4, String name);
+
+  /// No description provided for @loginsCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Their code'**
+  String get loginsCode;
+
+  /// No description provided for @loginsWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code didn\'t match. Ask them to read it again.'**
+  String get loginsWrongCode;
+
+  /// No description provided for @loginsTooManyCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many codes for this number. Wait a few minutes and try again.'**
+  String get loginsTooManyCodes;
+
+  /// No description provided for @loginsSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be sent. Try again in a minute.'**
+  String get loginsSendFailed;
+
+  /// No description provided for @loginsWhyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'A login is added only for a number its owner has with them - so nobody can be signed up with someone else\'s number.'**
+  String get loginsWhyCode;
+
   /// No description provided for @homeGreetingMorning.
   ///
   /// In en, this message translates to:

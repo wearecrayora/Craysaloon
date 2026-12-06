@@ -20,10 +20,24 @@ class FakeLogins implements StaffLoginsApi {
   @override
   Future<List<StaffLogin>> staffLogins() async => List.of(logins);
 
+  /// What the staff member's phone received. 0126: nothing exists until it is typed back.
+  final String goodCode = '482913';
+  ({String name, String phone, LoginRole role})? pending;
+  int sends = 0;
+
   @override
-  Future<LoginOutcomeResult> addStaffLogin({required String name, required String phone, required LoginRole role}) async {
-    if (refuseAdd != null) return LoginOutcomeResult.refused(refuseAdd!);
-    logins.add(StaffLogin(id: 'u-new', role: role, name: name, phoneLast4: phone.substring(phone.length - 4), active: true, signedIn: false));
+  Future<StaffCodeResult> sendStaffCode({required String name, required String phone, required LoginRole role}) async {
+    if (refuseAdd != null) return StaffCodeResult.refused(refuseAdd!);
+    sends++;
+    pending = (name: name, phone: phone, role: role);
+    return const StaffCodeResult.sent('challenge-1', 120);
+  }
+
+  @override
+  Future<LoginOutcomeResult> confirmStaffCode({required String challengeId, required String code}) async {
+    if (code != goodCode) return const LoginOutcomeResult.refused(LoginRefusal.wrongCode);
+    final p = pending!;
+    logins.add(StaffLogin(id: 'u-new', role: p.role, name: p.name, phoneLast4: p.phone.substring(p.phone.length - 4), active: true, signedIn: false));
     return const LoginOutcomeResult.ok();
   }
 
@@ -60,8 +74,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
     await tester.enterText(find.widgetWithText(TextField, 'Their mobile number'), phone);
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Send them a code'));
+    // The countdown ticks every second; pump, never settle, while it runs.
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> typeCode(WidgetTester tester, String code) async {
+    await tester.enterText(find.widgetWithText(TextField, 'Their code'), code);
+    await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   testWidgets('the owner sees who can sign in - numbers by their last four only', (tester) async {
@@ -72,12 +95,25 @@ void main() {
     expect(find.text('Not signed in yet'), findsOneWidget);
   });
 
-  testWidgets('and adds a stylist, who then appears', (tester) async {
+  testWidgets('and adds a stylist once they read out the code - then they appear', (tester) async {
     final api = FakeLogins();
     await pump(tester, api);
     await addPerson(tester, 'Ravi', '9810501061');
+    expect(api.sends, 1);
+    expect(find.textContaining('••••1061'), findsOneWidget, reason: 'the owner sees where the code went');
+    expect(api.logins.where((l) => l.name == 'Ravi'), isEmpty, reason: 'nothing exists before the code');
+    await typeCode(tester, api.goodCode);
     expect(find.text('Ravi can now sign in'), findsOneWidget);
     expect(find.text('Ravi'), findsOneWidget);
+  });
+
+  testWidgets('a wrong code adds nobody, and says so', (tester) async {
+    final api = FakeLogins();
+    await pump(tester, api);
+    await addPerson(tester, 'Ravi', '9810501061');
+    await typeCode(tester, '111111');
+    expect(find.textContaining("didn't match"), findsOneWidget);
+    expect(api.logins.where((l) => l.name == 'Ravi'), isEmpty);
   });
 
   testWidgets('a number already in use says so - and names no salon', (tester) async {
