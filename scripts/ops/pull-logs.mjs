@@ -19,6 +19,18 @@
 // Functions), and from the database and the poolers only what a security
 // review needs: errors, failures, denials, authentication and permission lines.
 //
+// THE SCHEDULER'S OWN HEARTBEAT IS COUNTED, NOT COPIED (6 Dec 2026). The
+// craysalon-cron Worker calls dispatch-notifications and platform-mailer every
+// minute, and each tick is 5-7 log lines - ~10,000 rows (~12 MB) a day of
+// "POST | 200" from our own key to our own functions, plus the Edge runtime's
+// "booted"/"shutdown" lines. That was 97% of the table, and 180 days of it
+// (~1.7 GB) would never fit the database: it reached 641 MB in 55 days. So a
+// SUCCESSFUL heartbeat call is not copied; instead each complete hour gets one
+// `heartbeat_hourly` row per path with the number of calls. A failure on any of
+// those paths is still copied line by line, and so is every other request. The
+// hourly count is what a review needs from them: that the scheduler ran, and
+// whether anything called those service-only paths more than it does.
+//
 // It prints COUNTS only: log lines carry IP addresses and request paths, and a
 // job log is not where they belong.
 
@@ -35,6 +47,21 @@ const ACCESS = [
 ];
 const NOISY = ['postgres_logs', 'pgbouncer_logs', 'supavisor_logs'];
 const SECURITY = '(?i)error|fatal|fail|denied|authenticat|password|permission|refused|unauthori';
+// Called every minute by the craysalon-cron Worker, with the service key. Only
+// these exact paths, and only with a 2xx status, count as heartbeat. Written
+// without backslashes ([|], [(]) so the pattern survives both the JS string and
+// the ClickHouse string literal unchanged.
+const HEARTBEAT_PATHS = [
+  'functions/v1/dispatch-notifications',
+  'functions/v1/platform-mailer',
+  'rest/v1/rpc/dispatch_salons',
+  'rest/v1/rpc/claim_notification_batch',
+  'rest/v1/rpc/escalate_due_deliveries',
+  'rest/v1/rpc/mail_claim',
+];
+const HEARTBEAT = `^POST [|] 2[0-9][0-9] [|] https://[^/ ]+/(${HEARTBEAT_PATHS.join('|')})([?/ ]|$)`;
+const LIFECYCLE = '^(booted [(]time: [0-9]+ms[)]|shutdown)$';
+const HOUR_MS = 60 * 60 * 1000;
 const PAGE = 500;
 const MAX_LOOKBACK_MS = 23 * 60 * 60 * 1000;
 const RETENTION = '180 days';
@@ -106,6 +133,9 @@ try {
           where timestamp > toDateTime64('${ch(from)}', 6, 'UTC')
             and (source in (${list(ACCESS)})
                  or (source in (${list(NOISY)}) and match(event_message, '${SECURITY}')))
+            and not (source in ('edge_logs', 'function_edge_logs')
+                     and match(event_message, '${HEARTBEAT}'))
+            and not (source = 'function_logs' and match(event_message, '${LIFECYCLE}'))
           order by timestamp asc
           limit ${PAGE}`,
         from,
@@ -137,6 +167,55 @@ try {
     console.error(`copy failed: ${e.message}`);
     failed = true;
   }
+
+  // The heartbeat, counted per complete hour. Recounting an hour gives the same
+  // number, so the overlap between runs is an update to the same row, not a
+  // second one. The hour still in progress waits for the next run.
+  let hours = 0;
+  try {
+    const hourTo = new Date(Math.floor(end.getTime() / HOUR_MS) * HOUR_MS);
+    const start = since && since > floor ? new Date(since) : floor;
+    const hourFrom = new Date(Math.floor(start.getTime() / HOUR_MS) * HOUR_MS - HOUR_MS);
+    if (hourFrom < hourTo) {
+      const counts = await query(
+        `select toStartOfHour(timestamp) as hour,
+                extract(event_message, 'https://[^/ ]+/([^? ]+)') as path,
+                count() as calls
+           from logs
+          -- REST calls are in edge_logs, Edge Function calls in
+          -- function_edge_logs: each path is in exactly one, so nothing is
+          -- counted twice.
+          where source in ('edge_logs', 'function_edge_logs')
+            and timestamp >= toDateTime64('${ch(hourFrom)}', 6, 'UTC')
+            and timestamp < toDateTime64('${ch(hourTo)}', 6, 'UTC')
+            and match(event_message, '${HEARTBEAT}')
+          group by hour, path`,
+        hourFrom,
+        hourTo,
+      );
+      const rows = counts.map((c) => {
+        const hour = toDate(c.hour);
+        return {
+          source: 'heartbeat_hourly',
+          event_id: `${c.path}@${hour.toISOString()}`,
+          logged_at: hour,
+          message: `${Number(c.calls)} successful calls to /${c.path}`,
+          metadata: { path: c.path, calls: Number(c.calls), status: '2xx' },
+        };
+      });
+      if (rows.length) {
+        await sql`
+          insert into ops.ict_logs ${sql(rows, 'source', 'event_id', 'logged_at', 'message', 'metadata')}
+          on conflict (source, event_id) do update
+            set message = excluded.message, metadata = excluded.metadata`;
+      }
+      hours = rows.length;
+    }
+  } catch (e) {
+    console.error(`heartbeat count failed: ${e.message}`);
+    failed = true;
+  }
+  copied += hours;
 
   const purged = await sql`
     delete from ops.ict_logs where logged_at < now() - ${RETENTION}::interval returning 1`;

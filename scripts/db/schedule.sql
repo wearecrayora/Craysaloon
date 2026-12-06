@@ -22,7 +22,7 @@ create extension if not exists pg_cron;
 -- Unschedule first so this file is idempotent and the cadence can be changed by
 -- editing one line rather than by remembering what is already there.
 select cron.unschedule(jobid)
-  from cron.job where jobname in ('cray-automations', 'cray-nightly');
+  from cron.job where jobname in ('cray-automations', 'cray-nightly', 'cray-cron-history');
 
 -- Every minute (ARCHITECTURE 12.3: the escalation sweep runs every minute, and
 -- a booking confirmation's window is five). Bonus expiry and the expiry warning
@@ -43,6 +43,17 @@ select cron.schedule(
   'cray-nightly',
   '15 19 * * *',
   $$select app.run_nightly()$$
+);
+
+-- pg_cron keeps a row per run in cron.job_run_details and never trims it: the
+-- every-minute job alone writes 1,440 a day (98,000 rows, 15 MB by 6 Dec 2026,
+-- on a database with a 500 MB cap). A week is enough to diagnose a stuck job
+-- (docs/runbooks/stuck-dispatch.md reads the last ten). 19:30 UTC, after the
+-- nightly run.
+select cron.schedule(
+  'cray-cron-history',
+  '30 19 * * *',
+  $$delete from cron.job_run_details where end_time < now() - interval '7 days'$$
 );
 
 select jobname, schedule, active from cron.job order by jobname;

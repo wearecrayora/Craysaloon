@@ -149,7 +149,7 @@ now.
 | Requirement | Status |
 |---|---|
 | Report listed cyber incidents to CERT-In within **6 hours** of becoming aware | **Gap** — no process, no named person. §7 item 3 |
-| Enable ICT logs, retain **180 days**, **within Indian jurisdiction** | **Built** (0099, 13 Oct 2026) — `ict-logs.yml` copies API, auth, PostgREST and Edge Function logs hourly (database and pooler logs: security-relevant lines only) into `ops.ict_logs` in `ap-south-1`, and deletes rows past 180 days. A failed run goes red; a gap of more than 23 hours is lost, so watch the job. **Still outside India: Sentry's crash copy** |
+| Enable ICT logs, retain **180 days**, **within Indian jurisdiction** | **Built** (0099, 13 Oct 2026) — `ict-logs.yml` copies API, auth, PostgREST and Edge Function logs hourly (database and pooler logs: security-relevant lines only) into `ops.ict_logs` in `ap-south-1`, and deletes rows past 180 days. The scheduler's own successful heartbeat (the every-minute calls to `dispatch-notifications` and `platform-mailer` and their service-only RPCs, and the Edge runtime's boot/shutdown lines) is **counted per hour, not copied** (6 Dec 2026): it was 97% of the rows and would have needed ~1.7 GB for 180 days against a 500 MB database. A failed heartbeat call is still copied in full. A failed run goes red; a gap of more than 23 hours is lost, so watch the job. **Still outside India: Sentry's crash copy** |
 | Clocks synchronised to NIC/NPL NTP | **Assumed** (managed infrastructure) |
 
 ### RBI — why this wallet is not a PPI requiring authorisation
