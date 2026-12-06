@@ -1,10 +1,27 @@
 {
   "mcpServers": {
-    "cloudflare": { "url": "https://mcp.cloudflare.com/mcp" },
-    "cloudflare-docs": { "url": "https://docs.mcp.cloudflare.com/mcp" },
-    "cloudflare-bindings": { "url": "https://bindings.mcp.cloudflare.com/mcp" },
-    "cloudflare-builds": { "url": "https://builds.mcp.cloudflare.com/mcp" },
-    "cloudflare-observability": { "url": "https://observability.mcp.cloudflare.com/mcp" },
-    "supabase": { "url": "https://mcp.supabase.com/mcp?project_ref=khabztodwqamgywsfeel&features=database%2Cdocs%2Cdebugging%2Cdevelopment" }
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-docs": {
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-bindings": {
+      "url": "https://bindings.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-builds": {
+      "url": "https://builds.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-observability": {
+      "url": "https://observability.mcp.cloudflare.com/mcp"
+    },
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=khabztodwqamgywsfeel&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"
+    },
+    "clerk": {
+      "type": "http",
+      "url": "https://mcp.clerk.com/mcp"
+    }
   }
 }
