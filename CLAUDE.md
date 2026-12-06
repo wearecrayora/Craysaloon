@@ -68,7 +68,10 @@ session — drift between the documents is how a rule quietly dies.
 - **Serverless + all messaging/payment calls:** Supabase Edge Functions
 - **Payments:** Razorpay — **each salon's own account**. Wallet top-ups are non-refundable
 - **Push:** Firebase Cloud Messaging — primary channel, ack-gated
-- **Crash reporting:** Sentry
+- **Crash reporting:** Sentry, org `jyotiranjan-sahoo` (de region), three projects (6 Dec 2026):
+  `craysalon-app` (`SENTRY_DSN` in `.env`, baked into the APK by `scripts/build-apk.sh`),
+  `craysalon-console` (wrangler secret on the console Worker) and `craysalon-backend` (Supabase
+  Edge Function secret `SENTRY_DSN`). The Sentry MCP is in `.mcp.json`
 - **i18n:** `en` / `hi` / `hi_Latn` from day one
 
 ## Environment
