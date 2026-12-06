@@ -19,7 +19,7 @@ Last reviewed: **28 September 2026**, against the DPDP Rules as notified on 14 N
 | **The salon** | **Data Fiduciary** | It decides the purpose: it runs the salon, holds the customer relationship, sends the reminders, keeps the money |
 | **Crayora** | **Data Processor** | It processes on the salon's instructions. It sells software; it does not decide why a customer's number is held |
 | **The customer** | Data Principal | |
-| Supabase, Cloudflare R2, Razorpay, **2Factor** (every OTP, since 0122), Message Central (salons' own WhatsApp/SMS, when on), Sentry, Google (FCM) | Sub-processors | Engaged by Crayora, used on the salon's behalf |
+| Supabase, Cloudflare R2, Razorpay, **2Factor** (every OTP, since 0122), Message Central (salons' own WhatsApp/SMS, when on), Sentry, Google (FCM; Gmail SMTP for Crayora's own mail, since 0124) | Sub-processors | Engaged by Crayora, used on the salon's behalf |
 
 This is already stated in `RULES.md` 11.7 and the app is built around it: the grievance contact a
 customer sees must be **the salon's**, not only Crayora's.
@@ -241,7 +241,7 @@ Fiduciary** (it is Crayora's customer relationship), not the salon. What is buil
 - The mobile is verified by OTP before anything is stored; the application is then reachable only
   with a token whose hash is stored.
 - The form links the subscription and **data-processing terms** (`/salon-terms`, version
-  `2026-12-05`) and records acceptance of each separately, with the version, before payment. The
+  `2026-12-05`, now `2026-12-06`) and records acceptance of each separately, with the version, before payment. The
   DPA states the salon is Fiduciary for its customers and Crayora is Processor, lists the
   sub-processors and the 6-hour CERT-In clock.
 - `robots.txt` keeps `/start` out of search; the page sets a strict CSP; no analytics or cookies.
@@ -261,8 +261,8 @@ application as an account. What changed for data protection:
   response see only the key id, the last four characters and the mode. Nothing logs them. Locked
   at go-live (RULES 8.12a).
 - **Sub-processor:** Google (Gmail SMTP, from `crayoratech@gmail.com`) now carries the owner's
-  name, email, phone and salon name in Crayora's own emails. Add it to the sub-processor list in the
-  data-processing terms at their next version.
+  name, email, phone and salon name in Crayora's own emails. Listed as a sub-processor in the
+  data-processing terms from version `2026-12-06`.
 - Emails to Crayora contain the owner's phone (to call the lead); they go only to active operators.
 - Login tokens expire after 30 days idle; logging in elsewhere logs the old browser out.
 

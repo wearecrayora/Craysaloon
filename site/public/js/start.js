@@ -24,7 +24,7 @@ const STEPS = [
   { key: 'review', label: 'Review & agree' },
   { key: 'pay', label: 'Payment' },
 ];
-const TERMS_VERSION = '2026-12-05';
+const TERMS_VERSION = '2026-12-06';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
