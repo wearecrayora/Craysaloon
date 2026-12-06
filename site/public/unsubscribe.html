@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop reminder emails — Cray Salon</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf9f6">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/start.css">
+</head>
+<body class="apply">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Cray Salon home">
+      <img src="/img/logo-96.png" alt="" width="34" height="34">
+      <span>Cray Salon<small>Salon owners</small></span>
+    </a>
+  </div>
+</header>
+<main class="solo">
+  <div class="card-step" id="box" aria-live="polite">
+    <h1>Stop reminder emails</h1>
+    <p class="sub">We’ll stop emailing you about your unfinished application. Your application stays saved, and you can finish it whenever you like.</p>
+    <button class="btn accent" type="button" id="stop">Stop the reminders</button>
+  </div>
+</main>
+<script type="module">
+  // One click, no login: the link's token is the proof (0124). A button rather
+  // than doing it on load, so a mail scanner that opens links stops nothing.
+  import { api } from '/js/session.js';
+  const t = new URLSearchParams(location.search).get('t') || '';
+  const box = document.getElementById('box');
+  document.getElementById('stop').addEventListener('click', async (ev) => {
+    ev.target.disabled = true;
+    const r = await api('unsubscribe', { t });
+    box.innerHTML = r.ok
+      ? '<h1>Done</h1><p class="sub">You won’t get any more reminder emails from us about your application. Emails about a salon you’ve paid for still come, because they’re about your account.</p><a class="btn" href="/account">Open your dashboard</a>'
+      : '<h1>That link didn’t work</h1><p class="sub">It may be incomplete. Write to <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> and we’ll stop the emails for you.</p>';
+  });
+</script>
+</body>
+</html>

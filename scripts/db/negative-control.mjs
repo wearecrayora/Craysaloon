@@ -610,6 +610,28 @@ const SIGNUP_CANARY = `
 
 const SIGNUP_MUST_FAIL = [/nor a payment of a different amount/];
 
+// 0124, RULES 8.12 as amended: the applicant may enter the salon's Razorpay
+// keys only until it is live. A save that forgets to look at the salon's status
+// would let the website rewrite a live salon's payment keys.
+const GATEWAY_CANARY = `
+  do $canary$
+  declare
+    v_def text;
+    v_new text;
+  begin
+    select pg_get_functiondef(p.oid) into strict v_def
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'signup_gateway_save';
+    v_new := replace(v_def, 'if v_status is distinct from ''setup''::public.salon_status then',
+                            'if false then');
+    if v_new = v_def then raise exception 'gateway canary: the live-salon lock moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+
+const GATEWAY_MUST_FAIL = [/once live, the website cannot change the salon's keys/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -852,6 +874,12 @@ try {
       SIGNUP_TEST,
       SIGNUP_CANARY,
       SIGNUP_MUST_FAIL,
+    ),
+    await check(
+      "website signup / a gateway-key save that works after the salon is live",
+      SIGNUP_TEST,
+      GATEWAY_CANARY,
+      GATEWAY_MUST_FAIL,
     ),
   ];
 

@@ -169,3 +169,28 @@ function timingSafeEqual(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+
+/**
+ * Whether a key id and key secret are a working pair, asked of Razorpay itself
+ * (0124: the applicant's keys are checked BEFORE they are stored). Lists at
+ * most one order: it reads nothing that matters and changes nothing.
+ */
+export async function checkKeys(
+  keyId: string,
+  keySecret: string,
+): Promise<'ok' | 'bad_credentials' | 'unreachable'> {
+  let response: Response;
+  try {
+    response = await fetch('https://api.razorpay.com/v1/orders?count=1', {
+      headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    return 'unreachable';
+  }
+  // Drain the body; it is never logged or returned.
+  await response.body?.cancel();
+  if (response.ok) return 'ok';
+  if (response.status === 401 || response.status === 403) return 'bad_credentials';
+  return 'unreachable';
+}

@@ -1,8 +1,8 @@
-import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/server/auth';
-import { listOperators } from '@/server/admin-db';
+import { listOperators, operatorHasPhone } from '@/server/admin-db';
 import { ConsoleShell } from '@/app/shell';
 import { OperatorRow } from './row';
+import { OperatorPhoneForm } from './phone';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +14,9 @@ export const dynamic = 'force-dynamic';
  */
 export default async function Page() {
   const admin = await requireAdmin();
-  if (!admin.isSuper) redirect('/');
-  const operators = await listOperators(admin.id);
+  // Every operator sets their own number; only a super-admin sees the list.
+  const operators = admin.isSuper ? await listOperators(admin.id) : [];
+  const hasPhone = await operatorHasPhone(admin.id);
 
   return (
     <ConsoleShell admin={admin} active="operators">
@@ -25,6 +26,16 @@ export default async function Page() {
         immediately and is recorded in the audit log with your reason. Also remove them from the
         Cloudflare Access policy, which is the door in front of this console.
       </p>
+      <div className="card">
+        <h2>Your mobile number</h2>
+        <p className="hint">
+          The website&rsquo;s Log in page is shared with salon owners. After the OTP, this number is sent
+          to this console, which still asks for Access, your password and your authenticator.{' '}
+          {hasPhone ? 'Yours is set.' : 'Yours is not set.'}
+        </p>
+        <OperatorPhoneForm hasPhone={hasPhone} />
+      </div>
+      {admin.isSuper && (
       <div className="card">
         <table>
           <thead>
@@ -51,6 +62,7 @@ export default async function Page() {
           </tbody>
         </table>
       </div>
+      )}
     </ConsoleShell>
   );
 }

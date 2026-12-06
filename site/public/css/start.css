@@ -206,3 +206,53 @@ input::placeholder { color: #a2a6b3; }
 .next li::before { content: counter(n); width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; display: grid; place-items: center; font-size: 13px; }
 .spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: sp .8s linear infinite; vertical-align: -3px; }
 @keyframes sp { to { transform: rotate(360deg); } }
+
+/* --- one-card pages: login, unsubscribe (0124) --- */
+.solo { max-width: 540px; margin: 0 auto; padding: 24px 20px 80px; }
+.solo-foot { color: var(--ink-3); font-size: 13px; text-align: center; margin: 18px 8px 0; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--paper-2); border-radius: 12px; padding: 4px; margin: 0 0 26px; }
+.tabs button { border: 0; background: transparent; border-radius: 9px; padding: 10px 12px; font: 700 14.5px var(--sans); color: var(--ink-3); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(8, 20, 44, .08); }
+.solo .fields { grid-template-columns: 1fr; }
+
+/* --- payment gateway (0124) --- */
+.gw-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 20px; }
+@media (max-width: 560px) { .gw-pick { grid-template-columns: 1fr; } }
+.gw-pick label { border: 1.5px solid var(--rule-2); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
+.gw-pick label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.gw-pick label.soon b { color: var(--ink-2); }
+.gw-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.gw-pick small { color: var(--ink-3); font-size: 12.5px; }
+.gw-steps { margin: 0 0 22px; padding-left: 20px; display: grid; gap: 16px; }
+.gw-steps li > span { display: block; }
+.copyrow { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 8px; font-size: 14px; }
+.copyrow .lbl { color: var(--ink-3); font-weight: 600; }
+.copyrow code, .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: var(--paper-2); border-radius: 8px; padding: 6px 8px; overflow-wrap: anywhere; }
+.code { padding: 1px 6px; }
+@media (max-width: 560px) { .copyrow { grid-template-columns: minmax(0, 1fr) auto; } .copyrow .lbl { grid-column: 1 / -1; } }
+.gw-status { padding: 14px 16px; border-radius: 12px; font-size: 14.5px; margin: 0 0 16px; line-height: 1.55; }
+.gw-status.ok { background: var(--ok-soft); color: var(--ok); }
+.gw-status.warn { background: #fff6e0; color: var(--warn); }
+
+/* --- dashboard (0124) --- */
+.dash { max-width: 820px; margin: 0 auto; padding: 16px 24px 80px; display: grid; gap: 20px; }
+@media (max-width: 600px) { .dash { padding: 12px 14px 64px; } }
+.dash-head h1 { font-size: clamp(30px, 4.4vw, 42px); margin: 8px 0 4px; }
+.dash-head .sub { color: var(--ink-2); margin: 0; }
+.dash .card-step h2 { font-size: 22px; margin: 0 0 10px; }
+.dash .card-step .sub { font-size: 15px; margin-bottom: 18px; }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 700px) { .dash-grid { grid-template-columns: 1fr; } }
+.lead-card { border-color: var(--accent-soft-2); }
+.lead-card .btn { margin-top: 8px; }
+.note { background: #fffaf0; border-color: #f0dfb5; }
+.miles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.miles li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-3); text-align: center; position: relative; }
+.miles li::before { content: ""; position: absolute; top: 13px; left: calc(-50% + 16px); right: calc(50% + 16px); height: 2px; background: var(--rule-2); }
+.miles li:first-child::before { display: none; }
+.miles li.done::before, .miles li.cur::before { background: var(--ok); }
+.miles .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--rule-2); background: #fff; font-size: 12.5px; position: relative; z-index: 1; }
+.miles li.done { color: var(--ink-2); }
+.miles li.done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
+.miles li.cur { color: var(--ink); }
+.miles li.cur .n { border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 4px var(--accent-soft); }

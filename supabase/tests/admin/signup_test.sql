@@ -11,8 +11,23 @@
 --   * the salon is created in SETUP - payment never switches it on (RULES 6.3);
 --   * one phone, one salon;
 --   * none of it reachable by anon or authenticated.
+--
+-- 0124 (ADR-44) adds the account around it, and these doors:
+--
+--   * the salon's Razorpay keys may come from the applicant ONLY until the
+--     salon is live - then only Crayora changes them (RULES 8.12);
+--   * nothing returns a key secret;
+--   * a returning owner gets their own application back, and nobody else's;
+--   * an operator's number opens no application - it is sent to the console;
+--   * at most one reminder per step, never after "stop", and a token that is
+--     logged out or expired opens nothing.
 
-select plan(34);
+select plan(65);
+
+-- An operator to receive Crayora's emails, and to log in by phone.
+insert into auth.users (id) values ('22222222-aaaa-4000-8000-000000000001');
+insert into public.platform_admins (id, email, name, is_super, active)
+values ('22222222-aaaa-4000-8000-000000000001', 'gate-op@crayora.test', 'Gate Operator', false, true);
 
 -- ---------------------------------------------------------------------------
 -- The price list
@@ -28,7 +43,7 @@ select is(
   (select count(*)::int
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
-      and (p.proname like 'signup\_%' or p.proname = 'plan_catalogue')
+      and (p.proname like 'signup\_%' or p.proname like 'mail\_%' or p.proname = 'plan_catalogue')
       and (has_function_privilege('anon', p.oid, 'EXECUTE')
         or has_function_privilege('authenticated', p.oid, 'EXECUTE'))),
   0,
@@ -91,6 +106,30 @@ insert into t values ('app',
 select isnt((select v from t where k = 'app'), null, 'the verified number opens an application');
 
 select is(
+  (select owner_name is null from public.salon_applications where id = (select v::uuid from t where k = 'app')),
+  true,
+  'logging in with only a number makes an account that still needs a name and city'
+);
+
+select is(
+  public.signup_profile((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'), 'Asha Rao', 'Bhubaneswar') ->> 'ok',
+  'true',
+  'the name and city are recorded after the OTP'
+);
+
+select is(
+  (select count(*)::int from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app')
+      and kind = 'admin_new_lead' and to_email = 'gate-op@crayora.test'),
+  1,
+  'Crayora is emailed about the new account, once'
+);
+
+select is(app.signup_stage((select v::uuid from t where k = 'app')), 'account',
+  'an account that has not chosen a plan is at stage "account"');
+
+select is(
   public.signup_load((select v::uuid from t where k = 'app'),
                      extensions.digest('someone-else', 'sha256')) ->> 'reason',
   'not_found',
@@ -107,6 +146,9 @@ select ok(
     '{"owner":{"name":"Asha"}}'::jsonb) -> 'missing') > 5,
   'an incomplete form saves, and says what is missing'
 );
+
+select is(app.signup_stage((select v::uuid from t where k = 'app')), 'plan',
+  'saving with a plan marks the plan chosen - an abandoned cart from here on');
 
 select is(
   public.signup_checkout((select v::uuid from t where k = 'app'),
@@ -138,6 +180,48 @@ select is(
     }'::jsonb) -> 'missing',
   '[]'::jsonb,
   'a complete form has nothing missing'
+);
+
+-- ---------------------------------------------------------------------------
+-- The salon's own Razorpay keys, before it exists (RULES 8.12, amended)
+-- ---------------------------------------------------------------------------
+
+select is(
+  public.signup_gateway_save((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'), 'payu', 'payu_key',
+    '{"key_secret":"gatesekret-key-1","webhook_secret":"gatesekret-hook-1"}') ->> 'reason',
+  'unsupported',
+  'PayU and PhonePe are not taken yet'
+);
+
+select is(
+  public.signup_gateway_save((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'not-a-key',
+    '{"key_secret":"gatesekret-key-1","webhook_secret":"gatesekret-hook-1"}') ->> 'reason',
+  'invalid',
+  'a key id that is not Razorpay''s shape is refused'
+);
+
+select is(
+  public.signup_gateway_save((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_test_GateKey12345',
+    '{"key_secret":"gatesekret-key-1","webhook_secret":"gatesekret-hook-1"}') ->> 'mode',
+  'test',
+  'Razorpay keys are accepted before the salon exists, and their mode is read from the key id'
+);
+
+select is(
+  public.signup_load((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'))::text like '%gatesekret%',
+  false,
+  'the dashboard''s read never carries a secret back'
+);
+
+select is(
+  public.signup_load((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256')) #>> '{gateway,added}',
+  'true',
+  'only that keys are in, the public key id and the last four'
 );
 
 select is(
@@ -276,6 +360,70 @@ select is(
 );
 
 select is(
+  (select public_key_id || ':' || (vault_secret_id is not null)::text || ':' || status::text
+     from public.salon_integrations
+    where salon_id = (select v::uuid from t where k = 'salon') and provider = 'razorpay'),
+  'rzp_test_GateKey12345:true:untested',
+  'the applicant''s keys move to the salon, untested until Crayora tests them'
+);
+
+select is(
+  (select gateway_vault_id from public.salon_applications where id = (select v::uuid from t where k = 'app')),
+  null,
+  'and leave the application, so one secret has one owner'
+);
+
+select is(
+  (select s.webhook_token = a.webhook_token
+     from public.salons s join public.salon_applications a on a.provisioned_salon_id = s.id
+    where a.id = (select v::uuid from t where k = 'app')),
+  true,
+  'the webhook path shown before payment is the salon''s'
+);
+
+select is(
+  (select count(*)::int from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app')
+      and kind = 'admin_review' and to_email = 'gate-op@crayora.test'),
+  1,
+  'Crayora is emailed to review the paid salon'
+);
+
+select is(
+  (select to_email from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app') and kind = 'owner_received'),
+  'asha@example.in',
+  'and the owner that it was received'
+);
+
+select is(
+  public.signup_gateway_save((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_live_GateKey12345',
+    '{"key_secret":"gatesekret-key-2","webhook_secret":"gatesekret-hook-2"}') ->> 'mode',
+  'live',
+  'while the salon is in setup, the applicant can still correct its keys'
+);
+
+update public.salons
+   set status = 'active', activated_by = '22222222-aaaa-4000-8000-000000000001', activated_at = now()
+ where id = (select v::uuid from t where k = 'salon');
+
+select is(
+  (select to_email from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app') and kind = 'owner_live'),
+  'asha@example.in',
+  'the owner is emailed the moment Crayora switches the salon on'
+);
+
+select is(
+  public.signup_gateway_save((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_live_Attacker1234',
+    '{"key_secret":"gatesekret-key-3","webhook_secret":"gatesekret-hook-3"}') ->> 'reason',
+  'locked',
+  'once live, the website cannot change the salon''s keys - only Crayora can (RULES 8.12)'
+);
+
+select is(
   public.signup_payment_confirmed((select v::uuid from t where k = 'app'),
     'order_gate_1', 'pay_gate_2', 999900) ->> 'reason',
   'duplicate_payment',
@@ -291,9 +439,154 @@ insert into t values ('ch2',
 
 select is(
   public.signup_otp_complete((select v::uuid from t where k = 'ch2'), '9820011111',
-                             extensions.digest('browser-b', 'sha256')) ->> 'reason',
+                             extensions.digest('browser-b', 'sha256'))
+    ->> 'application_id',
+  (select v from t where k = 'app'),
+  'the owner logging in again gets THEIR application back - never a second salon'
+);
+
+select is(
+  public.signup_load((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-a', 'sha256')) ->> 'reason',
+  'not_found',
+  'and the browser that logged in before is shut out'
+);
+
+insert into public.users (id, salon_id, role, name, phone, phone_hash, active)
+values (extensions.gen_random_uuid(), (select v::uuid from t where k = 'salon'), 'staff', 'Ravi', '9820022222',
+        app.phone_hash('9820022222'), true);
+insert into t values ('ch3',
+  public.signup_otp_record('9820022222', 'tf-session-gate-3')::text);
+
+select is(
+  public.signup_otp_complete((select v::uuid from t where k = 'ch3'), '9820022222',
+                             extensions.digest('browser-c', 'sha256'), 'Ravi', 'Puri') ->> 'reason',
   'already_owner',
-  'a number that already runs a salon cannot start a second'
+  'a number that is already a login elsewhere cannot start a salon'
+);
+
+-- ---------------------------------------------------------------------------
+-- Crayora's own number: sent to the console, given nothing here
+-- ---------------------------------------------------------------------------
+
+select throws_ok(
+  $q$select app_admin.set_operator_phone('22222222-aaaa-4000-8000-000000000001', '9820022222')$q$,
+  '22023', null,
+  'an operator cannot take a number that is a salon login'
+);
+
+select app_admin.set_operator_phone('22222222-aaaa-4000-8000-000000000001', '9820033333');
+insert into t values ('ch4',
+  public.signup_otp_record('9820033333', 'tf-session-gate-4')::text);
+
+select is(
+  public.signup_otp_complete((select v::uuid from t where k = 'ch4'), '9820033333',
+                             extensions.digest('browser-d', 'sha256'), 'Op', 'Delhi') ->> 'admin',
+  'true',
+  'an operator''s number is recognised after the OTP'
+);
+
+select is(
+  (select count(*)::int from public.salon_applications where phone_hash = app.phone_hash('9820033333')),
+  0,
+  'and opens no application: the console keeps its own login'
+);
+
+-- ---------------------------------------------------------------------------
+-- An abandoned application: reminders, at most one per step, and "stop"
+-- ---------------------------------------------------------------------------
+
+insert into t values ('ch5',
+  public.signup_otp_record('9820044444', 'tf-session-gate-5')::text);
+insert into t values ('app2',
+  public.signup_otp_complete((select v::uuid from t where k = 'ch5'), '9820044444',
+    extensions.digest('browser-e', 'sha256'), 'Meena Das', 'Cuttack') ->> 'application_id');
+
+select is(
+  public.signup_save((select v::uuid from t where k = 'app2'),
+    extensions.digest('browser-e', 'sha256'), 'growth',
+    '{"owner":{"name":"Meena Das","email":"meena@example.in"}}'::jsonb) ->> 'ok',
+  'true',
+  'a second owner chooses a plan and gives an email'
+);
+
+update public.salon_applications set last_active_at = now() - interval '2 hours'
+ where id = (select v::uuid from t where k = 'app2');
+select app.signup_enqueue_reminders();
+
+select is(
+  (select count(*)::int from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app2') and kind = 'owner_reminder'),
+  1,
+  'two hours later, the first reminder is queued'
+);
+
+select app.signup_enqueue_reminders();
+
+select is(
+  (select count(*)::int from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app2') and kind = 'owner_reminder'),
+  1,
+  'and the next tick does not send another'
+);
+
+-- Each call is its own statement: a subquery in the same one would read the
+-- snapshot from before the call.
+select public.signup_unsubscribe(unsubscribe_token)
+  from public.salon_applications where id = (select v::uuid from t where k = 'app2');
+
+select is(
+  (select emails_off_at is not null from public.salon_applications
+    where id = (select v::uuid from t where k = 'app2'))::text
+    || ':' || (select status from public.platform_emails
+                where application_id = (select v::uuid from t where k = 'app2')
+                  and kind = 'owner_reminder'),
+  'true:skipped',
+  'one click stops the reminders, including one already queued'
+);
+
+select public.mail_claim(100);
+
+select is(
+  (select status from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app') and kind = 'owner_live'),
+  'sending',
+  'the mailer leases what is due'
+);
+
+select public.mail_done(
+  (select id from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app') and kind = 'owner_live'), true);
+
+select is(
+  (select status from public.platform_emails
+    where application_id = (select v::uuid from t where k = 'app') and kind = 'owner_live'),
+  'sent',
+  'and marks it sent when the mail server took it'
+);
+
+-- ---------------------------------------------------------------------------
+-- Tokens end
+-- ---------------------------------------------------------------------------
+
+select public.signup_logout((select v::uuid from t where k = 'app2'),
+                            extensions.digest('browser-e', 'sha256'));
+
+select is(
+  public.signup_load((select v::uuid from t where k = 'app2'),
+    extensions.digest('browser-e', 'sha256')) ->> 'reason',
+  'not_found',
+  'after logging out, the token opens nothing'
+);
+
+update public.salon_applications set token_expires_at = now() - interval '1 second'
+ where id = (select v::uuid from t where k = 'app');
+
+select is(
+  public.signup_load((select v::uuid from t where k = 'app'),
+    extensions.digest('browser-b', 'sha256')) ->> 'reason',
+  'not_found',
+  'and an expired token opens nothing either'
 );
 
 select throws_ok(

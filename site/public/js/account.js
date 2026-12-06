@@ -1,0 +1,137 @@
+// The owner's dashboard (0124, ADR-44): where the application stands, what to
+// do next, the salon's payment keys, and - once live - the salon code.
+// Everything shown comes from the server's one read (signup_load); nothing on
+// this page decides a status for itself.
+
+import { SUPPORT_EMAIL } from './config.js';
+import { PLANS } from './data.js';
+import { api, requireLogin, clearSession, withApp, logout, esc, rupees, prettyPhone } from './session.js';
+import { createGateway } from './gateway.js';
+
+const $ = (s) => document.querySelector(s);
+const session = requireLogin('/account');
+
+const MILESTONES = [
+  { key: 'account', label: 'Account' },
+  { key: 'apply', label: 'Application' },
+  { key: 'pay', label: 'Payment' },
+  { key: 'review', label: 'Our review' },
+  { key: 'live', label: 'Live' },
+];
+// Which milestone each server stage has REACHED (0124 app.signup_stage).
+const REACHED = { account: 0, plan: 0, wizard: 1, ready: 1, checkout: 2, paid: 3, review: 3, live: 4 };
+
+let D = null;
+const gateway = createGateway({ onSaved: () => load() });
+
+const FIELD_NAMES = {
+  'owner.name': 'your name', 'owner.email': 'your email', 'salon.display_name': 'salon name',
+  'salon.legal_name': 'business name', 'salon.phone': 'salon phone', 'salon.address.line1': 'address',
+  'salon.address.city': 'city', 'salon.address.state': 'state', 'salon.address.pincode': 'PIN code',
+  'salon.gst_number': 'GSTIN', hours: 'opening hours', services: 'services', stylists: 'stylists',
+  privacy: 'privacy contact', languages: 'languages', 'brand.colour': 'brand colour', consent: 'the terms',
+};
+
+function next() {
+  const s = D.stage;
+  const missing = (D.missing || []).map((k) => FIELD_NAMES[k] || k);
+  if (s === 'account' || s === 'plan') {
+    return { title: 'Start your application', text: 'Choose a plan, then tell us about your salon: hours, services, team and look. It takes about 10 minutes and saves as you go.', cta: 'Start now', href: '/start' };
+  }
+  if (s === 'wizard') {
+    return { title: 'Continue your application', text: missing.length ? `Still to fill in: ${esc(missing.slice(0, 5).join(', '))}${missing.length > 5 ? '…' : ''}.` : 'Pick up where you left off.', cta: 'Continue', href: '/start' };
+  }
+  if (s === 'ready') {
+    return { title: 'Everything is filled in', text: 'Review your details and pay the first month. Your salon is created the moment the payment is confirmed.', cta: 'Review and pay', href: '/start' };
+  }
+  if (s === 'checkout') {
+    return { title: 'Only the payment is left', text: `Pay ${rupees((D.amount_paise || PLANS[D.plan]?.price * 100) / 100)} for your first month. If you already paid, open it and tap “I’ve paid. Check again”.`, cta: 'Go to payment', href: '/start' };
+  }
+  if (s === 'paid') {
+    return { title: 'Payment received', text: `We’re finishing setting up your salon and will call you on ${esc(prettyPhone(D.owner_phone))}. You don’t need to pay again.` };
+  }
+  if (s === 'review') {
+    return { title: 'We’re reviewing your salon', text: `Your salon is created and waiting for our team to switch it on, usually within one working day. We’ll email you the moment it’s live.${D.gateway?.added ? '' : ' Meanwhile, add your payment keys below so customers can pay you online from day one.'}` };
+  }
+  return { title: `${esc(D.salon_name)} is live`, text: 'Install the Cray Salon app, choose “Sign in as salon owner”, and enter your salon code and this number.' };
+}
+
+function render() {
+  if (!D) return;
+  const at = REACHED[D.stage] ?? 0;
+  const n = next();
+  const plan = PLANS[D.plan];
+  const paid = ['paid', 'review', 'live'].includes(D.stage);
+  const first = (D.owner_name || '').split(/\s+/)[0];
+
+  $('#dash').innerHTML = `
+    <div class="dash-head">
+      <h1>${first ? `Hi ${esc(first)}` : 'Your salon'}</h1>
+      <p class="sub">${esc(D.salon_name || 'Your salon')}${D.city ? ` · ${esc(D.city)}` : ''}</p>
+    </div>
+
+    <ol class="miles" aria-label="Where your application stands">
+      ${MILESTONES.map((m, i) => `<li class="${i < at || D.stage === 'live' ? 'done' : i === at ? 'cur' : ''}" ${i === at ? 'aria-current="step"' : ''}>
+        <span class="n">${i < at || D.stage === 'live' ? '✓' : i + 1}</span>${m.label}</li>`).join('')}
+    </ol>
+
+    ${D.review_note ? `<section class="card-step note"><h2>A note from our team</h2>
+      <p style="white-space:pre-wrap">${esc(D.review_note)}</p>
+      <p class="hint">${new Date(D.review_note_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Reply to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></section>` : ''}
+
+    <section class="card-step lead-card">
+      <h2>${n.title}</h2>
+      <p>${n.text}</p>
+      ${D.join_code ? `<div class="code-box">${esc(D.join_code)}</div><p class="hint">Your salon code. Customers type it or scan your QR to join.</p>` : ''}
+      ${n.href ? `<a class="btn accent" href="${n.href}">${n.cta} <span class="arrow" aria-hidden="true">→</span></a>` : ''}
+    </section>
+
+    <section class="card-step">
+      <h2>Online payments</h2>
+      <p class="sub">Customers top up their wallet and pay for visits in your app. The money goes straight to <b>your own</b> payment gateway account, never through us.</p>
+      <div id="gw">${gateway.view(D.gateway, D.webhook_url)}</div>
+    </section>
+
+    <div class="dash-grid">
+      <section class="card-step">
+        <h2>Plan</h2>
+        <p><b>${esc(plan?.name || D.plan)}</b> · <span class="num">${rupees(plan?.price)}</span> a month · no setup fee</p>
+        ${paid ? `<p class="hint">First month paid${D.paid_at ? ` on ${new Date(D.paid_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}.</p>`
+          : `<a class="linkbtn" href="/start?step=plan">Change plan</a>`}
+      </section>
+      <section class="card-step">
+        <h2>Your account</h2>
+        <p>${esc(D.owner_name || '')}<br>${esc(prettyPhone(D.owner_phone))}${D.city ? `<br>${esc(D.city)}` : ''}</p>
+        <p class="hint">${D.emails_off ? 'Reminder emails are off.' : 'If you leave the application unfinished, we send at most three reminder emails.'}</p>
+      </section>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:28px">Questions? Write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`;
+}
+
+function renderGateway() {
+  const el = $('#gw');
+  if (el) el.innerHTML = gateway.view(D.gateway, D.webhook_url);
+}
+
+async function load() {
+  const r = await api('load', withApp(session));
+  if (r.status === 401) { clearSession(); location.replace('/login?next=/account'); return; }
+  if (!r.ok) {
+    $('#dash').innerHTML = `<div class="alert err">We couldn’t load your account just now. <button class="linkbtn" type="button" data-retry>Try again</button></div>`;
+    return;
+  }
+  D = r.body;
+  render();
+}
+
+document.addEventListener('click', async (ev) => {
+  const t = ev.target.closest('button');
+  if (!t) return;
+  if ('logout' in t.dataset) { logout(); return; }
+  if ('retry' in t.dataset) { load(); return; }
+  await gateway.click(t, renderGateway);
+});
+document.addEventListener('input', (ev) => gateway.input(ev.target));
+document.addEventListener('change', (ev) => gateway.change(ev.target, renderGateway));
+
+if (session) load();

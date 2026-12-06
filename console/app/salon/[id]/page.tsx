@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ActivateAnyway } from './activate-anyway';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/auth';
-import { getSalon, getSetupFacts, type SetupFacts } from '@/server/admin-db';
+import { applicationForSalon, getSalon, getSetupFacts, type SetupFacts } from '@/server/admin-db';
 import { ConsoleShell } from '@/app/shell';
 
 export const dynamic = 'force-dynamic';
@@ -115,6 +115,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const salon = await getSalon(id);
   if (!salon) notFound();
   const facts = await getSetupFacts(id);
+  const applicationId = await applicationForSalon(id);
   if (!facts) notFound();
 
   const list = steps(id, facts);
@@ -125,6 +126,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <ConsoleShell admin={admin} salon={salon} active="overview">
       <h1>Set up — {facts.display_name}</h1>
+      {applicationId && (
+        <p className="hint">
+          Applied on the website.{' '}
+          <Link href={`/signups/${applicationId}`}>Owner details, their keys, and send them a note →</Link>
+        </p>
+      )}
       <p className="hint">
         Work down this list. Each line says why it matters and links to where it is done. Required
         steps are marked; everything else can be added later.

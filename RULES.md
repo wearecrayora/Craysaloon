@@ -58,7 +58,8 @@ missing; they are absent on purpose. If a ticket asks for one, escalate rather t
 | A hard delete of any row in `invoices`, `payments`, `wallet_transactions`, `loyalty_ledger` | Statutory retention. Archive and anonymise instead |
 | A global phone-number lookup across salons | Cross-tenant enumeration |
 | **Promotional SMS** - any marketing campaign delivered by SMS | Message Central's own DLT registration covers the OTP and service messages it sends under its name. Nobody has confirmed **in writing** that it extends to a salon's marketing content, and unregistered promotional SMS is a TRAI/TCCCPA violation billed to whoever sent it. Decision of 28 Sep 2026: **no promotional SMS until that confirmation exists.** Push and WhatsApp marketing are unaffected, and push is preferred anyway (§12) |
-| **Any owner, manager or staff screen, endpoint or permission to view or change the salon's provider credentials** — Message Central Customer ID or token, Razorpay keys, WhatsApp, RCS | They are set and changed **only by Crayora**, in the super-admin console, behind MFA, audited (8.12). A salon-side path would put the account that receives customers' money one stolen owner phone away from an attacker: change the Razorpay key and every top-up lands in someone else's account |
+| **Any owner, manager or staff screen, endpoint or permission to view or change the salon's provider credentials** — Message Central Customer ID or token, Razorpay keys, WhatsApp, RCS | They are set and changed **only by Crayora**, in the super-admin console, behind MFA, audited (8.12). A salon-side path would put the account that receives customers' money one stolen owner phone away from an attacker: change the Razorpay key and every top-up lands in someone else's account. **One narrow exception** (8.12a): the applicant may enter Razorpay keys on the website **until the salon is live** - write-only, never shown back, locked at activation |
+| **A console login on the website** | The website's OTP only tells an operator where the console is. The console keeps Cloudflare Access, its password and TOTP (ADR-44) |
 
 ---
 
@@ -278,6 +279,17 @@ from `public.plans`, never from the browser**, and the confirmation is refused u
 the payment id and the captured amount all match. A paid application whose creation fails is kept
 `paid` with the reason, alerted, and retried from the console's Signups page - never re-charged.
 
+6.4c **The application is the owner's account** (0124, ADR-44). One login page (`/login`) serves new
+owners (name, mobile, city), returning owners (mobile) and Crayora's operators. A returning number
+gets **its own** application back with a fresh token (the old browser is logged out); the token
+slides for 30 days. An operator's number (`platform_admins.phone_hash`, set on the console's
+Operators page) earns **only a link to the console** - no token, no session. Crayora is emailed
+the moment an account exists (a lead), and when the salon is created (review and switch on).
+**Abandoned applications** get at most **three** reminder emails (1 hour, 1 day, 3 days of
+inactivity), only once a plan is chosen, never after "not interested" or an unsubscribe, and every
+one carries a one-click unsubscribe. All platform mail goes through the `platform_emails` outbox,
+deduplicated, and is sent by `platform-mailer`; nothing sends mail inline.
+
 6.4a **A lapsed subscription is read-only, computed from dates** (0087). `salon_writable()` requires
 `billing_open()`; do not replace it with a job that flips `salons.status`, and do not add a write
 path that skips `salon_writable()`. Reads, consent withdrawal, a captured Razorpay payment and
@@ -441,6 +453,18 @@ manager or staff role can read or write `salon_integrations`, and no function a 
 touches it or Vault — the admin-plane gate asserts both from the catalogue, so a future
 `update_my_razorpay_key` fails CI the day it is written. The owner app has no Integrations or
 Credentials screen and never will.
+
+8.12a **The one exception: an applicant's own Razorpay keys, before go-live** (0124, ADR-44). On the
+website, behind the application's OTP-verified token, the applicant may enter their salon's
+Razorpay Key ID, key secret and webhook secret through `salon-signup` → `signup_gateway_save`
+(service role only - the admin-plane gate still sees no tenant path to Vault). The keys are
+**checked with Razorpay before they are stored**, go to Vault, and are **never shown back** - the
+page sees the key id, the last four characters and the mode. Before payment they wait on the
+application; at provisioning they move to `salon_integrations` as **untested**, and Crayora must
+test them before activation. **Once the salon leaves `setup` the save is refused** (`locked`) -
+asserted by `signup_test.sql` and a negative control that removes the lock. After go-live, keys
+change only as §8.12 says. Only Razorpay is accepted; PayU and PhonePe record interest and nothing
+else.
 
 ---
 

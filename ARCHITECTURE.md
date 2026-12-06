@@ -667,6 +667,36 @@ first month paid, `source 'razorpay'`), owner, services, stylists with the salon
 row. If that fails the application stays `paid` with `last_error`, and the console's Signups page
 retries it (`app_admin.retry_signup_provision`). Activation remains §6.3's human act.
 
+**Owner accounts, leads and mail (ADR-44, 0124).** The application doubles as the owner's
+account. `/login` takes name, mobile and city (new) or the mobile alone (returning);
+`signup_otp_complete` then returns, in this order: an operator (`platform_admins.phone_hash`) →
+`{admin}` and a console link, no token; an existing application for that phone → the same
+application with a rotated token; a phone already active in `users` → `already_owner`; otherwise a
+new application, and `admin_new_lead` is queued. Tokens expire after 30 days of inactivity
+(`token_expires_at`, slid by `signup_load`/`signup_save`). `/account` is the owner's dashboard:
+milestones (account → application → payment → review → live), Crayora's review note, and the
+gateway card. The wizard gained a **payments** step before review.
+
+*Gateway keys.* `signup_gateway_save` takes a Razorpay key id and a JSON secret (key secret +
+webhook secret) that `salon-signup` has already checked against Razorpay (`checkKeys`: list one
+order). Before payment the secret is a Vault entry referenced from the application; at
+provisioning `app.signup_after_provision` moves it into `salon_integrations` as untested, copies
+the application's `webhook_token` to the salon (so the webhook URL the owner pasted into Razorpay
+before paying stays right), queues `admin_review` and `owner_received`. In `setup` a re-save
+replaces the salon's row and queues `admin_keys_added`; outside `setup` it returns `locked`.
+
+*Mail.* `public.platform_emails` is an outbox (RLS forced, no policies, service role only),
+unique on `dedupe_key`, so a retry or a second trigger cannot send twice. `app.mail_admins` fans out
+one row per active operator. `mail_claim` first runs `app.signup_enqueue_reminders` (≤3 per
+application at 1h/1d/3d of inactivity), then leases due rows for five minutes; `mail_done` marks
+them sent or backs off `2 min · 2^attempts`, failing after five. `platform-mailer`, called by the
+`craysalon-cron` Worker each minute, renders (`_shared/emails.ts`) and sends over SMTP to Gmail on
+465 with implicit TLS (`_shared/smtp.ts`; Edge blocks 25 and 587) using an app password. Without
+`GMAIL_APP_PASSWORD` it claims nothing, so rows wait rather than fail. A refused login stops the
+batch and alerts `mail_auth_failed`. Triggers: `salons_signup_went_live` (setup → active) queues
+`owner_live`. Console: `/signups` is "Leads & signups" (filters, lead status, notes to the owner
+by email, `app_admin.set_lead` / `send_signup_note`).
+
 If any step fails, nothing is created — no half-provisioned tenant, no orphaned code. The
 operator sees one error and retries. **No step requires SQL, a migration, or a deploy** — that
 was the real content of v3's "zero-touch" requirement, and it survives the model change intact.
@@ -2063,3 +2093,4 @@ invariants.
 | **ADR-41** | **Intra-tenant isolation is enforced with RESTRICTIVE policies keyed on `app.current_customer_id()`, not by narrowing each tenant policy** | Rewrite every permissive tenant policy to include the role and ownership test | Permissive policies are OR'd, so the leak came from a *broad* policy sitting beside a narrow one; narrowing each one leaves the next table free to reintroduce it. A restrictive rule is AND-ed with everything, present and future, and reads as what it is: "a customer may only ever touch their own row" |
 | **ADR-42** *(supersedes ADR-25's OTP clause, ADR-29, ADR-36's provider, ADR-37, ADR-38)* | **Every OTP is sent and verified by Crayora's one 2Factor account (`AUTOGEN` → session id → `VERIFY`); Supabase still issues the session only after 2Factor answers `OTP Matched`** | Keeping a per-salon Message Central account with trial, grace and block; 2Factor `AUTOGEN2` (which returns the code to us) | One sender makes onboarding a payment, not a credentials hunt, and deletes the trial/grace/block state machine. The cost of OTPs is Crayora's and is in the subscription price. The code never passes through our servers, as with ADR-36 |
 | **ADR-43** *(revises ADR-17, ADR-26)* | **Owners apply and pay on the website; the database creates the salon in `setup` only after the server has confirmed the payment with Razorpay; activation stays a human act** | Owner self-activation on payment; payment recorded by the browser; keeping sales-led provisioning only | Removes Crayora from the critical path of a sale without giving up the activation check (own Razorpay account, branding contrast, privacy contact). A browser callback is attacker-controlled, so the server asks Razorpay; the price is read from `public.plans`, never sent by the page |
+| **ADR-44** *(amends ADR-43; one exception to RULES 8.12)* | **The website application is the owner's account; Crayora is emailed about leads and paid salons; abandoned applications get at most three reminders; the applicant may enter their own Razorpay keys until go-live** | A separate owner auth system; operators logging in to the console from the website; owner keys editable after go-live; PayU and PhonePe now; a transactional-mail vendor | One login for new, returning and operator numbers keeps the funnel to one page without weakening the console (Access + password + TOTP stay; the OTP only redirects). Keys entered before go-live save Crayora a call per salon and are checked with Razorpay first, but the lock at activation keeps 8.12's point: after go-live a stolen owner phone cannot redirect customer money. Gmail SMTP with an app password costs nothing at this volume; the outbox + dedupe makes it safe to retry. PayU/PhonePe would need their own webhook and refund paths - interest is recorded instead |

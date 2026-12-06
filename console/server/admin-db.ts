@@ -1406,41 +1406,139 @@ export async function listAnnouncements(actorAdminId: string, salonId: string): 
 // retries a paid application whose automatic creation failed.
 // ---------------------------------------------------------------------------
 
+export type SignupStage =
+  | 'account' | 'plan' | 'wizard' | 'ready' | 'checkout' | 'paid' | 'review' | 'live';
+
 export type SignupRow = {
   id: string;
   status: 'draft' | 'payment_pending' | 'paid' | 'provisioned';
+  stage: SignupStage;
   plan: string;
   salon_name: string | null;
   owner_name: string | null;
-  owner_phone_last4: string;
+  /** The full number: Crayora calls its leads (0124). The console is behind Access and MFA. */
+  owner_phone: string;
+  owner_email: string | null;
   city: string | null;
   services: number;
+  missing: number;
   amount_paise: string | null;
   razorpay_payment_id: string | null;
   provisioned_salon_id: string | null;
   join_code: string | null;
   last_error: string | null;
+  lead_status: 'open' | 'contacted' | 'not_interested';
+  lead_note: string | null;
+  reminders_sent: number;
+  emails_off: boolean;
+  gateway: string | null;
+  gateway_mode: string | null;
   created_at: string;
   updated_at: string;
+  last_active_at: string;
 };
 
+/**
+ * Every account made on the website, as a lead (0124): its stage from the ONE
+ * definition (app.signup_stage), when the owner was last there, and what
+ * Crayora has noted. Paid-but-not-created first, then the most recently active.
+ */
 export async function listSignups(): Promise<SignupRow[]> {
   const sql = client();
   return sql<SignupRow[]>`
-    select a.id, a.status, a.plan,
+    select a.id, a.status, app.signup_stage(a.id) as stage, a.plan,
            a.data #>> '{salon,display_name}'                  as salon_name,
-           a.data #>> '{owner,name}'                          as owner_name,
-           right(a.owner_phone, 4)                            as owner_phone_last4,
-           a.data #>> '{salon,address,city}'                  as city,
+           coalesce(a.owner_name, a.data #>> '{owner,name}')  as owner_name,
+           a.owner_phone,
+           app.signup_owner_email(a.data)                     as owner_email,
+           coalesce(a.city, a.data #>> '{salon,address,city}') as city,
            coalesce(jsonb_array_length(case when jsonb_typeof(a.data -> 'services') = 'array'
                                             then a.data -> 'services' end), 0)::int as services,
+           cardinality(app.signup_missing(a.data))::int       as missing,
            a.amount_paise::text, a.razorpay_payment_id,
            a.provisioned_salon_id, s.join_code, a.last_error,
-           a.created_at, a.updated_at
+           a.lead_status, a.lead_note,
+           (select count(*)::int from public.platform_emails e
+             where e.application_id = a.id and e.kind = 'owner_reminder'
+               and e.status in ('sent', 'sending', 'queued'))  as reminders_sent,
+           a.emails_off_at is not null                        as emails_off,
+           a.gateway, a.gateway_mode,
+           a.created_at, a.updated_at, a.last_active_at
       from public.salon_applications a
       left join public.salons s on s.id = a.provisioned_salon_id
-     order by (a.status = 'paid') desc, a.updated_at desc
-     limit 200`;
+     order by (a.status = 'paid') desc, a.last_active_at desc
+     limit 500`;
+}
+
+export type SignupDetail = SignupRow & {
+  data: Record<string, unknown>;
+  missing_fields: string[];
+  review_note: string | null;
+  review_note_at: string | null;
+  paid_at: string | null;
+  checkout_at: string | null;
+  plan_chosen_at: string | null;
+  gateway_key_id: string | null;
+  gateway_last4: string | null;
+  gateway_verified_at: string | null;
+  salon_status: string | null;
+  emails: { kind: string; status: string; created_at: string; sent_at: string | null }[];
+};
+
+/** One application, for the review page. The form's logo is left out: it can be large. */
+export async function getSignup(id: string): Promise<SignupDetail | null> {
+  const sql = client();
+  const rows = await listSignups();
+  const row = rows.find((r) => r.id === id);
+  if (!row) return null;
+  const [d] = await sql<Omit<SignupDetail, keyof SignupRow>[]>`
+    select (a.data #- '{brand,logo}')                        as data,
+           to_jsonb(app.signup_missing(a.data))               as missing_fields,
+           a.review_note, a.review_note_at, a.paid_at, a.checkout_at, a.plan_chosen_at,
+           a.gateway_key_id, a.gateway_last4, a.gateway_verified_at,
+           s.status::text                                     as salon_status,
+           coalesce((select jsonb_agg(jsonb_build_object('kind', e.kind, 'status', e.status,
+                                        'created_at', e.created_at, 'sent_at', e.sent_at)
+                                      order by e.created_at desc)
+                       from public.platform_emails e
+                      where e.application_id = a.id and e.kind like 'owner\_%'), '[]'::jsonb) as emails
+      from public.salon_applications a
+      left join public.salons s on s.id = a.provisioned_salon_id
+     where a.id = ${id}::uuid`;
+  return d ? { ...row, ...d } : null;
+}
+
+/** Lead status and Crayora's private note (app_admin.set_lead, audited). */
+export async function setLead(actorAdminId: string, applicationId: string, status: string, note: string) {
+  const sql = client();
+  await sql`select app_admin.set_lead(${actorAdminId}::uuid, ${applicationId}::uuid, ${status}, ${note})`;
+}
+
+/** A note to the owner: on their dashboard and by email (app_admin.send_signup_note, audited). */
+export async function sendSignupNote(actorAdminId: string, applicationId: string, note: string) {
+  const sql = client();
+  await sql`select app_admin.send_signup_note(${actorAdminId}::uuid, ${applicationId}::uuid, ${note})`;
+}
+
+/** The operator's own mobile, so the website's login page sends them here (0124). */
+export async function setOperatorPhone(actorAdminId: string, phone: string) {
+  const sql = client();
+  await sql`select app_admin.set_operator_phone(${actorAdminId}::uuid, ${phone})`;
+}
+
+export async function operatorHasPhone(actorAdminId: string): Promise<boolean> {
+  const sql = client();
+  const [row] = await sql<{ has: boolean }[]>`
+    select phone_hash is not null as has from public.platform_admins where id = ${actorAdminId}::uuid`;
+  return row?.has ?? false;
+}
+
+/** The website application a salon came from, if it came from one. */
+export async function applicationForSalon(salonId: string): Promise<string | null> {
+  const sql = client();
+  const [row] = await sql<{ id: string }[]>`
+    select id from public.salon_applications where provisioned_salon_id = ${salonId}::uuid`;
+  return row?.id ?? null;
 }
 
 /** Re-runs the creation of a PAID application (app_admin.retry_signup_provision, audited). */

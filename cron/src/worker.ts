@@ -43,6 +43,11 @@ export default {
       'Content-Type': 'application/json',
     };
 
+    // The platform's own email (0124): Crayora's alerts about applications and
+    // owners' emails about theirs. Its own lease, its own failures - a mail
+    // problem never holds up a salon's reminders, and is logged, not thrown.
+    const mail = sendPlatformMail(env, auth.Authorization, controller.scheduledTime);
+
     const list = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${LIST_SALONS}`, {
       method: 'POST',
       headers: auth,
@@ -50,7 +55,10 @@ export default {
     });
     if (!list.ok) throw new Error(`dispatch_salons -> HTTP ${list.status}`);
     const salons = (await list.json()) as string[];
-    if (salons.length === 0) return;
+    if (salons.length === 0) {
+      await mail;
+      return;
+    }
 
     const slices = Math.ceil(salons.length / PER_TICK);
     const slice = Math.floor(controller.scheduledTime / 60_000) % slices;
@@ -74,6 +82,8 @@ export default {
       }),
     );
 
+    await mail;
+
     let failed = 0;
     for (const r of results) {
       if (r.status === 'fulfilled') {
@@ -89,3 +99,26 @@ export default {
     if (failed > 0) throw new Error(`${failed} of ${mine.length} salons failed to dispatch`);
   },
 };
+
+/** One call to platform-mailer. Quiet when there was nothing to send. */
+async function sendPlatformMail(env: Env, authorization: string, tick: number): Promise<void> {
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/functions/v1/platform-mailer`, {
+      method: 'POST',
+      headers: {
+        Authorization: authorization,
+        'Content-Type': 'application/json',
+        'x-trace-id': `cron-${tick}-mail`,
+      },
+      body: JSON.stringify({ limit: 20 }),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      console.error(`platform-mailer -> HTTP ${res.status} ${text.slice(0, 120)}`);
+    } else if (!text.includes('"claimed":0') && !text.includes('"configured":false')) {
+      console.log(`mail ${text}`);
+    }
+  } catch (e) {
+    console.error(`platform-mailer unreachable: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}

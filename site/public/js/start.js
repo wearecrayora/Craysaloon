@@ -1,14 +1,17 @@
 // The salon application: one step at a time, saved to the server as you go.
 //
-// The rules the page keeps, and the server keeps again (0123):
-//   * nothing past "You & your number" until the number is verified by OTP;
+// The rules the page keeps, and the server keeps again (0123, 0124):
+//   * nobody reaches this form without an account - a number verified by OTP
+//     on /login (0124); the form is the account's application;
 //   * nothing reaches payment with a required field missing - the server's
 //     checkout refuses an incomplete application whatever this page says;
 //   * the success screen is drawn ONLY from the server's answer after it has
 //     confirmed the payment with Razorpay. There is no client-side way to it.
 
-import { SIGNUP_URL, PUBLISHABLE_KEY, SUPPORT_EMAIL } from './config.js';
+import { SUPPORT_EMAIL } from './config.js';
 import { PLANS, presetsFor, STATES, GST_STATE, gstinValid, emailSuggestion, BRAND_COLOURS, DAYS } from './data.js';
+import { api, requireLogin, setSession, clearSession } from './session.js';
+import { createGateway } from './gateway.js';
 
 const STEPS = [
   { key: 'plan', label: 'Choose a plan' },
@@ -17,10 +20,10 @@ const STEPS = [
   { key: 'hours', label: 'Opening hours' },
   { key: 'menu', label: 'Services & team' },
   { key: 'look', label: 'Logo & language' },
+  { key: 'payments', label: 'Online payments' },
   { key: 'review', label: 'Review & agree' },
   { key: 'pay', label: 'Payment' },
 ];
-const LS_KEY = 'cray-signup-v1';
 const TERMS_VERSION = '2026-12-05';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -38,10 +41,11 @@ const S = {
   step: 0,
   max: 0,
   plan: 'pro',
-  app: null,          // { id, token } once the phone is verified
+  app: null,          // { id, token } - the account's session (0124)
   status: 'draft',
   phone: '',
-  otp: { challenge: null, until: 0, sending: false, verifying: false, code: '' },
+  gw: null,           // the salon's gateway, as the server describes it
+  webhookUrl: '',
   d: {
     owner: { name: '', email: '' },
     salon: {
@@ -68,28 +72,17 @@ const S = {
 // Server
 // ---------------------------------------------------------------------------
 
-async function api(action, payload = {}) {
-  try {
-    const r = await fetch(SIGNUP_URL, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        apikey: PUBLISHABLE_KEY,
-        authorization: `Bearer ${PUBLISHABLE_KEY}`,
-      },
-      body: JSON.stringify({ action, ...payload }),
-    });
-    let body = {};
-    try { body = await r.json(); } catch { /* empty */ }
-    return { status: r.status, ok: r.ok, body };
-  } catch {
-    return { status: 0, ok: false, body: { error: 'network' } };
-  }
-}
 const withApp = () => ({ application_id: S.app.id, token: S.app.token });
 
 function remember() {
-  localStorage.setItem(LS_KEY, JSON.stringify({ app: S.app, plan: S.plan, phone: S.phone }));
+  setSession({ plan: S.plan });
+}
+
+const gateway = createGateway({ onSaved: () => refreshGateway() });
+async function refreshGateway() {
+  const r = await api('load', withApp());
+  if (r.ok) { S.gw = r.body.gateway; S.webhookUrl = r.body.webhook_url || ''; }
+  render();
 }
 
 /** The form as the server stores it (0123's signup_missing reads this shape). */
@@ -125,7 +118,7 @@ async function saveNow() {
   const r = await saving;
   saving = null;
   if (r.ok) { setSaved('ok'); return true; }
-  if (r.status === 401) { forget(); flash('err', 'Your session ended. Verify your number again to continue. Your answers are saved.'); go(1); return false; }
+  if (r.status === 401) { toLogin(); return false; }
   if (r.body.error === 'too_large') flash('err', 'The logo is too large. Try a smaller image.');
   else if (r.body.error === 'locked') { /* paid: nothing to save */ }
   else setSaved('fail');
@@ -138,9 +131,10 @@ function setSaved(state) {
   el.textContent = !S.app ? '' : state === 'ok' ? 'Saved' : state === 'busy' ? 'Saving…' : state === 'fail' ? 'Not saved, retrying' : '';
   if (state === 'fail') setTimeout(scheduleSave, 3000);
 }
-function forget() {
-  S.app = null;
-  localStorage.removeItem(LS_KEY);
+/** The session ended (logged out elsewhere, or 30 days unused): log in again. Nothing typed is lost - it was saved. */
+function toLogin() {
+  clearSession();
+  location.replace(`/login?next=${encodeURIComponent('/start')}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -157,7 +151,6 @@ function validate(i) {
     case 'you':
       if (d.owner.name.trim().length < 2) e['owner.name'] = 'Enter your full name.';
       if (!EMAIL.test(d.owner.email.trim())) e['owner.email'] = 'Enter an email address we can write to.';
-      if (!S.app) e.phone = 'Verify your mobile number to continue.';
       break;
     case 'salon': {
       const s = d.salon;
@@ -220,7 +213,7 @@ function stepForMissing(k) {
   if (k === 'hours') return 3;
   if (k === 'services' || k === 'stylists') return 4;
   if (k === 'languages' || k.startsWith('brand')) return 5;
-  return 6;
+  return 7;
 }
 
 function firstInvalid() {
@@ -308,7 +301,7 @@ function render() {
   const key = STEPS[S.step].key;
   const body = {
     plan: viewPlan, you: viewYou, salon: viewSalon, hours: viewHours,
-    menu: viewMenu, look: viewLook, review: viewReview, pay: viewPay,
+    menu: viewMenu, look: viewLook, payments: viewPayments, review: viewReview, pay: viewPay,
   }[key]();
   const f = S.flash ? `<div class="alert ${S.flash.kind}" role="alert">${S.flash.text}</div>` : '';
   const isPay = key === 'pay';
@@ -318,7 +311,7 @@ function render() {
     <div class="nav-row">
       <div class="left">${S.step > 0 ? `<button class="btn ghost small" type="button" data-back>← Back</button>` : ''}</div>
       ${isPay ? '' : `<button class="btn accent" type="button" data-next ${S.busy ? 'disabled' : ''}>
-        ${key === 'review' ? 'Continue to payment' : 'Continue'} <span class="arrow" aria-hidden="true">→</span></button>`}
+        ${key === 'review' ? 'Continue to payment' : key === 'payments' && !S.gw?.added ? 'Skip for now' : 'Continue'} <span class="arrow" aria-hidden="true">→</span></button>`}
     </div>`;
   setSaved(S.app ? 'ok' : '');
 }
@@ -339,44 +332,20 @@ function viewPlan() {
   <p class="hint" style="margin-top:16px"><a href="/#pricing" target="_blank" rel="noopener">Compare every feature</a></p>`;
 }
 
-// --- 2. you + phone -------------------------------------------------------
+// --- 2. you ---------------------------------------------------------------
 function viewYou() {
   const o = S.d.owner;
   const sug = emailSuggestion(o.email);
-  const verified = !!S.app;
   const pretty = S.phone ? `+91 ${S.phone.slice(0, 5)} ${S.phone.slice(5)}` : '';
-  let phoneBlock;
-  if (verified) {
-    phoneBlock = `<div class="full"><div class="verified">✓ ${esc(pretty)} is verified. This number will be your owner login.</div>
-      <p class="hint" style="margin-top:8px">Not your number? <button class="linkbtn" type="button" data-unverify>Use a different number</button></p></div>`;
-  } else if (!S.otp.challenge) {
-    phoneBlock = `<div class="full otp-row">
-      ${field({ id: 'phone', label: 'Your mobile number', req: true, errKey: 'phone',
-        input: `<div class="prefix"><span>+91</span><input type="tel" id="phone" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210" value="${esc(S.phone)}" data-phone></div>`,
-        hint: 'We’ll send a 6-digit code by SMS. This number becomes your login to the owner app.' })}
-      <button class="btn" type="button" data-send ${S.otp.sending ? 'disabled' : ''}>${S.otp.sending ? '<span class="spin"></span> Sending' : 'Send code'}</button>
-    </div>`;
-  } else {
-    const left = Math.max(0, Math.ceil((S.otp.until - Date.now()) / 1000));
-    phoneBlock = `<div class="full">
-      <p class="hint" style="margin:0 0 10px">Code sent to <b>${esc(pretty)}</b>. <button class="linkbtn" type="button" data-change>Change number</button></p>
-      <div class="otp-row">
-        ${field({ id: 'otp', label: 'Enter the 6-digit code', req: true, errKey: 'otp',
-          input: `<div class="otp"><input type="text" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(S.otp.code)}" data-otp></div>` })}
-        <button class="btn accent" type="button" data-verify ${S.otp.verifying ? 'disabled' : ''}>${S.otp.verifying ? '<span class="spin"></span> Checking' : 'Verify'}</button>
-      </div>
-      <p class="hint">Didn’t get it? <button class="linkbtn" type="button" data-resend ${left ? 'disabled' : ''} id="resend">${left ? `Resend in ${left}s` : 'Send a new code'}</button></p>
-    </div>`;
-  }
   return `<h1>About you</h1>
-  <p class="sub">You’ll be the salon’s owner in the app. We verify your number so nobody else can sign up as you.</p>
+  <p class="sub">You’ll be the salon’s owner in the app.</p>
   <p class="req-note">Fields marked <b>*</b> are required.</p>
   <div class="fields">
     ${field({ id: 'oname', label: 'Your full name', req: true, errKey: 'owner.name', input: text('oname', 'owner.name', o.name, 'autocomplete="name" placeholder="Asha Rao"') })}
     ${field({ id: 'oemail', label: 'Email', req: true, errKey: 'owner.email',
       input: `<input type="email" id="oemail" data-bind="owner.email" value="${esc(o.email)}" autocomplete="email" placeholder="you@example.com">`,
       hint: sug ? `<span class="suggest">Did you mean <button type="button" data-fixemail="${esc(sug)}">${esc(sug)}</button>?</span>` : 'Receipts and updates about your salon go here.' })}
-    ${phoneBlock}
+    <div class="full"><div class="verified">✓ ${esc(pretty)} is verified. This number is your owner login in the app.</div></div>
   </div>`;
 }
 
@@ -518,7 +487,15 @@ function viewLook() {
   </div>`;
 }
 
-// --- 7. review ------------------------------------------------------------
+// --- 7. payments ------------------------------------------------------------
+function viewPayments() {
+  return `<h1>Online payments</h1>
+  <p class="sub">Your customers top up their wallet and pay for visits in your app. The money goes straight to <b>your own</b> payment gateway account, never through us.</p>
+  ${gateway.view(S.gw, S.webhookUrl)}
+  ${S.gw?.added ? '' : `<p class="hint" style="margin-top:22px">No account yet, or don’t have the keys to hand? Skip this. You can add them from your dashboard any time before your salon goes live, and we’ll help you set it up.</p>`}`;
+}
+
+// --- 8. review ------------------------------------------------------------
 function viewReview() {
   const d = payload();
   const p = S.d.privacy;
@@ -537,6 +514,7 @@ function viewReview() {
     ${block('Salon', `${esc(d.salon.display_name)}${d.salon.legal_name !== d.salon.display_name ? ` (${esc(d.salon.legal_name)})` : ''}<br>${esc([d.salon.address.line1, d.salon.address.line2, d.salon.address.city, d.salon.address.state, d.salon.address.pincode].filter(Boolean).join(', '))}${d.salon.gst_number ? `<br>GSTIN ${esc(d.salon.gst_number)}` : ''}`, 2)}
     ${block('Hours', esc(hoursLine), 3)}
     ${block('Services', `${d.services.length} service${d.services.length === 1 ? '' : 's'}: ${esc(d.services.slice(0, 5).map((s) => `${s.name} ₹${Number(s.price_rupees).toLocaleString('en-IN')}`).join(', '))}${d.services.length > 5 ? '…' : ''}<br>Stylists: ${esc(S.d.stylists.join(', ') || `${d.owner.name} (you)`)}`, 4)}
+    ${block('Online payments', S.gw?.added ? `Razorpay keys added (${S.gw.mode === 'live' ? 'live' : 'test'} mode)` : 'Not added yet. You can add them later from your dashboard.', 6)}
     ${block('Look', `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(d.brand.colour)};vertical-align:-2px"></span> ${esc(d.brand.colour)} · ${d.brand.logo ? 'logo added' : 'no logo yet'} · ${esc(d.languages.map((l) => ({ en: 'English', hi: 'Hindi', hi_Latn: 'Hinglish' }[l])).join(', '))}`, 5)}
   </div>
 
@@ -584,18 +562,21 @@ function viewDone() {
     return `<div class="done-card"><div class="tick">✓</div>
       <h1>Payment received</h1>
       <p class="sub">We’re finishing setting up your salon. Our team will contact you on +91 ${esc(S.phone)} shortly. You don’t need to pay again.</p>
-      <button class="btn ghost" type="button" data-checkagain>Check again</button></div>`;
+      <button class="btn ghost" type="button" data-checkagain>Check again</button>
+      <p style="margin-top:18px"><a class="linkbtn" href="/account">Open your dashboard</a></p></div>`;
   }
   return `<div class="done-card"><div class="tick">✓</div>
     <h1>Your salon is created</h1>
     <p class="sub">Payment confirmed. This is your salon code; customers will type it or scan your QR.</p>
     <div class="code-box">${esc(S.done.code)}</div>
     <ol class="next">
-      <li><span><b>We review and switch you on</b>, usually within one working day. We’ll also connect your Razorpay account so customer payments go straight to your bank.</span></li>
+      <li><span><b>We review and switch you on</b>, usually within one working day. We’ll email you the moment it’s live.</span></li>
+      ${S.gw?.added ? '' : '<li><span><b>Add your payment keys</b> from your dashboard, so customer payments go straight to your bank.</span></li>'}
       <li><span><b>Install the Cray Salon app</b>, choose “Sign in as salon owner”, enter <b>${esc(S.done.code)}</b> and your number +91 ${esc(S.phone)}.</span></li>
       <li><span><b>Print your QR pack</b>. We’ll send it once you’re live, for the counter and the mirror.</span></li>
     </ol>
-    <p class="hint" style="margin-top:28px">Questions? Write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div>`;
+    <p style="margin-top:28px"><a class="btn" href="/account">Open your dashboard</a></p>
+    <p class="hint" style="margin-top:18px">Questions? Write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -609,82 +590,10 @@ function setPath(path, value) {
   o[keys.at(-1)] = value;
 }
 
-async function sendCode() {
-  const phone = digits(S.phone).replace(/^91(?=\d{10}$)/, '').replace(/^0/, '');
-  S.phone = phone;
-  if (!MOBILE.test(phone)) { S.errors = { phone: 'Enter your 10-digit mobile number.' }; render(); $('#phone')?.focus(); return; }
-  S.errors = {};
-  S.otp.sending = true; flash(null); render();
-  const r = await api('otp_send', { phone });
-  S.otp.sending = false;
-  if (r.ok) {
-    S.otp.challenge = r.body.challenge_id;
-    S.otp.until = Date.now() + 30_000;
-    S.otp.code = '';
-    flash('info', 'Code sent. It can take up to a minute to arrive.');
-    render();
-    $('#otp')?.focus();
-    tickResend();
-  } else {
-    flash('err', r.status === 429 ? 'Too many codes asked for this number. Please wait 10 minutes and try again.'
-      : r.body.error === 'invalid_phone' ? 'That doesn’t look like an Indian mobile number.'
-      : 'We couldn’t send the code just now. Please try again in a minute.');
-    render();
-  }
-}
-
-let resendTimer = null;
-function tickResend() {
-  clearInterval(resendTimer);
-  resendTimer = setInterval(() => {
-    const el = $('#resend');
-    if (!el) { clearInterval(resendTimer); return; }
-    const left = Math.max(0, Math.ceil((S.otp.until - Date.now()) / 1000));
-    el.disabled = left > 0;
-    el.textContent = left ? `Resend in ${left}s` : 'Send a new code';
-    if (!left) clearInterval(resendTimer);
-  }, 1000);
-}
-
-async function verifyCode() {
-  const code = digits(S.otp.code);
-  if (code.length !== 6) { S.errors = { otp: 'Enter all 6 digits.' }; render(); $('#otp')?.focus(); return; }
-  S.otp.verifying = true; S.errors = {}; flash(null); render();
-  const r = await api('otp_verify', { challenge_id: S.otp.challenge, phone: S.phone, code });
-  S.otp.verifying = false;
-  if (!r.ok) {
-    const e = r.body.error;
-    if (e === 'already_owner') {
-      flash('err', `This number already runs a salon on Cray Salon. If you want to add another salon, write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.`);
-    } else if (e === 'wrong_code') {
-      S.errors = { otp: `That code isn’t right.${r.body.attempts_left ? ` ${r.body.attempts_left} tries left.` : ''}` };
-    } else if (e === 'too_many_attempts' || e === 'expired') {
-      S.otp.challenge = null;
-      flash('err', e === 'expired' ? 'That code has expired. Send a new one.' : 'Too many wrong tries. Send a new code.');
-    } else {
-      flash('err', 'We couldn’t check the code just now. Please try again.');
-    }
-    render();
-    return;
-  }
-  S.app = { id: r.body.application_id, token: r.body.token };
-  S.otp = { challenge: null, until: 0, sending: false, verifying: false, code: '' };
-  remember();
-  // Coming back to an application started earlier: keep what was saved, and
-  // what was just typed on this page on top of it.
-  if (r.body.resumed) {
-    await resume({ keepOwner: true });
-    S.max = Math.max(S.max, Math.min(firstInvalid(), STEPS.length - 1));
-  }
-  if (!S.d.salon.phone) S.d.salon.phone = S.phone;
-  flash('ok', r.body.resumed ? 'Welcome back. We’ve kept everything you filled in before.' : 'Number verified.');
-  await saveNow();
-  render();
-}
-
 async function resume({ keepOwner = false } = {}) {
   const r = await api('load', withApp());
-  if (!r.ok) { forget(); return false; }
+  if (r.status === 401) { toLogin(); return false; }
+  if (!r.ok) return false;
   const b = r.body;
   const owner = { ...S.d.owner };
   if (b.data && Object.keys(b.data).length) {
@@ -703,9 +612,16 @@ async function resume({ keepOwner = false } = {}) {
     if (owner.name) S.d.owner.name = owner.name;
     if (owner.email) S.d.owner.email = owner.email;
   }
-  S.plan = PLANS[b.plan] ? b.plan : S.plan;
+  // The account's name and city (0124) fill the form's empty boxes.
+  if (!S.d.owner.name && b.owner_name) S.d.owner.name = b.owner_name;
+  if (!S.d.salon.address.city && b.city) S.d.salon.address.city = b.city;
+  if (!S.d.salon.phone && b.owner_phone) S.d.salon.phone = b.owner_phone;
+  if (b.plan_chosen || !S.planFromUrl) S.plan = PLANS[b.plan] ? b.plan : S.plan;
   S.status = b.status;
   S.phone = b.owner_phone || S.phone;
+  S.gw = b.gateway || null;
+  S.webhookUrl = b.webhook_url || '';
+  S.planChosen = !!b.plan_chosen;
   if (b.status === 'provisioned') S.done = { code: b.join_code };
   if (b.status === 'paid') S.done = { pending: true };
   return true;
@@ -737,7 +653,7 @@ async function lookupPin(pin) {
 
 async function prepareCheckout() {
   S.checkout = null;
-  if (!S.app) return go(1, { force: true });
+  if (!S.app) return toLogin();
   await saveNow();
   const r = await api('checkout', withApp());
   if (r.ok) {
@@ -745,7 +661,7 @@ async function prepareCheckout() {
     S.status = 'payment_pending';
   } else if (r.status === 422) {
     const missing = r.body.missing || [];
-    const to = Math.min(...missing.map(stepForMissing), 6);
+    const to = Math.min(...missing.map(stepForMissing), 7);
     flash('err', 'A few details are still missing. We’ve taken you to the first one.');
     S.max = Math.max(S.max, to);
     go(to);
@@ -867,14 +783,11 @@ function applyPreset(k) {
 document.addEventListener('click', async (ev) => {
   const t = ev.target.closest('button, [data-go]');
   if (!t) return;
+  if (t.tagName === 'BUTTON' && await gateway.click(t, render)) return;
   const ds = t.dataset;
   if ('go' in ds) { go(Number(ds.go)); return; }
   if ('next' in ds) { next(); return; }
   if ('back' in ds) { flash(null); go(Math.max(0, S.step - 1), { force: true }); return; }
-  if ('send' in ds || 'resend' in ds) { sendCode(); return; }
-  if ('verify' in ds) { verifyCode(); return; }
-  if ('change' in ds) { S.otp.challenge = null; flash(null); render(); $('#phone')?.focus(); return; }
-  if ('unverify' in ds) { forget(); S.phone = ''; S.max = 1; flash(null); render(); return; }
   if ('fixemail' in ds) { S.d.owner.email = ds.fixemail; scheduleSave(); render(); return; }
   if ('preset' in ds) { applyPreset(ds.preset); scheduleSave(); render(); return; }
   if ('copymon' in ds) {
@@ -904,6 +817,7 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('input', (ev) => {
   const t = ev.target;
+  if (gateway.input(t)) return;
   const ds = t.dataset;
   if ('bind' in ds) {
     let v = t.value;
@@ -926,13 +840,6 @@ document.addEventListener('input', (ev) => {
     if (ds.bind === 'salon.display_name' && STEPS[S.step].key === 'look') render();
     return;
   }
-  if ('phone' in ds) { S.phone = digits(t.value); return; }
-  if ('otp' in ds) {
-    S.otp.code = digits(t.value).slice(0, 6);
-    t.value = S.otp.code;
-    if (S.otp.code.length === 6 && !S.otp.verifying) verifyCode();
-    return;
-  }
   if ('svc' in ds) {
     const s = S.d.services[Number(ds.svc)];
     s[ds.k] = ds.k === 'name' ? t.value : digits(t.value);
@@ -945,6 +852,7 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('change', (ev) => {
   const t = ev.target;
+  if (gateway.change(t, render)) return;
   const ds = t.dataset;
   if ('plan' in ds) {
     S.plan = t.value; remember(); scheduleSave(); renderTracker();
@@ -981,9 +889,7 @@ document.addEventListener('keydown', (ev) => {
     S.d.stylists.pop(); scheduleSave(); render(); $('#tagin')?.focus(); return;
   }
   // Enter moves forward, as on paper: except where Enter means something else.
-  if (ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'radio' && !t.closest('.svc')) {
-    if (t.id === 'phone') { ev.preventDefault(); sendCode(); return; }
-    if (t.id === 'otp') { ev.preventDefault(); verifyCode(); return; }
+  if (ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'radio' && !t.closest('.svc') && !('gw' in t.dataset)) {
     ev.preventDefault();
     next();
   }
@@ -1005,26 +911,29 @@ document.addEventListener('drop', (ev) => {
 
 (async function boot() {
   const q = new URLSearchParams(location.search);
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch { /* ignore */ }
-  if (saved?.plan && PLANS[saved.plan]) S.plan = saved.plan;
-  if (q.get('plan') && PLANS[q.get('plan')]) S.plan = q.get('plan');
+  // No account, no form (0124): log in first, then come straight back here.
+  const session = requireLogin('/start' + location.search);
+  if (!session) return;
+  S.app = session.app;
+  S.phone = session.phone || '';
+  if (session.plan && PLANS[session.plan]) S.plan = session.plan;
+  if (q.get('plan') && PLANS[q.get('plan')]) { S.plan = q.get('plan'); S.planFromUrl = true; }
 
-  if (saved?.app?.id && saved?.app?.token) {
-    S.app = saved.app;
-    S.phone = saved.phone || '';
-    $('#step').innerHTML = '<p class="hint"><span class="spin"></span> Loading your application…</p>';
-    const ok = await resume();
-    if (ok && !S.done) {
-      if (q.get('plan') && PLANS[q.get('plan')]) S.plan = q.get('plan');
-      const first = firstInvalid();
-      S.max = first;
-      S.step = Math.min(first, STEPS.length - 2);
-      flash('info', 'Welcome back. You can carry on from where you stopped.');
-    }
-  } else {
+  $('#step').innerHTML = '<p class="hint"><span class="spin"></span> Loading your application…</p>';
+  const ok = await resume();
+  if (!ok) {
+    $('#step').innerHTML = `<div class="alert err">We couldn’t load your application just now. Please refresh the page.</div>`;
+    return;
+  }
+  if (!S.done) {
+    if (S.planFromUrl) { S.plan = q.get('plan'); remember(); }
+    const first = firstInvalid();
+    S.max = Math.max(first, S.d.services.length ? 1 : 0);
+    // Never chosen a plan, and not arriving from a plan button: start there.
+    if (q.get('step') === 'plan' || (!S.planChosen && !S.planFromUrl)) S.step = 0;
     // A plan chosen on the pricing page is already a decision: start at "you".
-    if (q.get('plan') && PLANS[q.get('plan')]) { S.max = 1; S.step = 1; }
+    else if (first === 0 && S.planFromUrl) { S.max = 1; S.step = 1; }
+    else S.step = Math.min(first, STEPS.length - 2);
   }
   render();
 })();

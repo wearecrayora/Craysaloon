@@ -96,7 +96,9 @@ h3 { font-size: 22px; letter-spacing: -0.01em; line-height: 1.25; font-variation
 .nav { display: flex; gap: 26px; margin-left: auto; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 15px; }
 .nav a:hover { color: var(--ink); }
-@media (max-width: 860px) { .nav { display: none; } .top .btn { margin-left: auto; } }
+@media (max-width: 860px) { .nav { display: none; } .top .login-link { margin-left: auto; } }
+.login-link { color: var(--ink-2); font-weight: 700; font-size: 15px; text-decoration: none; margin: 0 18px 0 28px; white-space: nowrap; }
+.login-link:hover { color: var(--ink); }
 
 /* --- hero --- */
 .hero { padding: 64px 0 40px; overflow: hidden; }

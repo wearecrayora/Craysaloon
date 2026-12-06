@@ -15,6 +15,32 @@
 
 ---
 
+## v4.9 (6 Dec 2026) — owner accounts, leads, keys before go-live
+
+Adds to v4.8; nothing in it is reversed.
+
+- **One login page** on the website for everyone: a new owner gives name, mobile and city; a
+  returning owner gives the mobile; both confirm with an OTP. A Crayora operator's number is sent
+  to the console's own login (Cloudflare Access, password, authenticator), never signed in here.
+- **The owner has a dashboard** (`/account`): where the application stands (account → application →
+  payment → our review → live), what to do next, and any note Crayora sends.
+- **Crayora is emailed** when an owner creates an account (a lead to call), when a salon is paid and
+  created (review and switch on), when keys are added, and when a paid salon could not be created.
+  The owner is emailed when the application is received, when Crayora sends a note, and when the
+  salon goes live.
+- **Abandoned applications** (a plan chosen, not paid) get at most three reminder emails - after 1
+  hour, 1 day and 3 days of inactivity - each with one-click unsubscribe. A lead marked "not
+  interested" gets none.
+- **Online payments step:** the owner may enter their own Razorpay keys (checked with Razorpay
+  first, never shown back) until the salon is live; after that only Crayora changes them (RULES
+  8.12a). PayU and PhonePe are shown as *coming soon*; the owner can ask to be told.
+- The console's Signups page becomes **Leads & signups**: filters, lead status and notes, email the
+  owner.
+
+**Acceptance:** an owner who stops at any step can log in again on any device and continue; no
+reminder goes to an owner who unsubscribed, said no, or has paid; keys cannot be saved once the
+salon is active (gate `signup_test.sql`, negative control); no email is sent twice for one event.
+
 ## v4.8 (5 Dec 2026) — read this before anything below
 
 Three decisions override every older line in this document that disagrees with them:

@@ -4,13 +4,26 @@
 // proves their phone by OTP, then holds a random token for their application.
 //
 //   POST { action: 'plans' }
-//   POST { action: 'otp_send',   phone }                         -> { challenge_id, expires_in }
-//   POST { action: 'otp_verify', challenge_id, phone, code }     -> { application_id, token }
+//   POST { action: 'otp_send',   phone, turnstile? }             -> { challenge_id, expires_in }
+//   POST { action: 'otp_verify', challenge_id, phone, code,
+//          name?, city? }                                        -> { application_id, token, needs_profile }
+//                                                                   or { admin: true, console_url }
+//   POST { action: 'unsubscribe', t }                            (no login: the link's token)
 //   POST { action: 'load',     application_id, token }
+//   POST { action: 'profile',  application_id, token, name, city }
+//   POST { action: 'logout',   application_id, token }
 //   POST { action: 'save',     application_id, token, plan, data }
+//   POST { action: 'gateway_save', application_id, token, provider,
+//          key_id, key_secret, webhook_secret }                  (checked with Razorpay first)
+//   POST { action: 'gateway_interest', application_id, token, provider }
 //   POST { action: 'checkout', application_id, token }           -> Razorpay order
 //   POST { action: 'confirm',  application_id, token,
 //          razorpay_order_id?, razorpay_payment_id?, razorpay_signature? }
+//
+// 0124 (ADR-44): the application is the owner's ACCOUNT. One login page serves
+// new owners (name, number, city), returning owners (number) and Crayora's
+// operators - whose number, after the OTP, only earns a redirect to the
+// console's own login. Nothing here can sign anyone in to the console.
 //
 // THE RULE THIS FILE EXISTS TO KEEP: no salon without a payment RAZORPAY
 // confirmed. The browser's word is never enough - its handler can be faked in
@@ -25,7 +38,7 @@
 //
 // NOTHING here logs a phone, a code, a token, a key or a session id.
 
-import { createOrder, fetchPayment, verifyWebhook, type RazorpayCreds } from '../_shared/razorpay.ts';
+import { checkKeys, createOrder, fetchPayment, verifyWebhook, type RazorpayCreds } from '../_shared/razorpay.ts';
 import { platformCreds, tfSend, tfValidate } from '../_shared/two-factor.ts';
 import { admin, alert, clientAddress, json, serve } from '../_shared/runtime.ts';
 
@@ -80,6 +93,37 @@ async function tokenHash(token: string): Promise<string> {
 type Body = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
+const CONSOLE_URL = Deno.env.get('CONSOLE_URL') || 'https://craysalon-console.crayoratech.workers.dev';
+
+/**
+ * Cloudflare Turnstile, when TURNSTILE_SECRET_KEY is set: every OTP is an SMS
+ * Crayora pays for, from a public page, so a bot that can press "send code"
+ * can spend money (SMS pumping). Without the secret it is skipped - the rate
+ * limits in signup_otp_begin still hold.
+ */
+async function humanEnough(token: string, ip: string): Promise<boolean> {
+  const secret = Deno.env.get('TURNSTILE_SECRET_KEY');
+  if (!secret) return true;
+  if (!token || token.length > 4096) return false;
+  try {
+    const form = new FormData();
+    form.set('secret', secret);
+    form.set('response', token);
+    if (ip && ip !== 'unknown') form.set('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(8000),
+    });
+    const body = (await r.json()) as { success?: boolean };
+    return body.success === true;
+  } catch {
+    // Cloudflare unreachable: do not lock every owner out over it. The rate
+    // limits still apply.
+    return true;
+  }
+}
+
 serve('signup', 'salon-signup', async (req) => {
   if (req.method === 'OPTIONS') return cors(req, new Response(null, { status: 204 }));
   if (req.method !== 'POST') return cors(req, json(405, { error: 'method_not_allowed' }));
@@ -111,6 +155,9 @@ async function handle(req: Request, body: Body): Promise<Response> {
   // ---- 1. phone -----------------------------------------------------------
   if (action === 'otp_send') {
     const phone = str(body.phone);
+    if (!(await humanEnough(str(body.turnstile), clientAddress(req)))) {
+      return json(403, { error: 'challenge_failed' });
+    }
     const { data: begin, error } = await db.rpc('signup_otp_begin', {
       p_phone: phone,
       p_caller: clientAddress(req),
@@ -165,13 +212,32 @@ async function handle(req: Request, body: Body): Promise<Response> {
       p_challenge_id: challengeId,
       p_phone: phone,
       p_token_hash: await tokenHash(token),
+      p_name: str(body.name).slice(0, 80) || null,
+      p_city: str(body.city).slice(0, 60) || null,
     });
     if (error) return json(500, { error: 'internal' });
     if (!done?.ok) {
       if (done?.reason === 'already_owner') return json(409, { error: 'already_owner' });
       return json(400, { error: 'expired' });
     }
-    return json(200, { application_id: done.application_id, token, resumed: done.resumed });
+    // A Crayora operator: told where their login is. No token was issued and
+    // none is returned - the console asks for its own password and authenticator.
+    if (done.admin) return json(200, { admin: true, console_url: CONSOLE_URL });
+    return json(200, {
+      application_id: done.application_id,
+      token,
+      resumed: done.resumed,
+      needs_profile: done.needs_profile,
+    });
+  }
+
+  // ---- "stop these reminders": the link's own token, no login ------------
+  if (action === 'unsubscribe') {
+    const t = str(body.t);
+    if (!UUID.test(t)) return json(400, { error: 'not_found' });
+    const { data, error } = await db.rpc('signup_unsubscribe', { p_token: t });
+    if (error) return json(500, { error: 'internal' });
+    return data?.ok ? json(200, { ok: true }) : json(404, { error: 'not_found' });
   }
 
   // ---- everything after: the application, behind its token ---------------
@@ -184,7 +250,86 @@ async function handle(req: Request, body: Body): Promise<Response> {
     const { data, error } = await db.rpc('signup_load', { p_id: id, p_token_hash: th });
     if (error) return json(500, { error: 'internal' });
     if (!data?.ok) return json(401, { error: 'not_found' });
-    return json(200, data);
+    // The salon's Razorpay webhook address: shown to its own owner, who must
+    // paste it into their Razorpay dashboard.
+    const base = Deno.env.get('SUPABASE_URL') ?? '';
+    const { webhook_token: wt, ...rest } = data as Record<string, unknown>;
+    return json(200, { ...rest, webhook_url: wt ? `${base}/functions/v1/rzp-webhook/${wt}` : null });
+  }
+
+  if (action === 'profile') {
+    const { data, error } = await db.rpc('signup_profile', {
+      p_id: id,
+      p_token_hash: th,
+      p_name: str(body.name),
+      p_city: str(body.city),
+    });
+    if (error) return json(500, { error: 'internal' });
+    if (!data?.ok) return json(data?.reason === 'not_found' ? 401 : 400, { error: data?.reason ?? 'invalid' });
+    return json(200, { ok: true });
+  }
+
+  if (action === 'logout') {
+    await db.rpc('signup_logout', { p_id: id, p_token_hash: th });
+    return json(200, { ok: true });
+  }
+
+  // ---- the salon's own Razorpay keys (RULES 8.12, amended by 0124) --------
+  //
+  // Checked with Razorpay BEFORE they are stored: a typo found now is a
+  // five-second fix; found on the salon's first customer it is a lost sale.
+  // The values go to Vault through the database and are never returned,
+  // logged, or echoed in an error.
+  if (action === 'gateway_save') {
+    const provider = str(body.provider);
+    if (provider !== 'razorpay') return json(400, { error: 'unsupported' });
+    const keyId = str(body.key_id).trim();
+    const keySecret = str(body.key_secret).trim();
+    const webhookSecret = str(body.webhook_secret).trim();
+    if (!/^rzp_(live|test)_[A-Za-z0-9]{8,32}$/.test(keyId)) return json(400, { error: 'invalid_key_id' });
+    if (keySecret.length < 8 || keySecret.length > 128) return json(400, { error: 'invalid_key_secret' });
+    if (webhookSecret.length < 8 || webhookSecret.length > 128) {
+      return json(400, { error: 'invalid_webhook_secret' });
+    }
+
+    // Is the token still good, and is the salon still not live? Asked before
+    // Razorpay is, so a locked salon is not used to test stolen keys.
+    const loaded = await db.rpc('signup_load', { p_id: id, p_token_hash: th });
+    if (loaded.error) return json(500, { error: 'internal' });
+    if (!loaded.data?.ok) return json(401, { error: 'not_found' });
+    if (loaded.data.gateway?.locked) return json(409, { error: 'locked' });
+
+    // Only an OTP-verified account reaches this, so it is no open oracle for
+    // whether someone's Razorpay keys work.
+    const check = await checkKeys(keyId, keySecret);
+    if (check === 'bad_credentials') return json(422, { error: 'keys_rejected' });
+    if (check === 'unreachable') return json(502, { error: 'razorpay_unreachable' });
+
+    const { data, error } = await db.rpc('signup_gateway_save', {
+      p_id: id,
+      p_token_hash: th,
+      p_provider: 'razorpay',
+      p_key_id: keyId,
+      p_secret: JSON.stringify({ key_secret: keySecret, webhook_secret: webhookSecret }),
+    });
+    if (error) return json(500, { error: 'internal' });
+    if (!data?.ok) {
+      return json(data?.reason === 'locked' ? 409 : data?.reason === 'not_found' ? 401 : 400, {
+        error: data?.reason ?? 'invalid',
+      });
+    }
+    return json(200, { ok: true, mode: data.mode, last4: data.last4 });
+  }
+
+  if (action === 'gateway_interest') {
+    const { data, error } = await db.rpc('signup_gateway_interest', {
+      p_id: id,
+      p_token_hash: th,
+      p_provider: str(body.provider),
+    });
+    if (error) return json(500, { error: 'internal' });
+    if (!data?.ok) return json(data?.reason === 'not_found' ? 401 : 400, { error: data?.reason ?? 'invalid' });
+    return json(200, { ok: true });
   }
 
   if (action === 'save') {

@@ -36,6 +36,9 @@ import {
   completeAccessRequest,
   reactivateSalon,
   retrySignupProvision,
+  setLead,
+  sendSignupNote,
+  setOperatorPhone,
   extendSubscription,
   setBilling,
   setFeatureFlag,
@@ -1423,6 +1426,61 @@ export async function retrySignupAction(_prev: ActionState, form: FormData): Pro
     revalidatePath('/signups');
     revalidatePath('/');
     return { ok: `Salon created - code ${out.join_code}. It is in setup; open it to finish and switch it on.` };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Website accounts and leads (0124, ADR-44)
+// ---------------------------------------------------------------------------
+
+const LEAD_STATUSES = ['open', 'contacted', 'not_interested'] as const;
+
+/** Lead status and a private note. "Not interested" also stops reminder emails. */
+export async function setLeadAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const id = String(form.get('applicationId') ?? '');
+  const status = String(form.get('status') ?? '');
+  const note = String(form.get('note') ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: 'Unknown application.' };
+  if (!(LEAD_STATUSES as readonly string[]).includes(status)) return { error: 'Choose a status.' };
+  try {
+    await setLead(admin.id, id, status, note);
+    revalidatePath('/signups');
+    revalidatePath(`/signups/${id}`);
+    return { ok: 'Saved.' };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+/** A note to the owner: shown on their dashboard and emailed to them. */
+export async function sendSignupNoteAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const id = String(form.get('applicationId') ?? '');
+  const note = String(form.get('note') ?? '').trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: 'Unknown application.' };
+  if (note.length < 5) return { error: 'Write the note first.' };
+  if (note.length > 2000) return { error: 'Keep it under 2,000 characters.' };
+  try {
+    await sendSignupNote(admin.id, id, note);
+    revalidatePath(`/signups/${id}`);
+    return { ok: 'Sent. It is on their dashboard now, and the email goes out within a minute.' };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+/** Your own mobile, so the website's one login page sends you to this console. */
+export async function setOperatorPhoneAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const raw = String(form.get('phone') ?? '').replace(/\D+/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
+  if (raw && !/^[6-9][0-9]{9}$/.test(raw)) return { error: 'Enter a 10-digit Indian mobile number, or leave it empty to remove yours.' };
+  try {
+    await setOperatorPhone(admin.id, raw);
+    revalidatePath('/operators');
+    return { ok: raw ? 'Saved. Logging in on the website with this number now brings you here.' : 'Removed.' };
   } catch (e) {
     return { error: message(e) };
   }

@@ -631,3 +631,9 @@ ADR-42), and owners can apply and pay on the new website (`site/`, 0123, ADR-43;
 `admin/signup_test.sql` with a negative control). Pricing: no setup fee; ₹4,999 / ₹8,999 / ₹9,999 a
 month. Plan feature limits are sold but **not yet enforced in the app**, and renewals are still
 recorded by hand in the console.
+
+**6 Dec 2026 — off-plan change:** owner accounts on the website (one login page, `/account`
+dashboard), lead and review emails to Crayora, at most three abandoned-application reminders, a
+Razorpay-keys step locked at go-live, "Leads & signups" in the console (0124, ADR-44, RULES 6.4c and
+8.12a; gate `admin/signup_test.sql` now 65 assertions, plus a gateway-lock negative control). Mail
+goes out through `platform-mailer` once `GMAIL_APP_PASSWORD` is set.

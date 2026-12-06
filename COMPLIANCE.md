@@ -249,6 +249,25 @@ Fiduciary** (it is Crayora's customer relationship), not the salon. What is buil
 Gaps: the website has no privacy notice of its own for owner data (it links the join site's
 customer policy), and abandoned draft applications are not yet purged on a schedule.
 
+**0124 (6 Dec 2026).** The website now also stores the owner's **city** at sign-up and keeps their
+application as an account. What changed for data protection:
+
+- **Reminder emails** about an unfinished application are limited to three, only after the owner
+  has chosen a plan, and each carries a one-click unsubscribe (`/unsubscribe`, plus a
+  `List-Unsubscribe` header). Unsubscribing also cancels anything already queued. Withdrawal is as
+  easy as the original act (RULES 11.6). Operational mail - application received, a note from
+  Crayora, live - is not marketing and has no unsubscribe.
+- **Owner Razorpay keys** entered on the website go straight to Vault; the page and every
+  response see only the key id, the last four characters and the mode. Nothing logs them. Locked
+  at go-live (RULES 8.12a).
+- **Sub-processor:** Google (Gmail SMTP, from `crayoratech@gmail.com`) now carries the owner's
+  name, email, phone and salon name in Crayora's own emails. Add it to the sub-processor list in the
+  data-processing terms at their next version.
+- Emails to Crayora contain the owner's phone (to call the lead); they go only to active operators.
+- Login tokens expire after 30 days idle; logging in elsewhere logs the old browser out.
+
+Gap unchanged: abandoned applications are still not purged on a schedule.
+
 ## 5. What changed today
 
 Built and gated this session (migrations 0051–0052, `privacy/data_rights_test.sql`, 22 assertions):

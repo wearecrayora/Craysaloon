@@ -8,7 +8,10 @@ loyalty, referrals, owner dashboard.
 
 **Owners apply and pay on the website** (`site/`, ADR-43): an eight-step form, the first month paid
 through Razorpay on Crayora's own account, and the salon created in `setup` only after the server
-confirms the payment. Crayora can still provision one by hand in the Next.js super-admin console on
+confirms the payment. The application is the owner's **account** (one `/login` for new and
+returning owners; an operator's number is only pointed at the console), with a dashboard, lead and
+review emails to Crayora and at most three abandoned-cart reminders (ADR-44, 0124). Crayora can
+still provision one by hand in the Next.js super-admin console on
 Cloudflare, and **activation is always Crayora's human act**. Pricing: **no setup fee**; Starter
 ₹4,999, Growth ₹8,999, Pro ₹9,999 a month (`public.plans`).
 
@@ -56,6 +59,10 @@ session — drift between the documents is how a rule quietly dies.
 - **Salon website:** static, in `site/`, served by the `craysalon` Worker
   (`craysalon.crayoratech.workers.dev`); deploy with `npx wrangler deploy` in `site/`, same account.
   The form talks only to the `salon-signup` Edge Function
+- **Platform email:** Crayora's own mail (leads, review, reminders, go-live) is queued in
+  `platform_emails` and sent by the `platform-mailer` Edge Function, which the `craysalon-cron`
+  Worker calls every minute - Gmail SMTP on 465 with an app password (`GMAIL_APP_PASSWORD`).
+  Never send mail inline from a request; queue it with a dedupe key
 - **DB + isolation:** Supabase Postgres + Row-Level Security
 - **Files:** Cloudflare R2 (logos, photos, invoices, QR packs) — signed URLs for private objects
 - **Serverless + all messaging/payment calls:** Supabase Edge Functions
@@ -94,7 +101,9 @@ Full list in `RULES.md`. The ones most often broken:
 4. Secrets are server-side only, encrypted at rest, **never readable back** through any UI or API.
    A salon's provider credentials (Message Central, Razorpay, WhatsApp, RCS) are set and changed
    **only by Crayora, in the console** - no owner/manager/staff screen, endpoint or permission
-   (RULES 8.12, asserted by the admin-plane gate).
+   (RULES 8.12, asserted by the admin-plane gate). **One exception:** the applicant may enter their
+   own Razorpay keys on the website **until the salon is live** - write-only, checked with Razorpay
+   first, locked at activation (RULES 8.12a).
 5. `wallet_transactions` and `loyalty_ledger` are **append-only**. Reversals are new rows.
    **Money never moves offline.**
 6. **Only five callers may post to a ledger** (`RULES.md` §5.2). Neither owner nor manager is one.
@@ -156,7 +165,7 @@ owner-callable payment-key function, a customer table protected only by `salon_i
 one-reminder-per-cycle index, an escalation sweep that ignores the ack, a `start_service` that
 accepts any code, a bill payment that credits the wallet, a `salon_writable` that ignores a
 lapsed subscription, a purge that keeps the closed salon's bindings, a support view that needs
-no session, a top-up receipt numbered as a tax invoice, a console rules save that resets the owner's bonus expiry, a salon holiday that blocks no booking, a signup confirmation that ignores the amount paid, a capture that accepts another salon's payment, a consent trigger that no longer looks at age and a staff notifier that messages switched-off logins a nominee table any customer of the salon can read a birthday scan with no once-a-year constraint and an operator switch-off that leaves their session alive and a customer who can write their own phone number and an announcement readable outside its dates and a customer login that reuses the staff account and a banner image accepted from anywhere, and require
+no session, a top-up receipt numbered as a tax invoice, a console rules save that resets the owner's bonus expiry, a salon holiday that blocks no booking, a signup confirmation that ignores the amount paid, a website gateway-key save that still works after the salon is live, a capture that accepts another salon's payment, a consent trigger that no longer looks at age and a staff notifier that messages switched-off logins a nominee table any customer of the salon can read a birthday scan with no once-a-year constraint and an operator switch-off that leaves their session alive and a customer who can write their own phone number and an announcement readable outside its dates and a customer login that reuses the staff account and a banner image accepted from anywhere, and require
 the matching gate to go red. Never skipped, never deleted, never narrowed to pass. A gate that has
 only ever been seen passing is not known to be a gate.
 

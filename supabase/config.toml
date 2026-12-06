@@ -118,6 +118,11 @@ verify_jwt = false
 [functions.salon-signup]
 verify_jwt = false
 
+# The platform's own email (0124, ADR-44), called every minute by the
+# craysalon-cron Worker. It checks the service key itself, like the dispatcher.
+[functions.platform-mailer]
+verify_jwt = false
+
 [storage]
 enabled = false  # files live in Cloudflare R2, not Supabase Storage
 
