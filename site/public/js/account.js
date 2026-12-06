@@ -55,7 +55,7 @@ function next() {
   if (s === 'review') {
     return { title: 'We’re reviewing your salon', text: `Your salon is created and waiting for our team to switch it on, usually within one working day. We’ll email you the moment it’s live.${D.gateway?.added ? '' : ' Meanwhile, add your payment keys below so customers can pay you online from day one.'}` };
   }
-  return { title: `${esc(D.salon_name)} is live`, text: 'Install the Cray Salon app, choose “Sign in as salon owner”, and enter your salon code and this number.' };
+  return { title: `${esc(D.salon_name)} is live`, text: 'Run your salon from the salon panel here on the website, or install the Cray Salon app and choose “Sign in as salon owner”. Either way: your salon code, then this number.', cta: 'Open the salon panel', href: '/panel' };
 }
 
 function render() {

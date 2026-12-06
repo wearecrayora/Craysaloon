@@ -21,6 +21,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { platformCreds, tfSend, tfValidate } from '../_shared/two-factor.ts';
 import { admin, alert, json, serve } from '../_shared/runtime.ts';
+import { withCors } from '../_shared/cors.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CODE = /^[0-9]{4,8}$/;
@@ -31,7 +32,7 @@ const REFUSALS = new Set([
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
-serve('staff', 'staff-login', async (req) => {
+serve('staff', 'staff-login', withCors(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const authorization = req.headers.get('Authorization') ?? '';
@@ -135,4 +136,4 @@ serve('staff', 'staff-login', async (req) => {
   }
 
   return json(400, { error: 'invalid_request' });
-});
+}));

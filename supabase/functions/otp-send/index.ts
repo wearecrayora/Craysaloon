@@ -15,6 +15,7 @@
 
 import { platformCreds, tfSend } from '../_shared/two-factor.ts';
 import { admin, alert, clientAddress, json, serve } from '../_shared/runtime.ts';
+import { withCors } from '../_shared/cors.ts';
 
 /**
  * A number with no salon context gets a response that looks like success.
@@ -34,7 +35,7 @@ async function decoy(): Promise<Response> {
   return json(200, { challenge_id: crypto.randomUUID(), expires_in: 60 });
 }
 
-serve('otp', 'otp-send', async (req) => {
+serve('otp', 'otp-send', withCors(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   let phone: unknown;
@@ -102,4 +103,4 @@ serve('otp', 'otp-send', async (req) => {
   // expires_in is 2Factor's window for the CODE, which is what the customer
   // is racing - not our challenge's, which is longer.
   return json(200, { challenge_id: challengeId, expires_in: sent.timeoutSeconds });
-});
+}));

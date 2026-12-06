@@ -21,11 +21,12 @@
 
 import { platformCreds, tfValidate } from '../_shared/two-factor.ts';
 import { admin, alert, json, serve } from '../_shared/runtime.ts';
+import { withCors } from '../_shared/cors.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CODE = /^[0-9]{4,8}$/;
 
-serve('otp', 'otp-verify', async (req) => {
+serve('otp', 'otp-verify', withCors(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   let challengeId: unknown;
@@ -233,4 +234,4 @@ serve('otp', 'otp-verify', async (req) => {
     expires_at: s.expires_at,
     token_type: s.token_type,
   });
-});
+}));

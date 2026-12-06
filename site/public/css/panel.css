@@ -1,0 +1,75 @@
+/* The salon panel (6 Dec 2026). Built on site.css + start.css; only what the
+   panel adds lives here. Money and counts use tabular figures and never
+   animate; skeletons do not shimmer (DESIGN.md). */
+
+.pn { width: min(var(--wrap), 100% - 32px); margin: 24px auto 72px; }
+.pn-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
+.pn-tabs button {
+  appearance: none; background: none; border: 0; border-bottom: 3px solid transparent;
+  padding: 12px 14px 10px; font: inherit; font-weight: 700; color: var(--ink-3); cursor: pointer; min-height: 44px;
+}
+.pn-tabs button:hover { color: var(--ink); }
+.pn-tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+.pn-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.pn-h { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 4vw, 36px); margin: 0 0 18px; letter-spacing: -.01em; }
+.pn-h small { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink-3); margin-left: 8px; letter-spacing: 0; }
+.pn-h2 { font-size: 18px; margin: 32px 0 12px; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+.pn-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.pn-stat { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 4px; }
+.pn-stat span { font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
+.pn-stat b { font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+.pn-stat small { font-size: 12.5px; color: var(--ink-3); }
+
+.pn-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; }
+.pn-bar input[type="date"], .pn-bar input[type="search"] {
+  min-height: 44px; padding: 0 14px; border: 1.5px solid var(--rule-2); border-radius: 12px; font: inherit; background: #fff; color: var(--ink);
+}
+.pn-bar input[type="search"] { flex: 1 1 240px; }
+
+.pn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pn-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 12px 16px;
+}
+.pn-row:not(:has(.pn-time)) { grid-template-columns: 1fr auto; }
+.pn-time { font-weight: 800; min-width: 72px; }
+.pn-main { display: grid; gap: 2px; min-width: 0; }
+.pn-main span { color: var(--ink-3); font-size: 14px; overflow-wrap: anywhere; }
+.pn-side { display: flex; align-items: center; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .pn-row { grid-template-columns: 1fr; }
+  .pn-side { justify-content: flex-start; }
+}
+
+/* Status colours are fixed, never themed. */
+.pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--paper-2); color: var(--ink-2); }
+.st-confirmed .pill, .st-pending .pill { background: var(--accent-soft); color: var(--accent-ink); }
+.st-in_progress .pill { background: #fff4db; color: var(--warn); }
+.st-completed .pill { background: var(--ok-soft); color: var(--ok); }
+.st-cancelled .pill, .st-no_show .pill { background: var(--danger-soft); color: var(--danger); }
+.st-cancelled .pn-main b, .st-no_show .pn-main b { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.linkbtn.danger { color: var(--danger); }
+.alert.warn { background: #fff4db; color: var(--warn); }
+
+.pn-table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--card); margin-bottom: 12px; }
+.pn-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.pn-table th, .pn-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.pn-table th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); background: var(--paper); }
+.pn-table tr:last-child td { border-bottom: 0; }
+.pn-table .r { text-align: right; }
+
+.pn-empty { color: var(--ink-3); padding: 18px 0; }
+.pn-skel { display: grid; gap: 8px; }
+.pn-skel i { display: block; height: 56px; border-radius: var(--radius-sm); background: var(--paper-2); }
+
+.pn-add { margin: 0 0 20px; }
+.pn-add .seg { flex-direction: column; align-items: stretch; }
+.pn-add .seg span { width: 100%; }
+.pn-toast { width: min(var(--wrap), 100% - 32px); margin: 16px auto 0; }
+
+.fields.one { grid-template-columns: 1fr; }
