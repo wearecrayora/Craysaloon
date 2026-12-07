@@ -219,6 +219,10 @@ const SKIPPED_WORDS: Record<string, string> = {
   first_payment: 'no subscription payment is recorded',
   setup_fee: 'the setup fee is not recorded',
   privacy_contact: 'there is no privacy contact',
+  // 0129: the setup steps a normal activation now requires.
+  branding: 'the branding is not published',
+  menu: 'there is no service on the menu',
+  team: 'there is no stylist',
 };
 
 /** Super-admin only: activate before setup is complete, with a reason (0116). */

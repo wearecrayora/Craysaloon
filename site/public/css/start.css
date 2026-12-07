@@ -19,15 +19,18 @@ body.apply { background: var(--paper); }
 .apply .top .brand { min-width: 0; }
 .apply .top .brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .apply .top .help { flex-shrink: 0; white-space: nowrap; margin-left: auto; }
+.apply .top .help .short { display: none; }
 @media (max-width: 600px) {
   .shell { padding: 12px 14px 64px; }
   .apply .top .help { font-size: 13px; }
   .apply .top .help .long { display: none; }
+  /* A phone gets "Help", not the whole address, so the brand keeps its room
+     (feature test AN-5: "Cray Salon" was cut to "Cray Sa…"). */
+  .apply .top .help .addr { display: none; }
+  .apply .top .help .short { display: inline; }
   .saved { min-width: 0; margin-left: 10px; }
   .saved span { display: none; }
 }
-/* The email link gives way on a very narrow phone; "Sign out" never does. */
-@media (max-width: 380px) { .apply .top .help:not(:has(button)) { display: none; } }
 @media (max-width: 420px) { .code-box { font-size: 22px; padding: 14px 18px; letter-spacing: .04em; } }
 
 /* --- tracker --- */

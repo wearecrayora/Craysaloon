@@ -718,7 +718,7 @@ function render() {
   $('#brand-name').innerHTML = `${esc(signedIn && S.salonName ? S.salonName : 'Cray Salon')}<small>Salon panel</small>`;
   $('#top-right').innerHTML = signedIn
     ? `<span class="long">${ROLE[S.role] || ''} · </span><button class="linkbtn" type="button" data-act="signout">Sign out</button>`
-    : '<a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>';
+    : '<a href="mailto:crayoratech@gmail.com" aria-label="Email crayoratech@gmail.com for help"><span class="addr">crayoratech@gmail.com</span><span class="short">Help</span></a>';
   if (!signedIn) { main.innerHTML = signinView(); return; }
   main.innerHTML = ({ today: todayView, due: dueView, bookings: bookingsView, customers: customersView,
     insights: insightsView, ratings: ratingsView, team: teamView }[S.view] || todayView)();

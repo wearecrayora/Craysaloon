@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:craysalon/app/providers.dart';
 import 'package:craysalon/core/platform/image_pick.dart';
 import 'package:craysalon/domain/banners/banners.dart';
+import 'package:craysalon/domain/join/cray_api.dart';
 import 'package:craysalon/features/banners/banners_providers.dart';
 import 'package:craysalon/features/banners/banners_screen.dart';
 import 'package:craysalon/l10n/app_localizations.dart';
@@ -27,6 +29,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // The owner: only the owner or a manager is offered "Add" (AN-3).
+          sessionProvider.overrideWithValue(const AppSession(appRole: 'owner', salonId: 's-1')),
           bannersApiProvider.overrideWithValue(api),
           imagePickProvider.overrideWithValue(_Pick(tinyPng)),
         ],

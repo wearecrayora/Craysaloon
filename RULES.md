@@ -268,9 +268,12 @@ the salon in `setup`, never `active`** (ADR-43).
 recorded** (`app.first_payment_made`, 0122): a Razorpay payment from the website (`source
 'razorpay'`, no `recorded_by`), or an offline one recorded in the console (`source 'offline'`, with
 who recorded it - the table refuses either half without the other). A setup fee settled before
-0122 still counts. **Except** by a super-admin's "Activate anyway"
-(`app_admin.activate_salon_anyway`, 0116/0122): still a human act (§6.3), a reason is required, and
-the audit row lists every check it skipped (first payment, privacy contact).
+0122 still counts. Nor until it has **published branding, an active service and an active
+stylist** (`app.salon_setup_gaps`, 0129) - a live salon with nothing to book is a join page that
+leads nowhere. **Except** by a super-admin's "Activate anyway"
+(`app_admin.activate_salon_anyway`, 0116/0122/0129): still a human act (§6.3), a reason is required,
+and the audit row lists every check it skipped (first payment, privacy contact, branding, menu,
+team).
 
 6.4b **Website applications** (0123, ADR-43). The owner verifies their mobile by OTP first; the
 application is then reachable only with a 32-byte token whose SHA-256 is stored, never the token.

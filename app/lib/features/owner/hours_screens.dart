@@ -424,7 +424,9 @@ class _StaffHoursScreenState extends ConsumerState<StaffHoursScreen> {
       ]);
       ref.invalidate(shiftsProvider);
       messenger.notice(l10n.staffHoursSaved(name));
-      if (mounted) context.pop();
+      // Opened from a link or a restored route there is nothing beneath this
+      // screen to pop back to: go to the team instead (feature test AN-2).
+      if (mounted) context.canPop() ? context.pop() : context.go('/staff');
     } on CrayApiException {
       messenger.notice(l10n.hoursSaveFailed, kind: NoticeKind.problem);
     } finally {
@@ -441,6 +443,10 @@ class _StaffHoursScreenState extends ConsumerState<StaffHoursScreen> {
         ref.watch(staffProvider).value?.value ?? const <StaffMember>[];
     final name =
         staff.where((s) => s.id == widget.staffId).firstOrNull?.name ?? '';
+    // A stylist may read the week; only the owner or a manager changes it. The
+    // database refuses anyone else (0098) - this keeps them from meeting a
+    // control that would fail (feature test AN-3).
+    final canEdit = ref.watch(canEditCatalogueProvider);
     if (shifts.hasValue) _week ??= _from(shifts.value!);
     final week = _week;
 
@@ -491,8 +497,9 @@ class _StaffHoursScreenState extends ConsumerState<StaffHoursScreen> {
                             const SizedBox(width: 8),
                             Switch(
                               value: week[d]!.working,
-                              onChanged: (v) =>
-                                  setState(() => week[d]!.working = v),
+                              onChanged: canEdit
+                                  ? (v) => setState(() => week[d]!.working = v)
+                                  : null,
                             ),
                           ],
                         ),
@@ -503,23 +510,25 @@ class _StaffHoursScreenState extends ConsumerState<StaffHoursScreen> {
                             children: [
                               _TimeButton(
                                 label: _show(context, week[d]!.starts),
-                                onTap: () => _pick(week[d]!, true),
+                                onTap: canEdit ? () => _pick(week[d]!, true) : null,
                               ),
                               const Text('–'),
                               _TimeButton(
                                 label: _show(context, week[d]!.ends),
-                                onTap: () => _pick(week[d]!, false),
+                                onTap: canEdit ? () => _pick(week[d]!, false) : null,
                               ),
                             ],
                           ),
                       ],
                     ),
                   ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _saving ? null : () => _save(name),
-                  child: Text(l10n.staffHoursSave),
-                ),
+                if (canEdit) ...[
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _saving ? null : () => _save(name),
+                    child: Text(l10n.staffHoursSave),
+                  ),
+                ],
               ],
             ),
     );
@@ -530,7 +539,7 @@ class _TimeButton extends StatelessWidget {
   const _TimeButton({required this.label, required this.onTap});
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   // No side padding: the time starts on the same line as the day's name above
   // it, not 12dp in (the alignment pass). The tap target stays 48dp tall.

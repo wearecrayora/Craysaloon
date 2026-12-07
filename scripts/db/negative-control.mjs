@@ -715,6 +715,24 @@ const GATING_CANARY = `
 `;
 const GATING_MUST_FAIL = [/no review gating/];
 
+// The journey gate (7 Dec 2026) runs one salon's whole life through the real
+// functions. A top-up bonus that quietly stops being paid breaks no single
+// unit gate that builds its own rows - but the journey must notice.
+const JOURNEY_TEST = 'supabase/tests/e2e/journey_test.sql';
+const JOURNEY_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('app.wallet_bonus_for(jsonb,bigint)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, 'else (p_amount_paise / t.slab) * t.per_slab', 'else 0');
+    if v_new = v_def then raise exception 'journey canary: the bonus slab moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const JOURNEY_MUST_FAIL = [/A8 Rs 1,000 quotes the salon's Rs 100 bonus/, /A8 Rs 1,000 paid \+ Rs 100 bonus, once/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -993,6 +1011,12 @@ try {
       STAFF_OTP_TEST,
       STAFF_OTP_CANARY,
       STAFF_OTP_MUST_FAIL,
+    ),
+    await check(
+      'journey / a top-up bonus that is quietly never paid',
+      JOURNEY_TEST,
+      JOURNEY_CANARY,
+      JOURNEY_MUST_FAIL,
     ),
   ];
 

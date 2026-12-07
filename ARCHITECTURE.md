@@ -715,7 +715,9 @@ was the real content of v3's "zero-touch" requirement, and it survives the model
 **Activation is a separate, deliberate act (v2.1).** The setup fee is collected offline, so no
 payment event can flip the switch. `app_admin.activate_salon(salon_id, reason)` moves `setup →
 active` and stamps `activated_by` / `activated_at`. The console warns when the fee is unrecorded
-but does not block — the operator may have a reason, and that reason is captured. Until
+but does not block — the operator may have a reason, and that reason is captured. It refuses a salon
+with no published branding, no active service or no active stylist (`app.salon_setup_gaps`, 0129);
+a super-admin's `activate_salon_anyway` can still proceed, and records each gap as skipped. Until
 activation, `app.salon_writable()` is false and `resolve_join_code` returns nothing, so an
 unactivated salon cannot bind customers even if its QR has leaked.
 

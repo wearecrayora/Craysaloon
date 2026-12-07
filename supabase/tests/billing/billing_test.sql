@@ -12,7 +12,7 @@
 -- Plus RULES 6.3: billing never flips a salon's status - a payment does not
 -- activate, a date does not suspend.
 
-select plan(41);
+select plan(42);
 
 insert into auth.users (id) values
   ('77777777-aaaa-4000-8000-00000000000a'),   -- operator
@@ -352,6 +352,20 @@ select throws_ok(
 
 select app_admin.record_setup_fee('77777777-aaaa-4000-8000-00000000000a',
   '77777777-0000-4000-8000-000000000002', 'paid', 'Cash receipt 0019', current_date, 1500000);
+
+-- 0129: and something to book, someone to book with, and its own look.
+select throws_like(
+  $q$select app_admin.activate_salon('77777777-aaaa-4000-8000-00000000000a',
+       '77777777-0000-4000-8000-000000000002', 'go live')$q$,
+  '%still to do: branding, menu, team%',
+  'a paid salon with no branding, no service and no stylist is not switched on (0129)');
+
+insert into public.salon_branding (salon_id, version, tokens)
+values ('77777777-0000-4000-8000-000000000002', 1, '{}'::jsonb);
+insert into public.services (salon_id, name, price_paise, duration_minutes, active)
+values ('77777777-0000-4000-8000-000000000002', 'Haircut', 30000, 30, true);
+insert into public.staff (salon_id, name, active)
+values ('77777777-0000-4000-8000-000000000002', 'Ravi', true);
 
 select lives_ok(
   $q$select app_admin.activate_salon('77777777-aaaa-4000-8000-00000000000a',

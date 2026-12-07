@@ -24,8 +24,9 @@ function steps(id: string, f: SetupFacts): Step[] {
   return [
     {
       title: 'Branding published',
-      why: 'The app wears the salon’s colours and fonts from the moment a customer enters the code.',
+      why: 'The app wears the salon’s colours and fonts from the moment a customer enters the code. The salon cannot be switched on without it.',
       done: (f.branding_version ?? 0) > 0,
+      required: true,
       href: `${base}/branding`,
       action: 'Open the branding studio',
     },
@@ -38,8 +39,9 @@ function steps(id: string, f: SetupFacts): Step[] {
     },
     {
       title: 'Menu: at least one service',
-      why: 'Customers book from this list. Prices are in rupees; add-ons are optional.',
+      why: 'Customers book from this list. Prices are in rupees; add-ons are optional. The salon cannot be switched on without one.',
       done: f.services > 0,
+      required: true,
       href: `${base}/catalogue`,
       action: 'Add services',
     },
@@ -47,6 +49,7 @@ function steps(id: string, f: SetupFacts): Step[] {
       title: 'Team: at least one stylist',
       why: 'Every stylist starts on 10:00-17:00 every day; the owner can change hours in the app (Team → clock).',
       done: f.stylists > 0,
+      required: true,
       href: `${base}/catalogue`,
       action: 'Add stylists',
     },

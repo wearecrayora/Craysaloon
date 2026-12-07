@@ -266,7 +266,8 @@ function field({ id, label, req = false, input, hint = '', full = false, errKey 
   return `<div class="f ${full ? 'full' : ''} ${err ? 'bad' : ''}">
     <label for="${id}">${esc(label)}${req ? ' <span class="star" aria-hidden="true">*</span>' : ''}</label>
     ${input}
-    ${err ? `<div class="err" id="${id}-err">${esc(err)}</div>` : hint ? `<div class="hint">${hint}</div>` : ''}
+    ${err ? `<div class="err" id="${id}-err">${esc(err)}</div>` : ''}
+    ${hint ? `<div class="hint" ${err ? 'hidden' : ''}>${hint}</div>` : ''}
   </div>`;
 }
 const text = (id, bind, val, attrs = '') =>
@@ -850,7 +851,14 @@ document.addEventListener('input', (ev) => {
     if (ds.bind === 'salon.phone' || ds.bind === 'privacy.phone') v = digits(v).slice(0, 10);
     if ('gst' in ds) v = v.toUpperCase();
     setPath(ds.bind, v);
-    if (S.errors[ds.bind]) { delete S.errors[ds.bind]; t.closest('.f')?.classList.remove('bad'); t.closest('.f')?.querySelector('.err')?.remove(); }
+    // Clearing an error brings the field's hint back - the email's "Did you
+    // mean" lives there, and used to vanish with the error (feature test AN-4).
+    if (S.errors[ds.bind]) {
+      delete S.errors[ds.bind];
+      const f = t.closest('.f');
+      f?.classList.remove('bad'); f?.querySelector('.err')?.remove();
+      const h = f?.querySelector('.hint'); if (h) h.hidden = false;
+    }
     scheduleSave();
     if ('pin' in ds && /^[1-9][0-9]{5}$/.test(v)) lookupPin(v).then(() => { scheduleSave(); render(); $('#pin')?.focus(); });
     if ('gst' in ds && v.length === 15 && gstinValid(v)) {

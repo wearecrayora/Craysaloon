@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/providers.dart';
 import '../../core/theme/cray_glass.dart';
 import '../../core/ui/glass.dart';
 import '../../core/ui/load_failed.dart';
@@ -34,7 +35,8 @@ class BannersScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const SalonTitle()),
-      floatingActionButton: count >= 5
+      // The owner or a manager, as the database is (save_salon_banner).
+      floatingActionButton: count >= 5 || !ref.watch(canEditCatalogueProvider)
           ? null
           : FloatingActionButton.extended(
               onPressed: () => BannerEditor.open(context),

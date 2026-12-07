@@ -39,7 +39,7 @@ select throws_ok(
 select is(
   (app_admin.activate_salon_anyway('d1d1d1d1-aaaa-4000-8000-00000000000a',
      'd1d1d1d1-0000-4000-8000-000000000001', 'Pilot salon, fee and contact this week') -> 'skipped'),
-  '["first_payment", "privacy_contact"]'::jsonb,
+  '["first_payment", "privacy_contact", "branding", "menu", "team"]'::jsonb,
   'a super-admin switches it on, and is told exactly what was skipped');
 
 select is((select status::text from public.salons where id = 'd1d1d1d1-0000-4000-8000-000000000001'),
@@ -49,7 +49,7 @@ select is(
   (select after_state -> 'skipped' from public.audit_log
     where action = 'salon.activated_anyway'
       and salon_id = 'd1d1d1d1-0000-4000-8000-000000000001'),
-  '["first_payment", "privacy_contact"]'::jsonb,
+  '["first_payment", "privacy_contact", "branding", "menu", "team"]'::jsonb,
   'and the audit log records what was skipped, with the reason');
 
 select * from finish();

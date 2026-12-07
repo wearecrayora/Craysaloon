@@ -56,11 +56,15 @@ class LoginsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const SalonTitle()),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _add(context, ref),
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l10n.loginsAdd),
-      ),
+      // Owner only, as the database is (0106) - a manager or stylist who
+      // reaches this screen by a link meets no button that would fail.
+      floatingActionButton: ref.watch(canManageLoginsProvider)
+          ? FloatingActionButton.extended(
+              onPressed: () => _add(context, ref),
+              icon: const Icon(Icons.person_add_alt_1),
+              label: Text(l10n.loginsAdd),
+            )
+          : null,
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(staffLoginsProvider),
         child: ListView(
@@ -154,7 +158,9 @@ class _LoginTile extends ConsumerWidget {
                     : l10n.loginsSwitchOn,
                 child: Switch(
                   value: login.active,
-                  onChanged: (on) => _set(context, ref, on),
+                  onChanged: ref.watch(canManageLoginsProvider)
+                      ? (on) => _set(context, ref, on)
+                      : null,
                 ),
               ),
           ],

@@ -111,6 +111,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           '/more/profile',
           '/more/banners',
         };
+        // The More menu offers these only to the owner or a manager, and
+        // logins only to the owner; the database refuses everyone else. A
+        // stylist who reaches one by a link or a restored route is sent to the
+        // day instead of meeting screens that fail (feature test AN-3).
+        const ownerOrManagerRoutes = {'/dashboard', '/more/banners', '/more/billing'};
+        if (role != 'owner' && location == '/staff/logins') return '/day';
+        if (role != 'owner' && role != 'manager' &&
+            ownerOrManagerRoutes.contains(location)) {
+          return '/day';
+        }
         if (location.startsWith('/staff/')) return null;
         return staffRoutes.contains(location) ? null : '/day';
       }
