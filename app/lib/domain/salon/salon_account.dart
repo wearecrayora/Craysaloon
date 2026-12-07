@@ -53,6 +53,8 @@ class SalonProfile {
     this.grievanceEmail,
     this.grievancePhone,
     this.birthdayOffer,
+    this.winBackOffer,
+    this.winBackDays = 60,
   });
 
   final String displayName;
@@ -74,6 +76,11 @@ class SalonProfile {
   /// What a customer gets on their birthday, in the owner's words (0113).
   /// Null when the salon gives nothing.
   final String? birthdayOffer;
+
+  /// What brings a lapsed customer back, in the owner's words (0127). Null =
+  /// no win-back. [winBackDays]: how long since the last visit counts as lapsed.
+  final String? winBackOffer;
+  final int winBackDays;
 }
 
 abstract interface class SalonAccountApi {

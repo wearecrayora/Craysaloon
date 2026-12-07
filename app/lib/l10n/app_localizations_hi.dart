@@ -2416,6 +2416,117 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get bannerActionSearch => 'खोजें';
+
+  @override
+  String get rulesWinBackHeading => 'वापसी ऑफ़र';
+
+  @override
+  String get rulesWinBackOffer => 'वापसी ऑफ़र';
+
+  @override
+  String rulesWinBackValue(String offer, int days) {
+    return '$offer · $days दिन बाद';
+  }
+
+  @override
+  String get rulesWinBackAsk => 'ग्राहक को वापस क्या लाता है?';
+
+  @override
+  String get rulesWinBackNote =>
+      'अपने शब्दों में, जैसे \"अगली विज़िट पर 20% छूट\"। जो ग्राहक इतने समय से नहीं आया - या उसके सामान्य अंतराल का दोगुना, अगर वह ज़्यादा है - उसे यह एक बार पुश से मिलता है, अगर उसने ऑफ़र के लिए हाँ कहा है। जिसने पहले से बुक कर लिया है, उसे कुछ नहीं भेजा जाता। आप इसे काउंटर पर देते हैं - उनके वॉलेट में कुछ नहीं जुड़ता।';
+
+  @override
+  String get rulesWinBackHint => 'अगली विज़िट पर 20% छूट';
+
+  @override
+  String get rulesWinBackAfter => 'कितने दिन बाद भेजें';
+
+  @override
+  String get rulesWinBackSaved => 'वापसी ऑफ़र सहेजा गया।';
+
+  @override
+  String get dashDueTitle => 'विज़िट का समय';
+
+  @override
+  String dashDueSummary(int due, int soon, int lapsed) {
+    return '$due बकाया · $soon इस हफ़्ते · $lapsed छूटे हुए';
+  }
+
+  @override
+  String get dashDueEmpty => 'अभी किसी का समय नहीं हुआ है।';
+
+  @override
+  String get dueIntro =>
+      'वे ग्राहक जिनका सामान्य अंतराल पूरा हो गया है, या होने वाला है। एक कॉल किसी भी मैसेज से ज़्यादा ग्राहक वापस लाती है। जिन्होंने पहले से बुक कर लिया है, वे यहाँ नहीं हैं।';
+
+  @override
+  String get dueStateDue => 'समय हो गया';
+
+  @override
+  String get dueStateSoon => 'इस हफ़्ते';
+
+  @override
+  String get dueStateLapsed => 'छूटे हुए';
+
+  @override
+  String dueLastVisit(String date, int visits) {
+    return 'पिछली विज़िट $date · $visits विज़िट';
+  }
+
+  @override
+  String get dueCall => 'कॉल करें';
+
+  @override
+  String dueCallFailed(String phone) {
+    return 'इस फ़ोन से कॉल नहीं हो सकती। नंबर है $phone।';
+  }
+
+  @override
+  String get dashInsightsTitle => 'कमाई कहाँ से';
+
+  @override
+  String get dashByStylist => 'स्टाइलिस्ट के अनुसार';
+
+  @override
+  String dashStylistLine(int visits, String tips) {
+    return '$visits विज़िट · टिप $tips';
+  }
+
+  @override
+  String get dashUnassigned => 'किसी को नहीं सौंपा';
+
+  @override
+  String get dashTopServices => 'सबसे ज़्यादा ली गई सेवाएँ';
+
+  @override
+  String get dashTopAddOns => 'सबसे ज़्यादा लिए गए ऐड-ऑन';
+
+  @override
+  String dashCountMoney(int count, String money) {
+    return '$count · $money';
+  }
+
+  @override
+  String get dashAddOnTakeUp => 'ऐड-ऑन वाली विज़िट';
+
+  @override
+  String dashAddOnTakeUpValue(int part, int whole) {
+    return '$whole में से $part';
+  }
+
+  @override
+  String get dashTopCustomers => 'सबसे ज़्यादा खर्च करने वाले ग्राहक';
+
+  @override
+  String get dashWinBack => 'वापसी ऑफ़र';
+
+  @override
+  String dashWinBackValue(int sent, int returned) {
+    return '$sent भेजे · $returned लौटे';
+  }
+
+  @override
+  String get dashInsightsEmpty => 'इस अवधि में अभी कुछ पूरा नहीं हुआ।';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -4849,4 +4960,115 @@ class AppL10nHiLatn extends AppL10nHi {
 
   @override
   String get bannerActionSearch => 'Khojein';
+
+  @override
+  String get rulesWinBackHeading => 'Wapsi offer';
+
+  @override
+  String get rulesWinBackOffer => 'Wapsi offer';
+
+  @override
+  String rulesWinBackValue(String offer, int days) {
+    return '$offer · $days din baad';
+  }
+
+  @override
+  String get rulesWinBackAsk => 'Customer ko wapas kya laata hai?';
+
+  @override
+  String get rulesWinBackNote =>
+      'Apne shabdon mein, jaise \"agli visit par 20% off\". Jo customer itne samay se nahin aaya - ya uske usual gap ka dugna, agar woh zyada hai - use yeh ek baar push se milta hai, agar usne offer ke liye haan kaha hai. Jisne pehle se book kar liya hai, use kuch nahin bheja jaata. Aap ise counter par dete hain - unke wallet mein kuch nahin judta.';
+
+  @override
+  String get rulesWinBackHint => 'agli visit par 20% off';
+
+  @override
+  String get rulesWinBackAfter => 'Kitne din baad bhejein';
+
+  @override
+  String get rulesWinBackSaved => 'Wapsi offer save ho gaya.';
+
+  @override
+  String get dashDueTitle => 'Visit ka samay';
+
+  @override
+  String dashDueSummary(int due, int soon, int lapsed) {
+    return '$due due · $soon is hafte · $lapsed chhoote hue';
+  }
+
+  @override
+  String get dashDueEmpty => 'Abhi kisi ka samay nahin hua hai.';
+
+  @override
+  String get dueIntro =>
+      'Woh customers jinka usual gap poora ho gaya hai, ya hone wala hai. Ek call kisi bhi message se zyada customers wapas laati hai. Jinhone pehle se book kar liya hai, woh yahan nahin hain.';
+
+  @override
+  String get dueStateDue => 'Samay ho gaya';
+
+  @override
+  String get dueStateSoon => 'Is hafte';
+
+  @override
+  String get dueStateLapsed => 'Chhoote hue';
+
+  @override
+  String dueLastVisit(String date, int visits) {
+    return 'Pichhli visit $date · $visits visits';
+  }
+
+  @override
+  String get dueCall => 'Call karein';
+
+  @override
+  String dueCallFailed(String phone) {
+    return 'Is phone se call nahin ho sakti. Number hai $phone.';
+  }
+
+  @override
+  String get dashInsightsTitle => 'Kamai kahan se';
+
+  @override
+  String get dashByStylist => 'Stylist ke hisaab se';
+
+  @override
+  String dashStylistLine(int visits, String tips) {
+    return '$visits visits · tip $tips';
+  }
+
+  @override
+  String get dashUnassigned => 'Kisi ko nahin saunpa';
+
+  @override
+  String get dashTopServices => 'Top services';
+
+  @override
+  String get dashTopAddOns => 'Top add-ons';
+
+  @override
+  String dashCountMoney(int count, String money) {
+    return '$count · $money';
+  }
+
+  @override
+  String get dashAddOnTakeUp => 'Add-on wali visits';
+
+  @override
+  String dashAddOnTakeUpValue(int part, int whole) {
+    return '$whole mein se $part';
+  }
+
+  @override
+  String get dashTopCustomers => 'Top customers';
+
+  @override
+  String get dashWinBack => 'Wapsi offer';
+
+  @override
+  String dashWinBackValue(int sent, int returned) {
+    return '$sent bheje · $returned laute';
+  }
+
+  @override
+  String get dashInsightsEmpty => 'Is period mein abhi kuch poora nahin hua.';
 }

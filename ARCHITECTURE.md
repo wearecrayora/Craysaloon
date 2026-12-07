@@ -1717,7 +1717,17 @@ sold  ──(fee paid offline: cash / bank transfer)──> recorded in console
   booking cannot carry an add-on; birthday, retention, announcements and the font are refused in
   their functions. A downgrade deletes nothing: what is lost cannot be added or switched back on,
   and customers stop being offered it; removing stays open. Gate: `billing/plans_test.sql` plus two
-  negative controls.)* Note that
+  negative controls.)* *(0127, 7 Dec 2026: Growth and Pro also carry `win_back` and `insights`.
+  **Win-back** (`app.queue_win_backs`, in `run_due_automations`): one push per lapse, keyed on
+  `lifecycle_messages (salon_id, customer_id, 'win_back', <last visit date>)` - a constraint, not a
+  check - 11 am-7 pm salon time, consent-gated by `app.notify`, never a child, never a customer with
+  a live booking, never one who left over a year ago; lapsed = past `salons.win_back_days` or twice
+  the customer's shortest learned interval, whichever is longer. **Who is due**
+  (`due_customers`, every plan, owner/manager): the same learned interval, else the salon's default
+  cycle. **What earns** (`owner_insights`, refused on Starter): by stylist, top services/add-ons,
+  take-up, top customers, win-backs sent vs returned. Callers: the app's dashboard and Rules
+  screen, and the salon panel - which is now an orphan-check source (`site/public/js`). Gate:
+  `growth/win_back_test.sql` plus a negative control.)* Note that
   entitlements are now **feature-based only**; message allowances no longer differentiate plans
   (§12.4, PRD §21 Q-A).
 

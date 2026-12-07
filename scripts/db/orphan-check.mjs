@@ -51,7 +51,10 @@ const ALLOWED_ORPHANS = new Map([
 const CANARY = process.argv.includes('--canary');
 const CANARY_NAME = 'app.canary_unreachable_function';
 
-const SOURCE_DIRS = ['app/lib', 'console/app', 'console/server', 'console/lib', 'supabase/functions', 'cron/src'];
+// site/public/js: the salon panel on the website (6 Dec 2026) calls RPCs from
+// the owner's browser - a real caller, like the app.
+const SOURCE_DIRS = ['app/lib', 'console/app', 'console/server', 'console/lib', 'supabase/functions', 'cron/src',
+                     'site/public/js'];
 const SOURCE_EXT = /\.(dart|ts|tsx|js|mjs)$/;
 
 async function walk(dir) {

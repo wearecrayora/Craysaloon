@@ -87,15 +87,14 @@ insert into public.retention_cohorts (salon_id, cohort_month, wallet_segment, co
 -- ---------------------------------------------------------------------------
 
 select ok(not (array['add_ons', 'birthday', 'banners', 'referrals', 'retention', 'announcements',
-                     'custom_font'] && app.plan_features('starter'))
+                     'custom_font', 'win_back', 'insights'] && app.plan_features('starter'))
           and 'dashboard' = any(app.plan_features('starter')),
   'Starter carries the dashboard and none of the paid extras');
-select ok(app.plan_features('growth') @> array['add_ons', 'birthday', 'banners']
+select ok(app.plan_features('growth') @> array['add_ons', 'birthday', 'banners', 'win_back', 'insights']
           and not (array['referrals', 'retention', 'announcements', 'custom_font']
                    && app.plan_features('growth')),
-  'Growth adds add-ons, birthday offers and banners - and nothing of Pro''s');
-select ok(app.plan_features('pro') @> array['add_ons', 'birthday', 'banners', 'referrals',
-                                            'retention', 'announcements', 'custom_font'],
+  'Growth adds add-ons, birthday offers, banners, win-back and insights - and nothing of Pro''s');
+select ok(app.plan_features('pro') @> app.gated_features(),
   'Pro carries every gated feature');
 
 -- ---------------------------------------------------------------------------

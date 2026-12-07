@@ -676,6 +676,26 @@ const STAFF_OTP_CANARY = `
 
 const STAFF_OTP_MUST_FAIL = [/another session cannot try codes against this owner/];
 
+// 0127: a win-back scan with no once-per-lapse constraint. Every minute of the
+// afternoon would message the same lapsed customer again - the win-back gate
+// must notice.
+const WIN_BACK_TEST = 'supabase/tests/growth/win_back_test.sql';
+const WIN_BACK_CANARY = `
+  alter table public.lifecycle_messages drop constraint lifecycle_messages_once;
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('app.queue_win_backs(uuid,integer)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, 'on conflict (salon_id, customer_id, kind, period) do nothing',
+                            'on conflict do nothing');
+    if v_new = v_def then raise exception 'win-back canary: the conflict target moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const WIN_BACK_MUST_FAIL = [/ONCE per lapse/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -846,6 +866,12 @@ try {
       BIRTHDAY_TEST,
       BIRTHDAY_CANARY,
       BIRTHDAY_MUST_FAIL,
+    ),
+    await check(
+      'win-back / a win-back scan with no once-per-lapse constraint',
+      WIN_BACK_TEST,
+      WIN_BACK_CANARY,
+      WIN_BACK_MUST_FAIL,
     ),
     await check(
       'operators / switching an operator off that leaves their session alive',

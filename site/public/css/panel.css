@@ -52,6 +52,11 @@
 .st-completed .pill { background: var(--ok-soft); color: var(--ok); }
 .st-cancelled .pill, .st-no_show .pill { background: var(--danger-soft); color: var(--danger); }
 .st-cancelled .pn-main b, .st-no_show .pn-main b { text-decoration: line-through; text-decoration-thickness: 1px; }
+/* Who is due (0127): the same fixed status colours, always with the word. */
+.st-due .pill { background: #fff4db; color: var(--warn); }
+.st-soon .pill { background: var(--ok-soft); color: var(--ok); }
+.st-lapsed .pill { background: var(--danger-soft); color: var(--danger); }
+.pn-table a { color: inherit; text-underline-offset: 3px; }
 
 .linkbtn.danger { color: var(--danger); }
 .alert.warn { background: #fff4db; color: var(--warn); }

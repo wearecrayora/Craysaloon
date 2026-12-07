@@ -3,9 +3,9 @@
 
 export const PLANS = {
   starter: { name: 'Starter', price: 4999, staff: '2 staff logins',
-             points: ['Branded app & bookings', 'Wallet with online top-ups', 'Push reminders & receipts'] },
+             points: ['Branded app & bookings', 'Wallet with online top-ups', 'Reminders + who is due for a visit'] },
   growth:  { name: 'Growth', price: 8999, staff: '5 staff logins',
-             points: ['Everything in Starter', 'Add-ons, birthday offers, banners', '5 staff logins'] },
+             points: ['Everything in Starter', 'Add-ons, birthday & win-back offers', 'Revenue by stylist, 5 staff logins'] },
   pro:     { name: 'Pro', price: 9999, staff: 'Unlimited staff logins', tag: 'Best value',
              points: ['Everything in Growth', 'Refer & earn + retention dashboard', 'Unlimited staff, priority support'] },
 };

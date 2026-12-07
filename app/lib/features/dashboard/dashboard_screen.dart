@@ -10,6 +10,7 @@ import '../../domain/join/cray_api.dart';
 import '../../l10n/app_localizations.dart';
 import '../join/join_controller.dart';
 import '../salon/salon_account.dart';
+import 'growth_widgets.dart';
 
 final dashboardApiProvider = Provider<DashboardApi?>((ref) {
   final api = ref.watch(crayApiProvider);
@@ -47,8 +48,16 @@ class DashboardScreen extends ConsumerWidget {
       body: SafeArea(
         child: switch (dashboard) {
           AsyncData(:final value) => RefreshIndicator(
-            onRefresh: () async => ref.invalidate(dashboardProvider),
-            child: _Body(value, retention: hasFeature(ref, 'retention')),
+            onRefresh: () async {
+              ref.invalidate(dashboardProvider);
+              ref.invalidate(dueCustomersProvider);
+            },
+            child: _Body(
+              value,
+              retention: hasFeature(ref, 'retention'),
+              insights: hasFeature(ref, 'insights'),
+              winBack: hasFeature(ref, 'win_back'),
+            ),
           ),
           AsyncValue(hasError: true) => LoadFailed(
             onRetry: () => ref.invalidate(dashboardProvider),
@@ -61,12 +70,21 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body(this.d, {required this.retention});
+  const _Body(
+    this.d, {
+    required this.retention,
+    this.insights = false,
+    this.winBack = false,
+  });
 
   final Dashboard d;
 
   /// The cohort table is Pro's (0125). The server sends none without it.
   final bool retention;
+
+  /// What earns, and the win-back count: Growth's and Pro's (0127).
+  final bool insights;
+  final bool winBack;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +122,10 @@ class _Body extends StatelessWidget {
           ],
         ),
 
+        // Who is due (0127): every plan. Hidden when there is nothing to load.
+        const SizedBox(height: 16),
+        const DueCard(),
+
         const SizedBox(height: 24),
         Text(l10n.dashThisMonth, style: text.titleMedium),
         const SizedBox(height: 8),
@@ -128,6 +150,11 @@ class _Body extends StatelessWidget {
 
         const SizedBox(height: 24),
         _MessagingCard(d),
+
+        if (insights) ...[
+          const SizedBox(height: 24),
+          InsightsSection(winBack: winBack),
+        ],
 
         if (retention) ...[
           const SizedBox(height: 24),

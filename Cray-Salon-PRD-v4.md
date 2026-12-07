@@ -840,14 +840,39 @@ honoured at the counter, never wallet credit - RULES 5.2 untouched). The custome
 birthday under Me - day and month only, optional, never for an under-18. On the day, from 10 am salon
 time, a push - marketing, so only with the offers consent - **once a year by a unique constraint**
 (`lifecycle_messages`); through the month their home shows the offer to claim. Gate:
-`growth/birthday_test.sql` + negative control. Anniversary, win-back and package-expiry remain Tier 2.
+`growth/birthday_test.sql` + negative control. Anniversary and package-expiry remain Tier 2.
+
+**Win-back - BUILT (0127, Growth and Pro).** The owner words the offer ("20% off your next visit")
+and picks when a customer counts as lapsed (30-365 days; default 60). A customer past that - or past
+**twice their own learned gap**, if longer - gets **one** push per lapse, 11 am-7 pm salon time:
+marketing, so only with the offers consent; never a child; never someone with a booking already
+made; never someone who left over a year ago. Once per lapse is a **unique constraint** on
+(customer, last visit), not a check. A description honoured at the counter, never wallet credit.
+**AC:** [x] once per lapse by constraint · [x] consent, age and booked-already respected ·
+[x] refused on Starter by the server · [x] the owner sees sent vs came back.
+Gate: `growth/win_back_test.sql` + negative control.
+
+**Who is due - BUILT (0127, every plan).** Owners and managers see the customers whose usual gap is
+up (due), up within a week (soon) or past the win-back threshold (lapsed), with a number to call, in
+the app and the salon panel (CSV download there). Anyone already booked is left off.
+
+**What earns - BUILT (0127, Growth and Pro).** Revenue and tips by stylist, top services and
+add-ons, add-on take-up, top customers, and win-backs sent vs returned, over 7/30/90 days.
 
 ### 10.6 Feedback / NPS + review routing (Tier 2)
 
-Post-visit push asks for a rating. High → prompt for a Google/Play review (the salon's own link,
-from the console). Low → private feedback to the owner.
-**AC:** [ ] rating captured post-visit · [ ] happy → public review prompt, unhappy → private
-owner alert · [ ] never auto-posts on the customer's behalf.
+Post-visit push asks for a rating, and a low rating also reaches the owner privately so they can
+put it right. **Every customer who rates is offered the public review link** (the salon's own, from
+the console) - whatever they rated.
+
+**Changed 7 Dec 2026: no review gating.** The earlier rule ("high → public review, low → private")
+is *review gating*: Google's review policy forbids selectively soliciting positive reviews, and
+India's standard for online consumer reviews (BIS IS 19000:2022) asks that reviews not be solicited
+selectively. A salon caught gating can have its reviews removed. So the private note to the owner is **in addition to**, never **instead of**, the public
+link.
+**AC:** [ ] rating captured post-visit · [ ] the public review link is offered to every rater,
+whatever the rating · [ ] a low rating also alerts the owner privately · [ ] never auto-posts on
+the customer's behalf.
 
 ### 10.7 Staff/barber app + commission (Tier 2)
 

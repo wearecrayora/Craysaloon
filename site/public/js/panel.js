@@ -168,6 +168,8 @@ const S = {
   dash: null, day: todayIso(), bookings: null,
   customers: null, cursor: null, more: false, search: '',
   logins: null, add: null,
+  // 0127: who is due (every plan), what earns (Growth, Pro).
+  features: null, due: null, insights: null, days: 30, exporting: false,
   error: '',
 };
 
@@ -331,15 +333,18 @@ function stopTicker() { if (ticker) clearInterval(ticker); ticker = null; }
 
 const TABS = [
   { key: 'today', label: 'Today' },
+  { key: 'due', label: 'Due for a visit' },
   { key: 'bookings', label: 'Bookings' },
   { key: 'customers', label: 'Customers' },
+  { key: 'insights', label: 'What earns', feature: 'insights' },
   { key: 'team', label: 'Team', owner: true },
 ];
+const tabVisible = (t) => (!t.owner || S.role === 'owner') && (!t.feature || (S.features || []).includes(t.feature));
 
 function shell(inner) {
   return `<div class="pn">
     <nav class="pn-tabs" aria-label="Panel">
-      ${TABS.filter((t) => !t.owner || S.role === 'owner').map((t) => `<button type="button" data-tab="${t.key}"
+      ${TABS.filter(tabVisible).map((t) => `<button type="button" data-tab="${t.key}"
         ${S.view === t.key ? 'aria-current="page" class="on"' : ''}>${t.label}</button>`).join('')}
     </nav>
     ${S.error ? `<div class="alert err">${esc(S.error)}</div>` : ''}
@@ -434,6 +439,7 @@ function customersView() {
     <form class="pn-bar" data-form="search" role="search">
       <input type="search" name="q" value="${esc(S.search)}" placeholder="Name or number" aria-label="Search customers">
       <button class="btn ghost">Search</button>
+      ${S.role === 'owner' ? `<button class="btn ghost" type="button" data-act="customers-csv" ${S.exporting ? 'disabled' : ''}>${S.exporting ? 'Preparing…' : 'Download all (CSV)'}</button>` : ''}
     </form>
     ${rows ? (rows.length ? `<div class="pn-table-wrap"><table class="pn-table">
       <thead><tr><th>Name</th><th>Number</th><th>Last visit</th><th class="r">Visits</th><th class="r">Wallet</th></tr></thead>
@@ -442,6 +448,73 @@ function customersView() {
         <td class="r num">${money(c.balance_paise)}</td></tr>`).join('')}</tbody></table></div>
       ${S.more ? '<button class="btn ghost" type="button" data-act="more">Show more</button>' : ''}`
       : '<p class="pn-empty">No customers found.</p>') : skeleton}
+  `);
+}
+
+// A spreadsheet opens a cell that starts with = + - @ as a formula. A customer's
+// name is typed by the customer, so every cell is quoted, and one that a
+// spreadsheet would run is prefixed with an apostrophe (CSV injection).
+function csvCell(v) {
+  let t = v == null ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  return `"${t.replace(/"/g, '""')}"`;
+}
+
+function download(name, header, rows) {
+  const text = '\ufeff' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const DUE_STATE = { due: 'Due', soon: 'This week', lapsed: 'Lapsed' };
+
+function dueView() {
+  const rows = S.due;
+  const n = (st) => (rows || []).filter((r) => r.state === st).length;
+  return shell(`
+    <h1 class="pn-h">Due for a visit</h1>
+    <p class="hint">Customers whose usual gap since their last visit is up, or will be this week. A call from the counter wins more of them back than any message. Anyone who has already booked is not here.</p>
+    ${rows ? (rows.length ? `
+      <div class="pn-bar">
+        <span class="hint num">${count(n('due'))} due · ${count(n('soon'))} this week · ${count(n('lapsed'))} lapsed</span>
+        <button class="btn ghost" type="button" data-act="due-csv">Download (CSV)</button>
+      </div>
+      <div class="pn-table-wrap"><table class="pn-table">
+        <thead><tr><th>Name</th><th>Number</th><th>Status</th><th>Last visit</th><th>Due</th><th class="r">Visits</th></tr></thead>
+        <tbody>${rows.map((c) => `<tr class="st-${esc(c.state)}"><td>${esc(c.name || '-')}</td>
+          <td class="num">${c.phone ? `<a href="tel:+91${esc(String(c.phone).replace(/\D+/g, '').slice(-10))}">${esc(prettyPhone(c.phone))}</a>` : '-'}</td>
+          <td><span class="pill">${DUE_STATE[c.state] || esc(c.state)}</span></td>
+          <td>${c.last_visit_at ? dayLabel(c.last_visit_at) : '-'}</td>
+          <td>${c.due_on ? dayLabel(`${c.due_on}T12:00:00+05:30`) : '-'}</td>
+          <td class="r num">${count(c.visits)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="pn-empty">Nobody is due right now.</p>') : skeleton}
+  `);
+}
+
+function insightsView() {
+  const i = S.insights;
+  const table = (title, head, rows) => rows.length ? `<h2 class="pn-h2">${title}</h2>
+    <div class="pn-table-wrap"><table class="pn-table"><thead><tr>${head.map((h, k) => `<th${k ? ' class="r"' : ''}>${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c, k) => `<td${k ? ' class="r num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const take = i?.add_on_take_up || {};
+  const wb = i?.win_back || {};
+  return shell(`
+    <h1 class="pn-h">What earns</h1>
+    <div class="pn-bar">${[7, 30, 90].map((d) => `<button type="button" class="btn ${S.days === d ? 'accent' : 'ghost'}" data-days="${d}">${d} days</button>`).join('')}</div>
+    ${!i ? skeleton : !Number(take.visits) && !Number(wb.sent) ? '<p class="pn-empty">Nothing completed in this period yet.</p>' : `
+      <div class="pn-stats">
+        ${stat('Visits with an add-on', `${count(take.with_add_on)} of ${count(take.visits)}`)}
+        ${(S.features || []).includes('win_back') ? stat('Win-back', `${count(wb.returned)} came back`, `of ${count(wb.sent)} sent`) : ''}
+      </div>
+      ${table('By stylist', ['Stylist', 'Visits', 'Revenue', 'Tips'], (i.by_stylist || []).map((r) => [esc(r.name || 'Not assigned'), count(r.visits), money(r.revenue_paise), money(r.tips_paise)]))}
+      ${table('Top services', ['Service', 'Times', 'Revenue'], (i.top_services || []).map((r) => [esc(r.name), count(r.count), money(r.revenue_paise)]))}
+      ${table('Top add-ons', ['Add-on', 'Times', 'Revenue'], (i.top_add_ons || []).map((r) => [esc(r.name), count(r.count), money(r.revenue_paise)]))}
+      ${table('Top customers', ['Customer', 'Visits', 'Spent'], (i.top_customers || []).map((r) => [esc(r.name || '-'), count(r.visits), money(r.spend_paise)]))}
+    `}
   `);
 }
 
@@ -552,7 +625,16 @@ async function loadView() {
       await loadCustomers();
     } else if (S.view === 'team') {
       S.logins = await rpc('list_staff_logins');
+    } else if (S.view === 'due') {
+      S.due = null; render();
+      S.due = await rpc('due_customers', { p_limit: 500 });
+    } else if (S.view === 'insights') {
+      S.insights = null; render();
+      S.insights = await rpc('owner_insights', { p_days: S.days });
     }
+    // What the plan carries decides which tabs show; the server refuses the
+    // rest whatever is shown (0125).
+    if (!S.features) S.features = await rpc('my_features').catch(() => []);
     if (!S.salonName) {
       const b = await rpc('my_branding').catch(() => null);
       S.salonName = b?.display_name || '';
@@ -575,7 +657,8 @@ function render() {
     ? `<span class="long">${ROLE[S.role] || ''} · </span><button class="linkbtn" type="button" data-act="signout">Sign out</button>`
     : '<a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>';
   if (!signedIn) { main.innerHTML = signinView(); return; }
-  main.innerHTML = ({ today: todayView, bookings: bookingsView, customers: customersView, team: teamView }[S.view] || todayView)();
+  main.innerHTML = ({ today: todayView, due: dueView, bookings: bookingsView, customers: customersView,
+    insights: insightsView, team: teamView }[S.view] || todayView)();
 }
 
 document.addEventListener('submit', async (ev) => {
@@ -636,6 +719,33 @@ async function addVerify(code) {
   main.insertAdjacentHTML('afterbegin', `<div class="alert ok pn-toast">${esc(a.name)} can now sign in.</div>`);
 }
 
+// Every customer, for the owner's own records - the salon is the data
+// fiduciary, and its list is its own. Pages of 100 through the same tenant-
+// scoped function the screen uses; capped so a mistake cannot loop forever.
+async function exportCustomers() {
+  if (S.exporting) return;
+  S.exporting = true; render();
+  try {
+    const all = [];
+    let last = null;
+    for (let page = 0; page < 100; page += 1) {
+      const rows = await rpc('list_customers', {
+        p_search: null, p_cursor_last_visit: last?.last_visit_at ?? null, p_cursor_id: last?.id ?? null, p_limit: 100,
+      });
+      all.push(...rows);
+      if (rows.length < 100) break;
+      last = rows[rows.length - 1];
+    }
+    download(`customers-${todayIso()}.csv`, ['Name', 'Number', 'Last visit', 'Visits', 'Wallet (Rs)'],
+      all.map((c) => [c.name, c.phone, c.last_visit_at ? c.last_visit_at.slice(0, 10) : '', c.visit_count,
+        (Number(c.balance_paise || 0) / 100).toFixed(2)]));
+  } catch (e) {
+    fail(e);
+  } finally {
+    S.exporting = false; render();
+  }
+}
+
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button');
   if (!b) return;
@@ -646,6 +756,13 @@ document.addEventListener('click', async (ev) => {
   if (act === 'back-phone') { S.step = 'phone'; S.problem = ''; stopTicker(); return render(); }
   if (act === 'resend') return sendCode();
   if (act === 'more') { try { await loadCustomers(true); } catch (e) { return fail(e); } return render(); }
+  if (b.dataset.days) { S.days = Number(b.dataset.days); return loadView(); }
+  if (act === 'due-csv') {
+    return download(`due-${todayIso()}.csv`, ['Name', 'Number', 'Status', 'Last visit', 'Due on', 'Visits'],
+      (S.due || []).map((c) => [c.name, c.phone, DUE_STATE[c.state] || c.state,
+        c.last_visit_at ? c.last_visit_at.slice(0, 10) : '', c.due_on || '', c.visits]));
+  }
+  if (act === 'customers-csv') return exportCustomers();
   if (act === 'add-open') { S.add = { name: '', phone: '', role: 'staff', problem: '' }; return render(); }
   if (act === 'add-cancel') { S.add = null; return render(); }
   if (act === 'add-resend') { S.add.challenge = null; return addSend(); }

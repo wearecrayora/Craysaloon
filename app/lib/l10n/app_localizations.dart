@@ -4225,6 +4225,192 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Search'**
   String get bannerActionSearch;
+
+  /// No description provided for @rulesWinBackHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Win-back'**
+  String get rulesWinBackHeading;
+
+  /// No description provided for @rulesWinBackOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Win-back offer'**
+  String get rulesWinBackOffer;
+
+  /// No description provided for @rulesWinBackValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{offer} · after {days} days'**
+  String rulesWinBackValue(String offer, int days);
+
+  /// No description provided for @rulesWinBackAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What brings a customer back?'**
+  String get rulesWinBackAsk;
+
+  /// No description provided for @rulesWinBackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words, like \"20% off your next visit\". A customer who has not come back for this long - or twice their usual gap, if that is longer - gets it once, by push, if they said yes to offers. Anyone who has already booked is left alone. You honour it at the counter - nothing is added to their wallet.'**
+  String get rulesWinBackNote;
+
+  /// No description provided for @rulesWinBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'20% off your next visit'**
+  String get rulesWinBackHint;
+
+  /// No description provided for @rulesWinBackAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Send after'**
+  String get rulesWinBackAfter;
+
+  /// No description provided for @rulesWinBackSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Win-back offer saved.'**
+  String get rulesWinBackSaved;
+
+  /// No description provided for @dashDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due for a visit'**
+  String get dashDueTitle;
+
+  /// No description provided for @dashDueSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{due} due · {soon} this week · {lapsed} lapsed'**
+  String dashDueSummary(int due, int soon, int lapsed);
+
+  /// No description provided for @dashDueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is due right now.'**
+  String get dashDueEmpty;
+
+  /// No description provided for @dueIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers whose usual gap is up, or nearly. A call wins more of them back than any message. Anyone who has already booked is not here.'**
+  String get dueIntro;
+
+  /// No description provided for @dueStateDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get dueStateDue;
+
+  /// No description provided for @dueStateSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get dueStateSoon;
+
+  /// No description provided for @dueStateLapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lapsed'**
+  String get dueStateLapsed;
+
+  /// No description provided for @dueLastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit {date} · {visits} visits'**
+  String dueLastVisit(String date, int visits);
+
+  /// No description provided for @dueCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get dueCall;
+
+  /// No description provided for @dueCallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot make calls. The number is {phone}.'**
+  String dueCallFailed(String phone);
+
+  /// No description provided for @dashInsightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What earns'**
+  String get dashInsightsTitle;
+
+  /// No description provided for @dashByStylist.
+  ///
+  /// In en, this message translates to:
+  /// **'By stylist'**
+  String get dashByStylist;
+
+  /// No description provided for @dashStylistLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{visits} visits · tips {tips}'**
+  String dashStylistLine(int visits, String tips);
+
+  /// No description provided for @dashUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get dashUnassigned;
+
+  /// No description provided for @dashTopServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Top services'**
+  String get dashTopServices;
+
+  /// No description provided for @dashTopAddOns.
+  ///
+  /// In en, this message translates to:
+  /// **'Top add-ons'**
+  String get dashTopAddOns;
+
+  /// No description provided for @dashCountMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {money}'**
+  String dashCountMoney(int count, String money);
+
+  /// No description provided for @dashAddOnTakeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits with an add-on'**
+  String get dashAddOnTakeUp;
+
+  /// No description provided for @dashAddOnTakeUpValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} of {whole}'**
+  String dashAddOnTakeUpValue(int part, int whole);
+
+  /// No description provided for @dashTopCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top customers'**
+  String get dashTopCustomers;
+
+  /// No description provided for @dashWinBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Win-back'**
+  String get dashWinBack;
+
+  /// No description provided for @dashWinBackValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{sent} sent · {returned} came back'**
+  String dashWinBackValue(int sent, int returned);
+
+  /// No description provided for @dashInsightsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing completed in this period yet.'**
+  String get dashInsightsEmpty;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

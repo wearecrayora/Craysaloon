@@ -11,6 +11,7 @@ import '../../domain/join/join_link.dart' show JoinLink;
 import '../../domain/banners/banners.dart';
 import '../../domain/customer/customer.dart';
 import '../../domain/dashboard/dashboard.dart';
+import '../../domain/dashboard/growth.dart';
 import '../../domain/join/cray_api.dart';
 import '../../domain/notifications/push_api.dart';
 import '../../domain/privacy/privacy.dart';
@@ -33,7 +34,7 @@ import '../../domain/wallet/wallet.dart';
 class SupabaseCrayApi
     implements CrayApi, SalonReads, SalonWrites, SalonBookings, PrivacyApi, WalletApi,
         PushApi, ReferralApi, DashboardApi, VisitApi, SalonAccountApi, CustomerApi,
-        SalonHoursApi, StaffLoginsApi, SessionApi, AppConfigApi, BannersApi {
+        SalonHoursApi, StaffLoginsApi, SessionApi, AppConfigApi, BannersApi, GrowthApi {
   SupabaseCrayApi(this._client);
 
   final SupabaseClient _client;
@@ -1357,7 +1358,7 @@ class SupabaseCrayApi
           .select('display_name,legal_name,address,phone,email,gst_number,gst_rate_bp,'
               'working_hours,wallet_rule,reward_rule,cancellation_policy,'
               'default_reminder_cycle_days,grievance_name,grievance_email,grievance_phone,'
-              'birthday_offer')
+              'birthday_offer,win_back_offer,win_back_days')
           .limit(1),
     );
     if (rows.isEmpty) return null;
@@ -1379,6 +1380,8 @@ class SupabaseCrayApi
       grievanceEmail: r['grievance_email'] as String?,
       grievancePhone: r['grievance_phone'] as String?,
       birthdayOffer: r['birthday_offer'] as String?,
+      winBackOffer: r['win_back_offer'] as String?,
+      winBackDays: (r['win_back_days'] as num?)?.toInt() ?? 60,
     );
   }
 
@@ -1822,6 +1825,107 @@ class SupabaseCrayApi
             if (_asMap(raw)?['day'] case final String day) day,
         ],
       );
+    } on PostgrestException catch (e) {
+      throw CrayApiException(
+        e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e),
+      );
+    } catch (_) {
+      throw const CrayApiException(CrayErrorKind.network);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // GrowthApi (0127). Who is due (every plan), what earns and the win-back
+  // offer (Growth, Pro) - the plan is the server's to enforce.
+  // -------------------------------------------------------------------------
+
+  @override
+  Future<List<DueCustomer>> dueCustomers() async {
+    try {
+      final rows = await _client.rpc<dynamic>('due_customers', params: {'p_limit': 200});
+      return [
+        for (final raw in (rows as List? ?? const []))
+          if (_asMap(raw) case final r?)
+            DueCustomer(
+              id: r['id'] as String? ?? '',
+              name: r['name'] as String? ?? '',
+              phone: r['phone'] as String?,
+              lastVisitAt: _time(r['last_visit_at']),
+              dueOn: DateTime.tryParse(r['due_on'] as String? ?? ''),
+              daysOverdue: _int(r['days_overdue']),
+              state: r['state'] as String? ?? 'due',
+              visits: _int(r['visits']),
+            ),
+      ];
+    } on PostgrestException catch (e) {
+      throw CrayApiException(
+        e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e),
+      );
+    } catch (_) {
+      throw const CrayApiException(CrayErrorKind.network);
+    }
+  }
+
+  @override
+  Future<Insights> insights({int days = 30}) async {
+    try {
+      final d = _asMap(await _client.rpc<dynamic>('owner_insights', params: {'p_days': days})) ??
+          const {};
+      List<ItemRow> items(Object? list, {String count = 'count', String money = 'revenue_paise'}) => [
+            for (final raw in (list as List? ?? const []))
+              if (_asMap(raw) case final r?)
+                ItemRow(
+                  name: r['name'] as String? ?? '',
+                  count: _int(r[count]),
+                  revenuePaise: _int(r[money]),
+                ),
+          ];
+      final takeUp = _asMap(d['add_on_take_up']) ?? const {};
+      final winBack = _asMap(d['win_back']) ?? const {};
+      return Insights(
+        days: _int(d['days']),
+        byStylist: [
+          for (final raw in (d['by_stylist'] as List? ?? const []))
+            if (_asMap(raw) case final r?)
+              StylistRow(
+                name: r['name'] as String? ?? '',
+                visits: _int(r['visits']),
+                revenuePaise: _int(r['revenue_paise']),
+                tipsPaise: _int(r['tips_paise']),
+              ),
+        ],
+        topServices: items(d['top_services']),
+        topAddOns: items(d['top_add_ons']),
+        visits: _int(takeUp['visits']),
+        visitsWithAddOn: _int(takeUp['with_add_on']),
+        topCustomers: items(d['top_customers'], count: 'visits', money: 'spend_paise'),
+        winBackSent: _int(winBack['sent']),
+        winBackReturned: _int(winBack['returned']),
+      );
+    } on PostgrestException catch (e) {
+      throw CrayApiException(
+        e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e),
+      );
+    } catch (_) {
+      throw const CrayApiException(CrayErrorKind.network);
+    }
+  }
+
+  @override
+  Future<WinBackRefusal?> setWinBack(String? offer, int days) async {
+    try {
+      final body = _asMap(await _client.rpc<dynamic>('set_win_back', params: {
+            'p_offer': offer,
+            'p_days': days,
+          })) ??
+          const {};
+      if (body['ok'] == true) return null;
+      return switch (body['reason']) {
+        'length' => WinBackRefusal.length,
+        'days' => WinBackRefusal.days,
+        'not_in_plan' => WinBackRefusal.notInPlan,
+        _ => WinBackRefusal.salonUnavailable,
+      };
     } on PostgrestException catch (e) {
       throw CrayApiException(
         e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e),

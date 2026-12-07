@@ -15,7 +15,9 @@ import '../../core/ui/menu.dart';
 import '../../core/ui/salon_mark.dart';
 import '../../core/ui/skeleton.dart';
 import '../../core/ui/notice.dart';
+import '../../domain/dashboard/growth.dart';
 import '../../domain/salon/salon_account.dart';
+import '../dashboard/growth_widgets.dart' show growthApiProvider;
 import '../../l10n/app_localizations.dart';
 import '../salon/salon_account.dart';
 import '../../core/theme/icon_palette.dart';
@@ -429,6 +431,7 @@ class RulesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
     final birthday = hasFeature(ref, 'birthday');
+    final winBack = hasFeature(ref, 'win_back');
     return _WithProfile(
       builder: (context, p) {
         final every = _paise(p.walletRule, 'topup_paise');
@@ -473,6 +476,11 @@ class RulesScreen extends ConsumerWidget {
             if (birthday) ...[
               _Heading(l10n.rulesBirthdayHeading),
               _BirthdayOfferRow(offer: p.birthdayOffer),
+            ],
+            // Win-back (0127): the owner words it, once per lapse, never credit.
+            if (winBack) ...[
+              _Heading(l10n.rulesWinBackHeading),
+              _WinBackRow(offer: p.winBackOffer, days: p.winBackDays),
             ],
             if (p.reminderCycleDays != null) ...[
               _Heading(l10n.rulesReminders),
@@ -737,6 +745,190 @@ class _BirthdayOfferSheetState extends State<_BirthdayOfferSheet> {
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(''),
+                child: Text(l10n.rulesBirthdayTurnOff),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The win-back offer (0127), in the owner's words, and how long since the
+/// last visit counts as lapsed. Shown to the team; changed by the owner only.
+class _WinBackRow extends ConsumerStatefulWidget {
+  const _WinBackRow({required this.offer, required this.days});
+
+  final String? offer;
+  final int days;
+
+  @override
+  ConsumerState<_WinBackRow> createState() => _WinBackRowState();
+}
+
+class _WinBackRowState extends ConsumerState<_WinBackRow> {
+  bool _saving = false;
+
+  Future<void> _change() async {
+    final l10n = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picked = await showModalBottomSheet<(String, int)>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _WinBackSheet(current: widget.offer, days: widget.days),
+    );
+    if (picked == null || !mounted) return;
+    final (text, days) = picked;
+    final next = text.isEmpty ? null : text;
+    if (next == widget.offer && days == widget.days) return;
+    final api = ref.read(growthApiProvider);
+    if (api == null) return;
+    setState(() => _saving = true);
+    try {
+      final refused = await api.setWinBack(next, days);
+      if (refused == null) {
+        ref.invalidate(salonProfileProvider);
+        messenger.notice(l10n.rulesWinBackSaved);
+      } else {
+        messenger.notice(
+          refused == WinBackRefusal.salonUnavailable
+              ? l10n.billingReadOnlyOther
+              : l10n.rulesSaveFailed,
+          kind: NoticeKind.problem,
+        );
+      }
+    } on CrayApiException {
+      messenger.notice(l10n.rulesSaveFailed, kind: NoticeKind.problem);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final text = Theme.of(context).textTheme;
+    final owner = ref.watch(sessionProvider)?.appRole == 'owner';
+
+    final row = Container(
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(l10n.rulesWinBackOffer, style: text.bodyMedium),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              widget.offer == null
+                  ? l10n.rulesBirthdayOff
+                  : l10n.rulesWinBackValue(widget.offer!, widget.days),
+              textAlign: TextAlign.end,
+              style: text.titleMedium,
+            ),
+          ),
+          if (owner) ...[
+            const SizedBox(width: 8),
+            _saving
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.edit_outlined, size: 20),
+          ],
+        ],
+      ),
+    );
+    if (!owner) return row;
+    return Semantics(
+      button: true,
+      label: l10n.rulesWinBackOffer,
+      child: InkWell(onTap: _saving ? null : _change, child: row),
+    );
+  }
+}
+
+class _WinBackSheet extends StatefulWidget {
+  const _WinBackSheet({required this.current, required this.days});
+
+  final String? current;
+  final int days;
+
+  @override
+  State<_WinBackSheet> createState() => _WinBackSheetState();
+}
+
+class _WinBackSheetState extends State<_WinBackSheet> {
+  static const _choices = [30, 45, 60, 90, 120];
+  late final _controller = TextEditingController(text: widget.current ?? '');
+  late int _days = _choices.contains(widget.days) ? widget.days : 60;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final text = Theme.of(context).textTheme;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.rulesWinBackAsk, style: text.titleLarge),
+            const SizedBox(height: 8),
+            Text(l10n.rulesWinBackNote, style: text.bodyMedium),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: l10n.rulesWinBackHint),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.rulesWinBackAfter, style: text.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final d in _choices)
+                  ChoiceChip(
+                    selected: d == _days,
+                    onSelected: (_) => setState(() => _days = d),
+                    label: Text(l10n.rulesDays(d)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(context).pop((_controller.text.trim(), _days)),
+              child: Text(l10n.rulesBirthdaySave),
+            ),
+            if (widget.current != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(('', _days)),
                 child: Text(l10n.rulesBirthdayTurnOff),
               ),
             ],

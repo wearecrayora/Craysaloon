@@ -1845,5 +1845,116 @@
   "bannerActionBookings": "My bookings",
   "bannerActionWallet": "Add money",
   "bannerActionRefer": "Refer & Earn",
-  "bannerActionSearch": "Search"
+  "bannerActionSearch": "Search",
+  "rulesWinBackHeading": "Win-back",
+  "rulesWinBackOffer": "Win-back offer",
+  "rulesWinBackValue": "{offer} · after {days} days",
+  "@rulesWinBackValue": {
+    "placeholders": {
+      "offer": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesWinBackAsk": "What brings a customer back?",
+  "rulesWinBackNote": "In your words, like \"20% off your next visit\". A customer who has not come back for this long - or twice their usual gap, if that is longer - gets it once, by push, if they said yes to offers. Anyone who has already booked is left alone. You honour it at the counter - nothing is added to their wallet.",
+  "rulesWinBackHint": "20% off your next visit",
+  "rulesWinBackAfter": "Send after",
+  "rulesWinBackSaved": "Win-back offer saved.",
+  "dashDueTitle": "Due for a visit",
+  "dashDueSummary": "{due} due · {soon} this week · {lapsed} lapsed",
+  "@dashDueSummary": {
+    "placeholders": {
+      "due": {
+        "type": "int"
+      },
+      "soon": {
+        "type": "int"
+      },
+      "lapsed": {
+        "type": "int"
+      }
+    }
+  },
+  "dashDueEmpty": "Nobody is due right now.",
+  "dueIntro": "Customers whose usual gap is up, or nearly. A call wins more of them back than any message. Anyone who has already booked is not here.",
+  "dueStateDue": "Due",
+  "dueStateSoon": "This week",
+  "dueStateLapsed": "Lapsed",
+  "dueLastVisit": "Last visit {date} · {visits} visits",
+  "@dueLastVisit": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "visits": {
+        "type": "int"
+      }
+    }
+  },
+  "dueCall": "Call",
+  "dueCallFailed": "This phone cannot make calls. The number is {phone}.",
+  "@dueCallFailed": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "dashInsightsTitle": "What earns",
+  "dashByStylist": "By stylist",
+  "dashStylistLine": "{visits} visits · tips {tips}",
+  "@dashStylistLine": {
+    "placeholders": {
+      "visits": {
+        "type": "int"
+      },
+      "tips": {
+        "type": "String"
+      }
+    }
+  },
+  "dashUnassigned": "Not assigned",
+  "dashTopServices": "Top services",
+  "dashTopAddOns": "Top add-ons",
+  "dashCountMoney": "{count} · {money}",
+  "@dashCountMoney": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "money": {
+        "type": "String"
+      }
+    }
+  },
+  "dashAddOnTakeUp": "Visits with an add-on",
+  "dashAddOnTakeUpValue": "{part} of {whole}",
+  "@dashAddOnTakeUpValue": {
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "whole": {
+        "type": "int"
+      }
+    }
+  },
+  "dashTopCustomers": "Top customers",
+  "dashWinBack": "Win-back",
+  "dashWinBackValue": "{sent} sent · {returned} came back",
+  "@dashWinBackValue": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "returned": {
+        "type": "int"
+      }
+    }
+  },
+  "dashInsightsEmpty": "Nothing completed in this period yet."
 }

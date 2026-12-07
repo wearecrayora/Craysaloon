@@ -2426,4 +2426,115 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get bannerActionSearch => 'Search';
+
+  @override
+  String get rulesWinBackHeading => 'Win-back';
+
+  @override
+  String get rulesWinBackOffer => 'Win-back offer';
+
+  @override
+  String rulesWinBackValue(String offer, int days) {
+    return '$offer · after $days days';
+  }
+
+  @override
+  String get rulesWinBackAsk => 'What brings a customer back?';
+
+  @override
+  String get rulesWinBackNote =>
+      'In your words, like \"20% off your next visit\". A customer who has not come back for this long - or twice their usual gap, if that is longer - gets it once, by push, if they said yes to offers. Anyone who has already booked is left alone. You honour it at the counter - nothing is added to their wallet.';
+
+  @override
+  String get rulesWinBackHint => '20% off your next visit';
+
+  @override
+  String get rulesWinBackAfter => 'Send after';
+
+  @override
+  String get rulesWinBackSaved => 'Win-back offer saved.';
+
+  @override
+  String get dashDueTitle => 'Due for a visit';
+
+  @override
+  String dashDueSummary(int due, int soon, int lapsed) {
+    return '$due due · $soon this week · $lapsed lapsed';
+  }
+
+  @override
+  String get dashDueEmpty => 'Nobody is due right now.';
+
+  @override
+  String get dueIntro =>
+      'Customers whose usual gap is up, or nearly. A call wins more of them back than any message. Anyone who has already booked is not here.';
+
+  @override
+  String get dueStateDue => 'Due';
+
+  @override
+  String get dueStateSoon => 'This week';
+
+  @override
+  String get dueStateLapsed => 'Lapsed';
+
+  @override
+  String dueLastVisit(String date, int visits) {
+    return 'Last visit $date · $visits visits';
+  }
+
+  @override
+  String get dueCall => 'Call';
+
+  @override
+  String dueCallFailed(String phone) {
+    return 'This phone cannot make calls. The number is $phone.';
+  }
+
+  @override
+  String get dashInsightsTitle => 'What earns';
+
+  @override
+  String get dashByStylist => 'By stylist';
+
+  @override
+  String dashStylistLine(int visits, String tips) {
+    return '$visits visits · tips $tips';
+  }
+
+  @override
+  String get dashUnassigned => 'Not assigned';
+
+  @override
+  String get dashTopServices => 'Top services';
+
+  @override
+  String get dashTopAddOns => 'Top add-ons';
+
+  @override
+  String dashCountMoney(int count, String money) {
+    return '$count · $money';
+  }
+
+  @override
+  String get dashAddOnTakeUp => 'Visits with an add-on';
+
+  @override
+  String dashAddOnTakeUpValue(int part, int whole) {
+    return '$part of $whole';
+  }
+
+  @override
+  String get dashTopCustomers => 'Top customers';
+
+  @override
+  String get dashWinBack => 'Win-back';
+
+  @override
+  String dashWinBackValue(int sent, int returned) {
+    return '$sent sent · $returned came back';
+  }
+
+  @override
+  String get dashInsightsEmpty => 'Nothing completed in this period yet.';
 }
