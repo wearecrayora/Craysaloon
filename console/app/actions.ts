@@ -62,6 +62,7 @@ import {
   publishAnnouncement,
   endAnnouncement,
 } from '@/server/admin-db';
+import { FEATURES, type Feature } from '@/lib/features';
 import { APP_TILES, APP_SECTIONS, APP_SWITCHES, ANNOUNCEMENT_ICONS } from '@/lib/app-config';
 
 /**
@@ -461,12 +462,12 @@ export async function featureFlagAction(_prev: ActionState, form: FormData): Pro
   const value = String(form.get('value') ?? '');
   const reason = String(form.get('reason') ?? '').trim();
 
-  if (flag !== 'dashboard' && flag !== 'referrals') return { error: 'Unknown feature.' };
+  if (!(FEATURES as readonly string[]).includes(flag)) return { error: 'Unknown feature.' };
   if (!reason) return { error: 'A reason is required, and audited.' };
   const enabled = value === 'on' ? true : value === 'off' ? false : null;
 
   try {
-    await setFeatureFlag(admin.id, salonId, flag, enabled, reason);
+    await setFeatureFlag(admin.id, salonId, flag as Feature, enabled, reason);
     revalidatePath(`/salon/${salonId}/billing`);
     return { ok: 'Saved.' };
   } catch (e) {

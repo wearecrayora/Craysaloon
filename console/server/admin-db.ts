@@ -1,5 +1,6 @@
 import 'server-only';
 import postgres from 'postgres';
+import type { Feature } from '@/lib/features';
 
 /**
  * The ONLY path from the console to the admin plane.
@@ -278,7 +279,7 @@ export async function recordSetupFee(
 // ---------------------------------------------------------------------------
 
 export type BillingState = 'unbilled' | 'active' | 'grace' | 'suspended' | 'purge_due';
-export type Feature = 'dashboard' | 'referrals';
+export type { Feature } from '@/lib/features';
 
 export type BillingOverview = {
   subscription: {

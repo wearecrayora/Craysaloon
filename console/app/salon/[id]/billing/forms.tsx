@@ -9,13 +9,22 @@ import {
   subscriptionPaymentAction,
   type ActionState,
 } from '@/app/actions';
-import type { BillingOverview, Feature } from '@/server/admin-db';
+import type { BillingOverview } from '@/server/admin-db';
+import { FEATURES, type Feature } from '@/lib/features';
 
 const empty: ActionState = {};
 
 const FEATURE_WORDS: Record<Feature, string> = {
   dashboard: "Owner's dashboard",
   referrals: 'Refer & Earn',
+  add_ons: 'Add-ons at booking',
+  birthday: 'Birthday offers',
+  banners: 'Home-screen banners',
+  retention: 'Retention table',
+  announcements: 'Announcements',
+  custom_font: "The salon's own font",
+  win_back: 'Win-back offers',
+  insights: 'What earns (stylist revenue, top services)',
 };
 
 function Result({ state }: { state: ActionState }) {
@@ -229,7 +238,7 @@ export function BillingForms({
               const row = billing.features[f];
               return (
                 <tr key={f}>
-                  <td>{FEATURE_WORDS[f]}</td>
+                  <td>{FEATURE_WORDS[f] ?? f}</td>
                   <td>{row.plan ? 'Yes' : 'No'}</td>
                   <td>{row.override === null ? '—' : row.override ? 'On' : 'Off'}</td>
                   <td>
@@ -246,8 +255,9 @@ export function BillingForms({
           <div>
             <label htmlFor="flag">Feature</label>
             <select id="flag" name="flag">
-              <option value="dashboard">{FEATURE_WORDS.dashboard}</option>
-              <option value="referrals">{FEATURE_WORDS.referrals}</option>
+              {FEATURES.map((f) => (
+                <option key={f} value={f}>{FEATURE_WORDS[f]}</option>
+              ))}
             </select>
           </div>
           <div>
