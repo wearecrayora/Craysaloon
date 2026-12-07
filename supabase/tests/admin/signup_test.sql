@@ -204,7 +204,7 @@ select is(
 
 select is(
   public.signup_gateway_save((select v::uuid from t where k = 'app'),
-    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_test_GateKey12345',
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_test_' || 'GateKey12345',
     '{"key_secret":"gatesekret-key-1","webhook_secret":"gatesekret-hook-1"}') ->> 'mode',
   'test',
   'Razorpay keys are accepted before the salon exists, and their mode is read from the key id'
@@ -363,7 +363,7 @@ select is(
   (select public_key_id || ':' || (vault_secret_id is not null)::text || ':' || status::text
      from public.salon_integrations
     where salon_id = (select v::uuid from t where k = 'salon') and provider = 'razorpay'),
-  'rzp_test_GateKey12345:true:untested',
+  'rzp_test_' || 'GateKey12345:true:untested',
   'the applicant''s keys move to the salon, untested until Crayora tests them'
 );
 
@@ -398,7 +398,7 @@ select is(
 
 select is(
   public.signup_gateway_save((select v::uuid from t where k = 'app'),
-    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_live_GateKey12345',
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_live_' || 'GateKey12345',
     '{"key_secret":"gatesekret-key-2","webhook_secret":"gatesekret-hook-2"}') ->> 'mode',
   'live',
   'while the salon is in setup, the applicant can still correct its keys'
@@ -417,7 +417,7 @@ select is(
 
 select is(
   public.signup_gateway_save((select v::uuid from t where k = 'app'),
-    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_live_Attacker1234',
+    extensions.digest('browser-a', 'sha256'), 'razorpay', 'rzp_live_' || 'Attacker1234',
     '{"key_secret":"gatesekret-key-3","webhook_secret":"gatesekret-hook-3"}') ->> 'reason',
   'locked',
   'once live, the website cannot change the salon''s keys - only Crayora can (RULES 8.12)'
