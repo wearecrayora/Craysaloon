@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cray Salon — your salon's own app. Customers who come back.</title>
-<meta name="description" content="A branded app for your salon: bookings, a prepaid wallet, reminders that bring customers back, and refer-a-friend. No setup fee. Apply online in about 10 minutes.">
+<title>Cray Salon: aapke salon ka apna app. Ek baar aaya customer, baar-baar aayega.</title>
+<meta name="description" content="Aapke salon ka apna app: booking, prepaid wallet, sahi time par reminder, add-on, refer &amp; earn, aur owner panel. Koi setup fee nahi. 10 minute mein online apply karein.">
 <meta name="theme-color" content="#faf9f6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cray Salon">
-<meta property="og:title" content="Cray Salon — your salon's own app">
-<meta property="og:description" content="Bookings, a prepaid wallet, reminders and refer-a-friend, in your salon's name and colours. No setup fee.">
-<meta property="og:image" content="/img/icon-192.png">
+<meta property="og:title" content="Cray Salon: aapke salon ka apna app">
+<meta property="og:description" content="Booking, wallet, reminder aur refer &amp; earn, aapke salon ke naam aur colours mein. Koi setup fee nahi.">
+<meta property="og:image" content="https://craysalon.app/img/photos/barber-at-work.webp">
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/photos/barber-at-work.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/home.css">
 </head>
-<body>
+<body class="home">
 
 <header class="top" id="top">
   <div class="wrap">
@@ -27,33 +29,41 @@
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#features">Features</a>
-      <a href="#how">How it works</a>
+      <a href="#panel">Owner panel</a>
+      <a href="#why">Kyun Cray Salon</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="login-link" href="/login">Log in</a>
-    <a class="btn small accent" href="/login?next=start&amp;plan=pro">Get started</a>
+    <a class="btn small accent" href="/login?next=start&amp;plan=pro">Shuru karein</a>
   </div>
 </header>
 
 <main>
-<section class="hero">
+
+<!-- ============================== HERO ============================== -->
+<section class="h-hero">
   <div class="wrap">
-    <div>
-      <p class="eyebrow">For salons, barbershops &amp; beauty parlours</p>
-      <h1>Your salon’s own app. Customers who <em>come back.</em></h1>
-      <p class="lede">An app with your name, your logo and your colours, so customers can book, keep money in a prepaid wallet, get reminded when they’re due, and send their friends to you.</p>
+    <div class="h-copy">
+      <p class="pill-note"><span class="live-dot" aria-hidden="true"></span> Salon, barbershop aur beauty parlour ke liye</p>
+      <h1>Ek baar aaya customer, <em><span class="nw">baar-baar</span> aayega.</em></h1>
+      <p class="lede">Aapke salon ka apna app, aapke naam, logo aur colours ke saath. Customer ek tap mein booking karte hain, wallet mein paisa rakhte hain, sahi din par reminder paate hain, aur apne doston ko bhi aapke paas bhejte hain.</p>
       <div class="ctas">
-        <a class="btn accent" href="/login?next=start&amp;plan=pro">Start your salon app <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn ghost" href="#pricing">See pricing</a>
+        <a class="btn accent" href="/login?next=start&amp;plan=pro">Apna salon app banayein <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#panel">Owner panel dekhein</a>
       </div>
-      <p class="fine">No setup fee · Apply online in about 10 minutes · Customer payments go straight to your bank</p>
+      <ul class="trust" aria-label="Short facts">
+        <li><b>₹0</b> setup fee</li>
+        <li>Paisa seedha <b>aapke bank</b> mein</li>
+        <li>English, <b lang="hi">हिन्दी</b> aur Hinglish</li>
+      </ul>
     </div>
 
-    <div class="stage" aria-hidden="true">
-      <img class="deco d1" src="/img/i8/dryer.webp" alt="" width="132" height="132">
-      <img class="deco d2" src="/img/i8/barbershop.webp" alt="" width="120" height="120">
-      <div class="phone">
+    <div class="h-visual" aria-hidden="true">
+      <figure class="h-photo">
+        <img src="/img/photos/barber-at-work.webp" alt="" width="733" height="1100" fetchpriority="high" decoding="async">
+      </figure>
+      <div class="phone h-phone">
         <div class="screen">
           <div class="bar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><b></b></span></div>
           <div class="head">
@@ -61,199 +71,357 @@
             <div><b>Glow Studio</b><span>Bhubaneswar</span></div>
           </div>
           <div class="wallet">
-            <small>Your wallet</small>
+            <small>Aapka wallet</small>
             <div class="amt">₹1,250</div>
-            <div class="row"><span>Paid ₹1,100</span><span>Bonus ₹150</span></div>
+            <div class="row"><span>Diya ₹1,100</span><span>Bonus ₹150</span></div>
           </div>
           <div class="tile">
             <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
-            <div><b>Haircut due this week</b><span>Last visit 28 days ago · Ravi</span></div>
+            <div><b>Haircut is hafte due hai</b><span>Pichhli visit 28 din pehle · Ravi</span></div>
           </div>
           <div class="tile">
             <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></div>
-            <div><b>Refer a friend, both get ₹100</b><span>Share your code GLOW-ASHA</span></div>
+            <div><b>Dost ko bulaiye, dono ko ₹100</b><span>Aapka code GLOW-ASHA</span></div>
           </div>
-          <div class="tile">
-            <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1Z"/></svg></div>
-            <div><b>Hair spa + head massage</b><span>Add-on ₹200 · 20 min</span></div>
-          </div>
-          <div class="book">Book a visit</div>
+          <div class="book">Visit book karein</div>
         </div>
       </div>
-      <div class="float one"><b>Reminder sent</b><span class="dot"></span>Asha, your haircut is due. Book in one tap.</div>
-      <div class="float two"><b>₹5,000 topped up</b>+ ₹500 bonus, into your account</div>
+      <div class="chip-card c-remind"><span class="ok-dot"></span><div><b>Reminder gaya</b>Asha, aapka haircut due hai. Ek tap mein book karein.</div></div>
+      <div class="chip-card c-topup"><div class="ico">₹</div><div><b>₹5,000 top-up</b>+ ₹500 bonus, aapke account mein</div></div>
+      <div class="chip-card c-today"><small>Aaj ki kamai</small><b class="num">₹28,450</b><span>23 visits · avg ₹1,237</span></div>
     </div>
   </div>
 </section>
 
-<div class="strip">
-  <div class="wrap">
-    <span>Your brand, not ours</span>
-    <span>English, हिन्दी &amp; Hinglish</span>
-    <span>Money goes to your own Razorpay</span>
-    <span>No setup fee</span>
-    <span>Works offline at the counter</span>
+<!-- ============================== MARQUEE ============================== -->
+<div class="marquee" aria-label="What the app does">
+  <div class="track">
+    <ul>
+      <li>Booking</li><li>Prepaid wallet</li><li>Smart reminder</li><li>Add-on</li><li>Refer &amp; earn</li>
+      <li>Birthday offer</li><li>WhatsApp</li><li>Owner panel</li><li>Ratings</li><li>Offline counter</li>
+    </ul>
+    <ul aria-hidden="true">
+      <li>Booking</li><li>Prepaid wallet</li><li>Smart reminder</li><li>Add-on</li><li>Refer &amp; earn</li>
+      <li>Birthday offer</li><li>WhatsApp</li><li>Owner panel</li><li>Ratings</li><li>Offline counter</li>
+    </ul>
   </div>
 </div>
 
+<!-- ============================== FACTS ============================== -->
+<section class="facts">
+  <div class="wrap">
+    <div class="fact reveal"><b class="num">₹0</b><span>Setup fee. Sirf monthly plan.</span></div>
+    <div class="fact reveal" style="--d:.06s"><b class="num">10 min</b><span>Online apply karne mein lagte hain.</span></div>
+    <div class="fact reveal" style="--d:.12s"><b class="num">1 din</b><span>Mein aapka salon live, aam taur par.</span></div>
+    <div class="fact reveal" style="--d:.18s"><b class="num">3</b><span>Bhashayein: English, हिन्दी, Hinglish.</span></div>
+  </div>
+</section>
+
+<!-- ============================== THE PROBLEM ============================== -->
+<section class="block leaks" id="problem">
+  <div class="wrap">
+    <div class="leaks-grid">
+      <figure class="leaks-photo reveal">
+        <img src="/img/photos/local-barber.webp" alt="A barber shaving a customer in a small neighbourhood shop" width="1100" height="734" loading="lazy" decoding="async">
+        <figcaption>Har mohalle ka salon. Har roz naye customer. Par kitne wapas aate hain?</figcaption>
+      </figure>
+      <div>
+        <p class="eyebrow">Problem kya hai</p>
+        <h2>Har salon ki kamai mein <em>teen chhupe hue chhed</em> hain.</h2>
+        <p class="sub">Customer bure haircut ki wajah se nahi jaata. Woh bhool jaata hai, ya koi doosra salon pehle yaad dila deta hai.</p>
+        <ol class="leak-list">
+          <li class="reveal">
+            <div class="leak-no">1</div>
+            <div><p class="was">Customer aaya, gaya, aur uska koi record nahi bana.</p>
+              <p class="now"><b>Ab</b> har customer ka naam, number, service aur last visit apne aap save hota hai.</p></div>
+          </li>
+          <li class="reveal" style="--d:.08s">
+            <div class="leak-no">2</div>
+            <div><p class="was">Sahi time par kisi ne yaad nahi dilaya.</p>
+              <p class="now"><b>Ab</b> har service ka apna cycle hai: haircut 25-35 din, facial 30-45 din. Reminder khud chala jaata hai.</p></div>
+          </li>
+          <li class="reveal" style="--d:.16s">
+            <div class="leak-no">3</div>
+            <div><p class="was">Customer ne sirf basic service li, kyunki add-on dikhe hi nahi.</p>
+              <p class="now"><b>Ab</b> booking ke time sahi add-on dikhte hain, price aur time ke saath.</p></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="loop reveal" aria-label="How a walk-in becomes a regular">
+      <span>Walk-in customer</span><i>→</i><span>Saved customer</span><i>→</i><span>Wallet mein paisa</span><i>→</i>
+      <span>Sahi din reminder</span><i>→</i><span>Repeat booking</span><i>→</i><span>Add-on</span><i>→</i>
+      <span>Referral</span><i>→</i><span class="end">Badhti kamai</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FEATURES (BENTO) ============================== -->
 <section class="block" id="features">
   <div class="wrap">
     <div class="intro reveal">
-      <p class="eyebrow">What you get</p>
-      <h2>Everything that brings a customer back for the next visit.</h2>
-      <p>Most customers don’t leave because of a bad haircut. They forget, or something else comes up. Cray Salon reminds them, rewards them and makes the next booking take one tap.</p>
+      <p class="eyebrow">Customer ke phone par</p>
+      <h2>Woh sab kuch jo customer ko <em>agli visit</em> tak le aaye.</h2>
+      <p>Customer aapke counter par QR scan karta hai, mobile number se login karta hai, aur app aapke salon ka ban jaata hai.</p>
     </div>
-    <div class="grid3">
-      <article class="feature reveal">
-        <img class="art" src="/img/i8/phone.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-        <h3>An app in your name</h3>
-        <p>Your logo, colours and salon name on every screen. Customers scan the QR on your counter and the app opens as your salon.</p>
+
+    <div class="bento">
+      <article class="b-card b-brand reveal">
+        <img class="b-photo" src="/img/photos/stylist-client.webp" alt="A stylist working on a client's hair" width="733" height="1100" loading="lazy" decoding="async">
+        <div class="b-over">
+          <h3>App aapke naam se, hamare nahi</h3>
+          <p>Aapka logo, aapke colours, aapka naam, har screen par. Customer ko lagta hai yeh aapka hi app hai, kyunki hai.</p>
+          <div class="swatches" aria-hidden="true"><i style="background:#7a2e4d"></i><i style="background:#0f6e6a"></i><i style="background:#c2410c"></i><i style="background:#1d4ed8"></i></div>
+        </div>
       </article>
-      <article class="feature reveal">
-        <img class="art" src="/img/i8/wallet.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-        <h3>A prepaid wallet</h3>
-        <p>Customers top up and get a bonus you set, such as ₹5,000 + ₹500. That’s money in your account before the visit, and a reason to come back to you.</p>
+
+      <article class="b-card b-wallet reveal" style="--d:.06s">
+        <div class="mini-wallet" aria-hidden="true">
+          <small>Wallet offer</small>
+          <div class="mw-row"><span>Customer deta hai</span><b class="num">₹500</b></div>
+          <div class="mw-row"><span>Aapka bonus</span><b class="num">+ ₹50</b></div>
+          <div class="mw-total"><span>Use kar sakta hai</span><b class="num">₹550</b></div>
+        </div>
+        <h3>Prepaid wallet</h3>
+        <p>Paisa visit se pehle aapke account mein. Credit sirf aapke salon par chalta hai, isliye customer wapas aapke paas hi aata hai.</p>
       </article>
-      <article class="feature reveal">
-        <img class="art" src="/img/i8/bell.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-        <h3>Reminders that work</h3>
-        <p>When a customer is due for their next haircut, facial or colour, they get a reminder, sent free as a push notification.</p>
+
+      <article class="b-card b-remind reveal" style="--d:.12s">
+        <div class="bubble" aria-hidden="true"><b>Glow Studio</b>✂️ Asha ji, baal set karwa lijiye! Aaj shaam ka slot khaali hai. <span>Abhi book karein →</span></div>
+        <h3>Reminder jo kaam karta hai</h3>
+        <p>Har service ke hisaab se sahi din par, ek baar, free push notification mein. Booking ho gayi to aur reminder nahi.</p>
       </article>
-      <article class="feature reveal">
-        <img class="art" src="/img/i8/calendar.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-        <h3>Bookings without phone calls</h3>
-        <p>Customers pick a service, a stylist and a free time. Your team sees the day at a glance and can mark visits done even when the internet is down.</p>
+
+      <article class="b-card b-addon reveal">
+        <img class="b-photo" src="/img/photos/hair-closeup.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async">
+        <div class="b-over">
+          <ul class="addons" aria-hidden="true">
+            <li><i></i>Head massage <span>+ ₹199 · 15 min</span></li>
+            <li><i></i>Beard trim <span>+ ₹99 · 10 min</span></li>
+          </ul>
+          <h3>Add-on, imaandari se</h3>
+          <p>Booking ke time sahi add-on, saaf price aur time ke saath. Kabhi pehle se tick nahi hota, customer khud chunta hai.</p>
+        </div>
       </article>
-      <article class="feature reveal">
-        <img class="art" src="/img/i8/gift.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
+
+      <article class="b-card b-refer reveal" style="--d:.06s">
+        <img class="b-art" src="/img/i8/gift.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
         <h3>Refer &amp; earn</h3>
-        <p>Happy customers share a code. The reward is paid only after the friend’s first paid visit, so you pay only for real customers.</p>
+        <p>Khush customer apna code bhejta hai. Reward tabhi milta hai jab dost ki pehli visit poori ho aur payment ho jaaye. Aap sirf asli customer ke liye dete hain.</p>
       </article>
-      <article class="feature reveal">
-        <img class="art" src="/img/i8/chart.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-        <h3>Know who’s slipping away</h3>
-        <p>See today’s money, wallet balances, and which customers haven’t been back. Reach them before they find another salon.</p>
+
+      <article class="b-card b-offline reveal" style="--d:.12s">
+        <img class="b-art" src="/img/i8/calendar.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+        <h3>Internet gaya? Counter chalta rahega.</h3>
+        <p>Booking dekhna aur visit complete karna offline bhi hota hai. Net aate hi sab apne aap sync.</p>
+      </article>
+
+      <article class="b-card b-rate reveal" style="--d:.18s">
+        <div class="stars-row" aria-hidden="true">★★★★★</div>
+        <h3>Rating aur Google review</h3>
+        <p>Har visit ke baad customer se rating. 3 ya kam star aaye to aapko turant pata chalta hai, taaki aap baat sambhal sakein.</p>
       </article>
     </div>
   </div>
 </section>
 
-<section class="block" id="how" style="padding-top:0">
+<!-- ============================== OWNER PANEL ============================== -->
+<section class="block panel-sec" id="panel">
   <div class="wrap">
     <div class="intro reveal">
-      <p class="eyebrow">How it works</p>
-      <h2>From this page to your counter in about a day.</h2>
+      <p class="eyebrow">Owner panel</p>
+      <h2>Aapka poora salon, <em>ek screen par.</em></h2>
+      <p>Phone ho ya laptop, salon panel mein dikhta hai aaj kya zaroori hai, kisse baat karni hai, aur kya kamaa rahe hain. Neeche asli screens hain.</p>
     </div>
-    <ol class="steps reveal">
-      <li><img class="art" src="/img/i8/clipboard.webp" alt="" width="68" height="68" loading="lazy" decoding="async"><h3>Apply online</h3><p>Tell us about your salon: services and prices, opening hours, your logo. It takes about 10 minutes, and you pay the first month online.</p></li>
-      <li><img class="art" src="/img/i8/inspection.webp" alt="" width="68" height="68" loading="lazy" decoding="async"><h3>We set you up</h3><p>Our team checks everything, connects your Razorpay account so payments land in your bank, and switches your salon on, usually within one working day.</p></li>
-      <li><img class="art" src="/img/i8/qr.webp" alt="" width="68" height="68" loading="lazy" decoding="async"><h3>Customers scan &amp; join</h3><p>Put your QR on the counter and the mirror. Customers scan it, log in with their mobile number, and your salon is on their phone.</p></li>
+
+    <div class="shots">
+      <input type="radio" name="shot" id="s1" checked>
+      <input type="radio" name="shot" id="s2">
+      <input type="radio" name="shot" id="s3">
+      <input type="radio" name="shot" id="s4">
+      <div class="shot-tabs" role="presentation">
+        <label for="s1"><b>Aaj kya zaroori hai</b><span>Laal aur peele reminder</span></label>
+        <label for="s2"><b>WhatsApp par baat</b><span>Birthday, follow-up, win-back</span></label>
+        <label for="s3"><b>Har customer ki kahani</b><span>Visits, wallet, notes</span></label>
+        <label for="s4"><b>Message aapke shabdon mein</b><span>English, हिन्दी, Hinglish</span></label>
+      </div>
+      <div class="shot-stage">
+        <figure class="shot sh1">
+          <div class="browser"><div class="b-bar"><i></i><i></i><i></i><span>craysalon.app/panel</span></div>
+            <img src="/img/panel/panel-today.webp" alt="The panel's Today screen: a red reminder for an unhappy rating, yellow reminders for the plan renewal, follow-ups, birthdays and lapsed regulars, then today's revenue" width="1600" height="871" loading="lazy" decoding="async"></div>
+          <figcaption><b>Laal</b> matlab aaj hi kariye: plan ka payment, naraz customer. <b>Peela</b> matlab is hafte: follow-up, birthday, jo customer aana band kar gaye. Har reminder ke saath woh button jo kaam kar de.</figcaption>
+        </figure>
+        <figure class="shot sh2">
+          <div class="browser"><div class="b-bar"><i></i><i></i><i></i><span>craysalon.app/panel · Reach out</span></div>
+            <img src="/img/panel/panel-reach.webp" alt="The Reach out screen: birthdays this week, each with a WhatsApp button, and No consent for a customer who did not agree to offers" width="1600" height="871" loading="lazy" decoding="async"></div>
+          <figcaption>Group chuniye, message chuniye, WhatsApp dabaaiye. Message customer ki bhasha mein pehle se likha milta hai, bhejte aap khud hain. Jisne offer ke liye mana kiya, use offer nahi jaata.</figcaption>
+        </figure>
+        <figure class="shot sh3 tall">
+          <div class="phone-frame"><img src="/img/panel/panel-customer.webp" alt="One customer's page: visits, amount spent, average bill, wallet, next booking, WhatsApp shortcuts and notes" width="780" height="1640" loading="lazy" decoding="async"></div>
+          <figcaption>Kitni baar aaye, kitna kharch kiya, wallet mein kitna hai, agli booking kab hai, aur aksar kya karwate hain. Note likhiye aur "yaad dilana" ki date daaliye, us din yeh Today par dikhega.</figcaption>
+        </figure>
+        <figure class="shot sh4">
+          <div class="browser"><div class="b-bar"><i></i><i></i><i></i><span>craysalon.app/panel · Messages</span></div>
+            <img src="/img/panel/panel-messages.webp" alt="The Messages editor in Hinglish: each message with its words, the values it can fill in, and a Save button" width="1600" height="871" loading="lazy" decoding="async"></div>
+          <figcaption>Hamare likhe message tayyar hain. Chahein to har message apne andaaz mein badliye: <code>{{name}}</code> jaise shabd har customer ke liye khud bhar jaate hain.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <ul class="panel-points">
+      <li class="reveal"><b>Aaj ki kamai</b> visits, average bill, wallet collection, ek nazar mein.</li>
+      <li class="reveal" style="--d:.06s"><b>Kaun due hai</b> call list, number ke saath, CSV mein bhi.</li>
+      <li class="reveal" style="--d:.12s"><b>Stylist ki kamai</b> revenue, tips, top services (Growth aur Pro).</li>
+      <li class="reveal" style="--d:.18s"><b>Team logins</b> manager aur stylist apne number se.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== WHY ============================== -->
+<section class="block why" id="why">
+  <div class="wrap">
+    <div class="why-head">
+      <div class="intro reveal">
+        <p class="eyebrow">Kyun Cray Salon</p>
+        <h2>Sirf booking app nahi. <em>Wapas bulane ka system.</em></h2>
+        <p>Har cheez ek hi kaam ke liye bani hai: ek baar aaye customer ko aapka regular banana. Aur har cheez imaandari se.</p>
+      </div>
+      <figure class="why-photo reveal"><img src="/img/photos/salon-chairs.webp" alt="An empty, bright salon with three chairs facing a long mirror" width="1100" height="733" loading="lazy" decoding="async"></figure>
+    </div>
+    <ol class="reasons">
+      <li class="reveal"><h3>Aapka brand, hamara nahi</h3><p>Customer ko app mein sirf aapka naam, logo aur colours dikhte hain.</p></li>
+      <li class="reveal" style="--d:.05s"><h3>Paisa aapka, seedha aapke bank mein</h3><p>Har top-up aapke apne Razorpay account mein jaata hai. Crayora beech mein kabhi paisa nahi rakhta.</p></li>
+      <li class="reveal" style="--d:.1s"><h3>Reminder jo spam nahi lagta</h3><p>Service ke hisaab se sahi din par, ek baar. Customer jab chahe band kar sakta hai.</p></li>
+      <li class="reveal"><h3>Add-on bina zabardasti</h3><p>Kabhi pehle se select nahi. Price aur time hamesha saaf.</p></li>
+      <li class="reveal" style="--d:.05s"><h3>Referral mein dhokha nahi</h3><p>Reward sirf poori aur paid pehli visit ke baad. Koi khud ko refer nahi kar sakta, ek naya customer sirf ek referrer se judta hai.</p></li>
+      <li class="reveal" style="--d:.1s"><h3>Wallet ka pakka hisaab</h3><p>Har rupaye ki entry, kabhi mitti nahi. Diya hua paisa kabhi expire nahi hota, bonus ki expiry aap tay karte hain.</p></li>
+      <li class="reveal"><h3>Har customer ki bhasha</h3><p>English, हिन्दी aur Hinglish. Customer jo chune, message usi mein.</p></li>
+      <li class="reveal" style="--d:.05s"><h3>Data safe, kanoon ke hisaab se</h3><p>Har salon ka data alag. Customer ki marzi ke bina offer nahi. DPDP ke hisaab se bana.</p></li>
+      <li class="reveal" style="--d:.1s"><h3>Koi setup fee nahi</h3><p>Sirf monthly plan. Pehla mahina apply karte waqt, online.</p></li>
     </ol>
   </div>
 </section>
 
+<!-- ============================== HOW ============================== -->
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="intro reveal">
+      <p class="eyebrow">Kaise shuru karein</p>
+      <h2>Is page se aapke counter tak, <em>lagbhag ek din mein.</em></h2>
+    </div>
+    <ol class="steps reveal">
+      <li><img class="art" src="/img/i8/clipboard.webp" alt="" width="68" height="68" loading="lazy" decoding="async"><h3>Online apply karein</h3><p>Salon ki details, services aur rate, timing, logo aur bank account. Lagbhag 10 minute, aur pehle mahine ka payment online.</p></li>
+      <li><img class="art" src="/img/i8/inspection.webp" alt="" width="68" height="68" loading="lazy" decoding="async"><h3>Hum set up karte hain</h3><p>Hamari team sab check karti hai, aapka Razorpay jodti hai taaki paisa aapke bank mein aaye, aur salon live karti hai. Aam taur par ek working day mein.</p></li>
+      <li><img class="art" src="/img/i8/qr.webp" alt="" width="68" height="68" loading="lazy" decoding="async"><h3>Customer scan karein, jud jaayein</h3><p>QR counter aur mirror par lagaiye. Customer scan karke mobile number se login karta hai, aur aapka salon uske phone mein.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PRICING ============================== -->
 <section class="block pricing" id="pricing">
   <div class="wrap">
     <div class="intro reveal">
       <p class="eyebrow">Pricing</p>
-      <h2>Simple monthly plans. No setup fee.</h2>
-      <p>Pay for the first month when you apply. Change plan or stop any time before your next month starts.</p>
+      <h2>Seedhe monthly plan. Koi setup fee nahi.</h2>
+      <p>Pehla mahina apply karte waqt. Plan badalna ho ya band karna ho, agla mahina shuru hone se pehle bata dijiye.</p>
     </div>
 
     <div class="plans">
       <article class="plan">
         <h3>Starter</h3>
-        <p class="for">For a small salon getting its regulars onto an app.</p>
+        <p class="for">Chhote salon ke liye, jo apne regulars ko app par laana chahte hain.</p>
         <div class="price num">₹4,999 <small>/ month</small></div>
-        <p class="billing">Billed monthly · no setup fee</p>
+        <p class="billing">Monthly · koi setup fee nahi</p>
         <ul>
-          <li>Branded app with your logo &amp; colours</li>
-          <li>Bookings &amp; free-time slots</li>
-          <li>Prepaid wallet with online top-ups</li>
-          <li>Visit reminders by push</li>
-          <li>Digital receipts</li>
-          <li>Today’s numbers on your dashboard</li>
-          <li>Who’s due for a visit, with a number to call</li>
-          <li>A salon panel on the web, for owner &amp; manager</li>
+          <li>Aapke logo aur colours wala app</li>
+          <li>Booking aur khaali slot</li>
+          <li>Online top-up wala prepaid wallet</li>
+          <li>Push se visit reminder</li>
+          <li>Digital receipt</li>
+          <li>Dashboard par aaj ke numbers</li>
+          <li>Kaun due hai, call karne ke liye number ke saath</li>
+          <li>Web par salon panel: reminders, WhatsApp, customer notes</li>
           <li><strong>2</strong> staff logins</li>
-          <li class="no">Add-ons, birthday &amp; win-back offers, banners</li>
+          <li class="no">Add-on, birthday aur win-back offer, banner</li>
           <li class="no">Refer &amp; earn</li>
           <li class="no">Retention dashboard</li>
         </ul>
-        <a class="btn ghost block" href="/login?next=start&amp;plan=starter">Choose Starter</a>
+        <a class="btn ghost block" href="/login?next=start&amp;plan=starter">Starter chunein</a>
       </article>
 
       <article class="plan">
         <h3>Growth</h3>
-        <p class="for">For busy salons that want to sell more on every visit.</p>
+        <p class="for">Busy salon ke liye, jo har visit par zyada bechna chahte hain.</p>
         <div class="price num">₹8,999 <small>/ month</small></div>
-        <p class="billing">Billed monthly · no setup fee</p>
+        <p class="billing">Monthly · koi setup fee nahi</p>
         <ul>
-          <li>Everything in Starter</li>
+          <li>Starter ka sab kuch</li>
           <li><strong>5</strong> staff logins</li>
-          <li>Add-ons offered at booking</li>
-          <li>Birthday offers</li>
-          <li><strong>Win-back offers</strong> to customers who stopped coming</li>
-          <li><strong>What earns</strong>: revenue &amp; tips by stylist, top services</li>
-          <li>Banners on the customer’s home screen</li>
+          <li>Booking ke time add-on</li>
+          <li>Birthday offer</li>
+          <li><strong>Win-back offer</strong>, jo aana band kar gaye unke liye</li>
+          <li><strong>What earns</strong>: stylist ki kamai aur tips, top services</li>
+          <li>Customer ki home screen par banner</li>
           <li class="no">Refer &amp; earn</li>
           <li class="no">Retention dashboard</li>
-          <li class="no">Announcements to all customers</li>
+          <li class="no">Sab customers ko announcement</li>
           <li class="no">Priority support</li>
         </ul>
-        <a class="btn ghost block" href="/login?next=start&amp;plan=growth">Choose Growth</a>
+        <a class="btn ghost block" href="/login?next=start&amp;plan=growth">Growth chunein</a>
       </article>
 
       <article class="plan pro">
-        <span class="badge">Best value</span>
+        <span class="badge">Sabse faydemand</span>
         <h3>Pro</h3>
-        <p class="for">Everything Cray Salon does, for salons that want to grow.</p>
+        <p class="for">Cray Salon ka sab kuch, badhne wale salon ke liye.</p>
         <div class="price num">₹9,999 <small>/ month</small></div>
-        <p class="billing">Billed monthly · no setup fee<br><span class="save">Only ₹1,000 more than Growth</span></p>
+        <p class="billing">Monthly · koi setup fee nahi<br><span class="save">Growth se sirf ₹1,000 zyada</span></p>
         <ul>
-          <li>Everything in Growth</li>
+          <li>Growth ka sab kuch</li>
           <li><strong>Unlimited</strong> staff logins</li>
-          <li><strong>Refer &amp; earn</strong>: customers bring friends</li>
-          <li><strong>Retention dashboard</strong>: see who’s slipping away</li>
-          <li>Announcements to all customers</li>
-          <li>Your own font</li>
-          <li>Priority WhatsApp &amp; phone support</li>
-          <li>New features included as they launch</li>
+          <li><strong>Refer &amp; earn</strong>: customer dost laate hain</li>
+          <li><strong>Retention dashboard</strong>: kaun chhod raha hai, dekhiye</li>
+          <li>Sab customers ko announcement</li>
+          <li>Aapka apna font</li>
+          <li>Priority WhatsApp aur phone support</li>
+          <li>Naye features aate hi shaamil</li>
         </ul>
-        <a class="btn accent block" href="/login?next=start&amp;plan=pro">Choose Pro <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn accent block" href="/login?next=start&amp;plan=pro">Pro chunein <span class="arrow" aria-hidden="true">→</span></a>
       </article>
     </div>
 
-    <p class="note">Customer top-ups and payments go straight into your own Razorpay account. Crayora never holds your customers’ money.</p>
+    <p class="note">Customer ka top-up aur payment seedha aapke apne Razorpay account mein jaata hai. Crayora aapke customers ka paisa kabhi nahi rakhta.</p>
 
     <details class="compare">
-      <summary>Compare every feature</summary>
+      <summary>Har feature ki tulna</summary>
       <div class="tablewrap">
         <table>
           <thead><tr><th scope="col">Feature</th><th scope="col">Starter</th><th scope="col">Growth</th><th scope="col" class="pro">Pro</th></tr></thead>
           <tbody>
-            <tr><td>Branded app, salon code &amp; QR pack</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Customer login, profiles &amp; visit history</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Services, bookings, hours &amp; holidays</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Wallet with online top-ups &amp; bonus</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Push reminders</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Digital receipts</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Mark visits done offline</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Owner dashboard: today</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Who’s due for a visit (call list &amp; CSV)</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Salon panel on the web</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Branded app, salon code aur QR pack</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Customer login, profile aur visit history</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Services, booking, timing aur chhuttiyan</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Online top-up aur bonus wala wallet</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Push reminder</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Digital receipt, email par bhi</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Offline visit complete</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Owner dashboard: aaj</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Kaun due hai (call list aur CSV)</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Web salon panel: reminders, WhatsApp, notes, messages</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Rating aur Google review link</td><td class="y">✓</td><td class="y">✓</td><td class="y pro">✓</td></tr>
             <tr><td>Staff logins</td><td>2</td><td>5</td><td class="pro"><b>Unlimited</b></td></tr>
-            <tr><td>Add-ons at booking</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Birthday offers</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Win-back offers to lapsed customers</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Stylist revenue &amp; tips, top services &amp; customers</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
-            <tr><td>Home-screen banners</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Booking ke time add-on</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Birthday offer</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Win-back offer</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Stylist revenue aur tips, top services aur customers</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
+            <tr><td>Home-screen banner</td><td class="n">—</td><td class="y">✓</td><td class="y pro">✓</td></tr>
             <tr><td>Refer &amp; earn</td><td class="n">—</td><td class="n">—</td><td class="y pro">✓</td></tr>
             <tr><td>Retention dashboard</td><td class="n">—</td><td class="n">—</td><td class="y pro">✓</td></tr>
-            <tr><td>Announcements</td><td class="n">—</td><td class="n">—</td><td class="y pro">✓</td></tr>
-            <tr><td>Your own font</td><td class="n">—</td><td class="n">—</td><td class="y pro">✓</td></tr>
-            <tr><td>Support</td><td>Email</td><td>Email</td><td class="pro"><b>Priority WhatsApp &amp; phone</b></td></tr>
-            <tr><td>Future features (loyalty points, memberships, branches)</td><td class="n">—</td><td class="n">—</td><td class="y pro">As released</td></tr>
+            <tr><td>Announcement</td><td class="n">—</td><td class="n">—</td><td class="y pro">✓</td></tr>
+            <tr><td>Aapka apna font</td><td class="n">—</td><td class="n">—</td><td class="y pro">✓</td></tr>
+            <tr><td>Support</td><td>Email</td><td>Email</td><td class="pro"><b>Priority WhatsApp aur phone</b></td></tr>
+            <tr><td>Aane wale features (loyalty points, membership, branches)</td><td class="n">—</td><td class="n">—</td><td class="y pro">Jaise aayenge</td></tr>
           </tbody>
         </table>
       </div>
@@ -261,34 +429,38 @@
   </div>
 </section>
 
+<!-- ============================== FAQ ============================== -->
 <section class="block" id="faq">
   <div class="wrap faq">
     <div class="reveal">
-      <p class="eyebrow">Questions</p>
-      <h2>Good to know before you start.</h2>
+      <p class="eyebrow">Sawaal</p>
+      <h2>Shuru karne se pehle jaan lijiye.</h2>
+      <p class="faq-help">Kuch aur poochna hai? <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> par likhiye.</p>
     </div>
     <div>
-      <details><summary>Is there a setup fee?</summary><p>No. You pay only the monthly plan. The first month is paid when you apply, and your salon is created as soon as the payment is confirmed.</p></details>
-      <details><summary>Where does my customers’ money go?</summary><p>Straight into your salon’s own Razorpay account, and from there to your bank. Crayora never holds it. Wallet credit can be used only at your salon.</p></details>
-      <details><summary>What happens after I pay?</summary><p>Your salon is created right away with its own salon code. Our team checks your details, connects your Razorpay account and switches the salon on, usually within one working day. You then install the app, enter your salon code and log in with the mobile number you verified.</p></details>
-      <details><summary>What do I need to get started?</summary><p>Your mobile number, your services and prices, and your opening hours. A logo helps but isn’t required. To take online payments you’ll need a Razorpay account in your salon’s name, and we’ll help you set it up.</p></details>
-      <details><summary>Do my customers need to download something?</summary><p>Yes, the Cray Salon app. Android comes first and iPhone is on its way. When they scan your QR, the app opens as your salon, with your name and colours.</p></details>
-      <details><summary>Can I change my plan later?</summary><p>Yes. Write to us and the new plan starts from your next month.</p></details>
-      <details><summary>Does it work in Hindi?</summary><p>Yes. Customers can use the app in English, हिन्दी or Hinglish.</p></details>
-      <details><summary>Is my customers’ data safe?</summary><p>Every salon’s data is kept separate from every other salon’s. Customers choose what they agree to, can change their mind at any time, and can ask for their data to be deleted.</p></details>
+      <details><summary>Kya koi setup fee hai?</summary><p>Nahi. Sirf monthly plan. Pehla mahina apply karte waqt online dete hain, aur payment confirm hote hi aapka salon ban jaata hai.</p></details>
+      <details><summary>Customer ka paisa kahan jaata hai?</summary><p>Seedha aapke salon ke apne Razorpay account mein, aur wahan se aapke bank mein. Crayora use kabhi nahi rakhta. Wallet ka credit sirf aapke salon par chalta hai.</p></details>
+      <details><summary>Payment ke baad kya hota hai?</summary><p>Aapka salon turant apne salon code ke saath ban jaata hai. Hamari team details check karti hai, Razorpay jodti hai aur salon live karti hai, aam taur par ek working day mein. Phir aap app install karke salon code daalte hain aur apne verified number se login karte hain.</p></details>
+      <details><summary>Shuru karne ke liye kya chahiye?</summary><p>Aapka mobile number, services aur unke rate, aur salon ki timing. Logo ho to achha, zaroori nahi. Online payment ke liye salon ke naam ka Razorpay account chahiye, use banane mein hum madad karte hain.</p></details>
+      <details><summary>Kya customer ko kuch download karna padega?</summary><p>Haan, Cray Salon app. Pehle Android, iPhone jald. Aapka QR scan karte hi app aapke salon ka ban jaata hai, aapke naam aur colours ke saath.</p></details>
+      <details><summary>Kya main customers ko WhatsApp kar sakta hoon?</summary><p>Haan, salon panel se. Message customer ki bhasha mein pehle se likha milta hai, aur aapke apne WhatsApp se jaata hai. Offer sirf unhe jaata hai jinhone haan kaha hai.</p></details>
+      <details><summary>Kya baad mein plan badal sakte hain?</summary><p>Haan. Hume likhiye, naya plan agle mahine se shuru hoga.</p></details>
+      <details><summary>Kya yeh Hindi mein chalta hai?</summary><p>Haan. Customer app English, हिन्दी ya Hinglish mein chala sakte hain, aur messages bhi usi bhasha mein jaate hain.</p></details>
+      <details><summary>Customers ka data safe hai?</summary><p>Har salon ka data baaki sab salons se alag rehta hai. Customer khud chunta hai ki kis cheez ke liye haan kahe, kabhi bhi apna faisla badal sakta hai, aur apna data delete karne ko keh sakta hai.</p></details>
     </div>
   </div>
 </section>
 
-<section class="cta">
+<!-- ============================== CTA ============================== -->
+<section class="cta h-cta">
   <div class="wrap">
     <div class="box reveal">
-      <img class="cta-art" src="/img/i8/wallet.webp" alt="" width="150" height="150" loading="lazy" decoding="async">
+      <img class="cta-bg" src="/img/photos/salon-counter.webp" alt="" width="1100" height="733" loading="lazy" decoding="async">
       <div class="cta-copy">
-        <h2>Give your regulars a reason to come back.</h2>
-        <p>Apply in about 10 minutes. No setup fee.</p>
+        <h2>Apne regulars ko wapas aane ki wajah dijiye.</h2>
+        <p>10 minute mein apply karein. Koi setup fee nahi.</p>
       </div>
-      <a class="btn" href="/login?next=start&amp;plan=pro">Start your salon app <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn" href="/login?next=start&amp;plan=pro">Apna salon app banayein <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -304,7 +476,7 @@
       <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>
     </nav>
     <span>Developed by <a href="https://www.crayoratech.com" rel="noopener">Crayora</a> · © Crayora, India</span>
-    <span class="credit">3D illustrations by <a href="https://icons8.com/illustrations/style--3d-fluency" rel="noopener">Icons8</a></span>
+    <span class="credit">Photos on <a href="https://unsplash.com" rel="noopener">Unsplash</a> by Salah Regouane, Vinicius Amano, Let's Transform Salon, Anil Reddy, Guilherme Petri and SumUp · 3D illustrations by <a href="https://icons8.com/illustrations/style--3d-fluency" rel="noopener">Icons8</a> · panel screens show demo data</span>
   </div>
 </footer>
 
