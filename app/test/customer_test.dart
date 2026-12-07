@@ -504,9 +504,9 @@ void main() {
       expect(find.text('+91 98xxx x4821'), findsOneWidget);
       expect(find.text('9812344821'), findsNothing);
 
-      await tester.scrollUntilVisible(find.text('App by Crayora'), 200,
+      await tester.scrollUntilVisible(find.text('Developed by Crayora'), 200,
           scrollable: find.byType(Scrollable).first);
-      expect(find.text('App by Crayora'), findsOneWidget);
+      expect(find.text('Developed by Crayora'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Language'), -200,
           scrollable: find.byType(Scrollable).first);
 

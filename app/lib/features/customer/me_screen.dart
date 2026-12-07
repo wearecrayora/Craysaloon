@@ -8,6 +8,7 @@ import '../../core/theme/icon_palette.dart';
 import '../../core/ui/appearance.dart';
 import '../../core/ui/action_tile.dart';
 import '../../core/ui/fine_print.dart';
+import '../../core/ui/made_by.dart';
 import '../../core/ui/glass.dart';
 import '../../core/ui/menu.dart';
 import '../../core/ui/salon_mark.dart';
@@ -33,7 +34,6 @@ class MeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
-    final text = Theme.of(context).textTheme;
     final profile = ref.watch(myProfileProvider).value;
     final salonName = ref.watch(resolvedBrandingProvider)?.displayName ?? l10n.appTitle;
     final locale = ref.watch(localeProvider);
@@ -155,7 +155,7 @@ class MeScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           const SignOutButton(),
           const SizedBox(height: 16),
-          Text(l10n.meAppBy, style: text.bodySmall),
+          const MadeByCrayora(),
         ],
       ),
     );

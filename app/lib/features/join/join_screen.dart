@@ -11,6 +11,7 @@ import '../../core/theme/cray_glass.dart';
 import '../../core/theme/motion.dart';
 import '../../core/ui/celebrate.dart';
 import '../../core/ui/code_boxes.dart';
+import '../../core/ui/made_by.dart';
 import '../../core/ui/glass.dart';
 import '../../core/ui/salon_mark.dart';
 import '../../core/ui/success_check.dart';
@@ -431,6 +432,8 @@ class _CodeStepState extends ConsumerState<_CodeStep> {
             ],
           ),
         ),
+        const SizedBox(height: 24),
+        const MadeByCrayora(),
       ],
     );
   }

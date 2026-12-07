@@ -1233,6 +1233,9 @@ class AppL10nEn extends AppL10n {
   String get meAppBy => 'App by Crayora';
 
   @override
+  String get developedByCrayora => 'Developed by Crayora';
+
+  @override
   String get languageEnglish => 'English';
 
   @override

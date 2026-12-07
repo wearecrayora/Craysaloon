@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/sign_out.dart' show SignOutButton;
 import '../../core/ui/action_tile.dart';
 import '../../core/ui/fine_print.dart';
+import '../../core/ui/made_by.dart';
 import '../../core/ui/load_failed.dart';
 import '../../app/providers.dart';
 import '../../core/format/money.dart';
@@ -173,6 +174,8 @@ class MoreScreen extends ConsumerWidget {
           const FinePrint(),
           const SizedBox(height: 24),
           const SignOutButton(),
+          const SizedBox(height: 16),
+          const MadeByCrayora(),
         ],
       ),
     );

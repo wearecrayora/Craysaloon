@@ -1126,7 +1126,11 @@
   "@meYourDataSub": {},
   "meAppBy": "App by Crayora",
   "@meAppBy": {
-    "description": "The only place Crayora is named in the customer app."
+    "description": "The app's name on the open-source licences page."
+  },
+  "developedByCrayora": "Developed by Crayora",
+  "@developedByCrayora": {
+    "description": "The maker credit at the foot of the join screen, Me and More. Opens www.crayoratech.com. Crayora is a name: never translated."
   },
   "languageEnglish": "English",
   "@languageEnglish": {},

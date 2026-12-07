@@ -89,6 +89,8 @@
 .pn-dock, .pn-sheet, .pn-sheet-back { display: none; }
 @media (max-width: 720px) {
   .pn { margin-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  /* The dock covers the page's last 70px; the credit sits clear of it. */
+  body:has(.pn-dock) .made-by { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
   .pn-tabs { display: none; }
   .pn-dock {
     display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;

@@ -19,11 +19,11 @@ STYLE = STYLE.replace('  footer {', '  footer nav a { margin-right: 14px; displa
 ORIGIN = 'https://craysalon-join.crayoratech.workers.dev'
 
 FOOTER = {
-    'en': ('<p>Cray Salon is made by Crayora, India. This page carries no trackers, cookies or analytics.</p>\n'
+    'en': ('<p>Cray Salon is developed by <a href="https://www.crayoratech.com" rel="noopener">Crayora</a>, India. This page carries no trackers, cookies or analytics.</p>\n'
            '  <nav aria-label="Policies"><a href="/">Cray Salon</a><a href="/terms">Terms</a>'
            '<a href="/privacy">Privacy</a><a href="/refunds">Refunds</a>'
            '<a href="/cookies">Cookies</a><a href="/about">About</a></nav>'),
-    'hi': ('<p>Cray Salon को Crayora, भारत ने बनाया है। इस पेज पर कोई ट्रैकर, कुकी या एनालिटिक्स नहीं है।</p>\n'
+    'hi': ('<p>Cray Salon को <a href="https://www.crayoratech.com" rel="noopener">Crayora</a>, भारत ने विकसित किया है। इस पेज पर कोई ट्रैकर, कुकी या एनालिटिक्स नहीं है।</p>\n'
            '  <nav aria-label="नीतियाँ"><a href="/hi">Cray Salon</a><a href="/terms-hi">शर्तें</a>'
            '<a href="/privacy-hi">गोपनीयता</a><a href="/refunds-hi">रिफ़ंड</a>'
            '<a href="/cookies-hi">कुकीज़</a><a href="/about-hi">हमारे बारे में</a></nav>'),
@@ -329,8 +329,10 @@ ABOUT = """
    holds customers&rsquo; money.</p>
 
 <h2 id="salons">For salons</h2>
-<p>Cray Salon is set up for each salon by Crayora &mdash; there is no sign-up. To ask about it,
-   write to <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>.</p>
+<p>Salon owners can see the plans and apply at
+   <a href="https://craysalon.crayoratech.workers.dev/">craysalon.crayoratech.workers.dev</a>. Crayora checks
+   every salon before switching it on. Questions:
+   <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>.</p>
 
 <h2 id="pages">The fine print</h2>
 <ul>

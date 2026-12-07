@@ -2090,11 +2090,17 @@ abstract class AppL10n {
   /// **'Copy, erase, and who to ask'**
   String get meYourDataSub;
 
-  /// The only place Crayora is named in the customer app.
+  /// The app's name on the open-source licences page.
   ///
   /// In en, this message translates to:
   /// **'App by Crayora'**
   String get meAppBy;
+
+  /// The maker credit at the foot of the join screen, Me and More. Opens www.crayoratech.com. Crayora is a name: never translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by Crayora'**
+  String get developedByCrayora;
 
   /// No description provided for @languageEnglish.
   ///
