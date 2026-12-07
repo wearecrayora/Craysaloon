@@ -15,7 +15,7 @@ export default async function Page({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon-64.png" alt="" width={52} height={52} />
           <div>
-            <h1>Crayora Console</h1>
+            <h1>Super Admin Console</h1>
             <p>Set up and run every Cray Salon</p>
           </div>
         </div>

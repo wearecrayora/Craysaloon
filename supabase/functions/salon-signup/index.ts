@@ -48,6 +48,9 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const MAX_BODY = 750_000;
 
 const DEFAULT_ORIGINS = [
+  'https://craysalon.app',
+  // The site's first address. It now redirects to the domain, so no page is
+  // served from it; kept for a tab opened before the move.
   'https://craysalon.crayoratech.workers.dev',
   'http://127.0.0.1:8787',
   'http://localhost:8787',

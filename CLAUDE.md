@@ -36,8 +36,12 @@ session — drift between the documents is how a rule quietly dies.
   `app/ios` exists and CI builds it on a macOS runner every commit - never let it rot
 - **Console:** Next.js, built with **vinext** and served by **Cloudflare Workers**; the static
   join site (QR landing, privacy policy) on **Cloudflare Pages** (Workers static assets).
-  **No custom domain**: both live on `workers.dev` - `craysalon-join.crayoratech.workers.dev` (every QR encodes it) and
-  `craysalon-console.crayoratech.workers.dev`. A domain bought later is added, never swapped in. Moved from Vercel
+  **Domain `craysalon.app`** (bought 7 Dec 2026, Crayoratech account, Worker custom domains):
+  `craysalon.app` = the website, `join.craysalon.app` = the join site (new QRs encode it). The
+  old addresses were **added to, never swapped out**: `craysalon-join.crayoratech.workers.dev`
+  stays served and accepted (every QR printed before 7 Dec encodes it), and the site's
+  `craysalon.crayoratech.workers.dev` redirects to the domain. The **Super Admin Console** stays on
+  `craysalon-console.crayoratech.workers.dev`, behind Access. Moved from Vercel
   on 29 Sep 2026 (ARCHITECTURE §14.1). Deploy the console with `npm run deploy` in `console/`,
   the join site with `npx wrangler deploy` in `join/` - both to the **Crayoratech** Cloudflare
   account (the token in `.env`), never the other account wrangler may be logged in to. The console
@@ -57,11 +61,15 @@ session — drift between the documents is how a rule quietly dies.
   OTP**. No DLT registration of our own: OTPs go out under 2Factor's registered sender. Message
   Central remains only for salons' own WhatsApp/SMS reminders (paid fallback, currently off)
 - **Salon website:** static, in `site/`, served by the `craysalon` Worker
-  (`craysalon.crayoratech.workers.dev`); deploy with `npx wrangler deploy` in `site/`, same account.
+  (`https://craysalon.app`); deploy with `npx wrangler deploy` in `site/`, same account.
   The form talks only to the `salon-signup` Edge Function
 - **Platform email:** Crayora's own mail (leads, review, reminders, go-live) is queued in
   `platform_emails` and sent by the `platform-mailer` Edge Function, which the `craysalon-cron`
-  Worker calls every minute - Gmail SMTP on 465 with an app password (`GMAIL_APP_PASSWORD`).
+  Worker calls every minute - **Cloudflare Email Sending** over SMTP on 465, from
+  `hello@craysalon.app`, replies to `crayoratech@gmail.com` (secret `CF_EMAIL_API_TOKEN`, a token
+  with *Email Sending: Edit*; 7 Dec 2026). Gmail with an app password (`GMAIL_APP_PASSWORD`) is
+  used only while that token is unset. Inbound mail to `@craysalon.app` is Cloudflare Email
+  Routing, forwarded to `crayoratech@gmail.com`.
   Never send mail inline from a request; queue it with a dedupe key
 - **DB + isolation:** Supabase Postgres + Row-Level Security
 - **Files:** Cloudflare R2 (logos, photos, invoices, QR packs) — signed URLs for private objects

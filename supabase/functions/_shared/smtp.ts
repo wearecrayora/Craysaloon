@@ -1,9 +1,16 @@
 // SMTP over TLS, for the platform's own email (0124, ADR-44).
 //
-// Crayora's Gmail, with an app password: smtp.gmail.com on port 465 (implicit
-// TLS). Supabase's Edge runtime blocks outbound 25 and 587, so 465 is the only
-// way out - and implicit TLS means the password never crosses the wire in the
-// clear, not even for a STARTTLS upgrade.
+// Two accounts, one protocol, both on port 465 (implicit TLS). Supabase's Edge
+// runtime blocks outbound 25 and 587, so 465 is the only way out - and
+// implicit TLS means the secret never crosses the wire in the clear, not even
+// for a STARTTLS upgrade.
+//
+//   1. Cloudflare Email Sending (7 Dec 2026), from hello@craysalon.app:
+//      smtp.mx.cloudflare.net, user "api_token", the password an API token
+//      with "Email Sending: Edit". Secret CF_EMAIL_API_TOKEN. The domain must
+//      be onboarded for sending, or every message is refused with 550.
+//   2. Crayora's Gmail with an app password (GMAIL_APP_PASSWORD), the first
+//      way, used only while the Cloudflare token is not set.
 //
 // Hand-written rather than a library: the protocol needed here is seven
 // commands, and every byte that goes out is visible in this file. The pure
@@ -17,26 +24,57 @@ export type SmtpCreds = {
   port: number;
   user: string;
   pass: string;
-  fromName: string;
+  from: { address: string; name: string };
+  /** Where a reply goes. Crayora's inbox, whichever account sends. */
+  replyTo?: string;
 };
+
+/** Our own name, for EHLO and the Message-ID. */
+export const MAIL_DOMAIN = 'craysalon.app';
 
 function env(name: string): string | undefined {
   return (globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get(name);
 }
 
-/** Crayora's Gmail. Null until GMAIL_APP_PASSWORD is set as a function secret. */
-export function gmailCreds(): SmtpCreds | null {
-  const pass = env('GMAIL_APP_PASSWORD');
+/**
+ * The account to send from: Cloudflare when CF_EMAIL_API_TOKEN is set, else
+ * Gmail when GMAIL_APP_PASSWORD is, else null - and the mailer claims nothing.
+ */
+export function mailCreds(get: (k: string) => string | undefined = env): SmtpCreds | null {
+  const name = get('MAIL_FROM_NAME') || 'Cray Salon';
+  const replyTo = get('MAIL_REPLY_TO') || 'crayoratech@gmail.com';
+
+  const token = get('CF_EMAIL_API_TOKEN')?.trim();
+  if (token) {
+    return {
+      host: 'smtp.mx.cloudflare.net',
+      port: 465,
+      user: 'api_token',
+      pass: token,
+      from: { address: get('MAIL_FROM') || `hello@${MAIL_DOMAIN}`, name },
+      replyTo,
+    };
+  }
+
+  const pass = get('GMAIL_APP_PASSWORD');
   if (!pass) return null;
+  const user = get('GMAIL_SMTP_USER') || 'crayoratech@gmail.com';
   return {
-    host: env('SMTP_HOST') || 'smtp.gmail.com',
-    port: Number(env('SMTP_PORT') || 465),
-    user: env('GMAIL_SMTP_USER') || 'crayoratech@gmail.com',
+    host: get('SMTP_HOST') || 'smtp.gmail.com',
+    port: Number(get('SMTP_PORT') || 465),
+    user,
     // Google shows the app password in four groups of four; the spaces are not
     // part of it.
     pass: pass.replace(/\s+/g, ''),
-    fromName: env('MAIL_FROM_NAME') || 'Cray Salon',
+    from: { address: user, name },
+    // Gmail's own inbox already gets the replies.
+    replyTo: undefined,
   };
+}
+
+/** AUTH PLAIN's one argument: NUL, user, NUL, password, in base64. */
+export function authPlain(user: string, pass: string): string {
+  return b64(utf8(`\u0000${user}\u0000${pass}`));
 }
 
 export type Mail = {
@@ -96,15 +134,17 @@ function wrap76(s: string): string {
 export function buildMessage(
   from: { address: string; name: string },
   mail: Mail,
-  meta: { messageId: string; date: Date; boundary: string },
+  meta: { messageId: string; date: Date; boundary: string; replyTo?: string },
 ): string {
   if (!ADDRESS.test(from.address)) throw new Error('smtp: bad from address');
+  if (meta.replyTo && !ADDRESS.test(meta.replyTo)) throw new Error('smtp: bad reply-to address');
   if (!ADDRESS.test(mail.to)) throw new Error('smtp: bad to address');
   if (!/^[A-Za-z0-9._-]+$/.test(meta.boundary)) throw new Error('smtp: bad boundary');
 
   const headers = [
     `From: ${encodeHeader(from.name)} <${from.address}>`,
     `To: <${mail.to}>`,
+    ...(meta.replyTo ? [`Reply-To: <${meta.replyTo}>`] : []),
     `Subject: ${encodeHeader(mail.subject)}`,
     `Date: ${meta.date.toUTCString()}`,
     `Message-ID: <${oneLine(meta.messageId, 'message id')}>`,
@@ -167,21 +207,22 @@ export class SmtpSession {
   private buf = '';
   private decoder = new TextDecoder();
   private from: { address: string; name: string };
+  private replyTo?: string;
 
-  private constructor(conn: Deno.TlsConn, from: { address: string; name: string }) {
+  private constructor(conn: Deno.TlsConn, creds: SmtpCreds) {
     this.conn = conn;
-    this.from = from;
+    this.from = creds.from;
+    this.replyTo = creds.replyTo;
   }
 
   static async open(creds: SmtpCreds): Promise<SmtpSession> {
     const conn = await deadline(Deno.connectTls({ hostname: creds.host, port: creds.port }), 'connect');
-    const s = new SmtpSession(conn, { address: creds.user, name: creds.fromName });
+    const s = new SmtpSession(conn, creds);
     try {
       await s.expect([220], 'greeting');
-      await s.cmd('EHLO craysalon.crayoratech.workers.dev', [250], 'ehlo');
-      await s.cmd('AUTH LOGIN', [334], 'auth');
-      await s.cmd(btoa(creds.user), [334], 'auth user');
-      await s.cmd(btoa(creds.pass), [235], 'auth pass');
+      await s.cmd(`EHLO ${MAIL_DOMAIN}`, [250], 'ehlo');
+      // PLAIN: Cloudflare's preferred mechanism, and Gmail takes it too.
+      await s.cmd(`AUTH PLAIN ${authPlain(creds.user, creds.pass)}`, [235], 'auth');
     } catch (e) {
       s.close();
       throw e;
@@ -190,8 +231,9 @@ export class SmtpSession {
   }
 
   async send(mail: Mail): Promise<void> {
-    const id = `${crypto.randomUUID()}@craysalon.crayoratech.workers.dev`;
+    const id = `${crypto.randomUUID()}@${MAIL_DOMAIN}`;
     const data = buildMessage(this.from, mail, {
+      replyTo: this.replyTo,
       messageId: id,
       date: new Date(),
       boundary: `cray-${crypto.randomUUID()}`,

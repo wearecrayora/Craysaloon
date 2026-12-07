@@ -1,5 +1,7 @@
 // Generates join/public/.well-known/assetlinks.json - the file that makes
-// https://craysalon-join.crayoratech.workers.dev/s/<code> an Android App Link.
+// <join host>/s/<code> an Android App Link - on BOTH hosts the join Worker
+// answers (join.craysalon.app and craysalon-join.crayoratech.workers.dev),
+// which serve the same file. The app declares both (AndroidManifest.xml).
 //
 //   node scripts/join/assetlinks.mjs --debug
 //   node scripts/join/assetlinks.mjs --fingerprint AA:BB:...:FF [--fingerprint ...]
@@ -112,9 +114,11 @@ const document = [
 await mkdir(path.dirname(OUT), { recursive: true });
 await writeFile(OUT, `${JSON.stringify(document, null, 2)}\n`);
 console.log(`Wrote ${path.relative(ROOT, OUT)} with ${fingerprints.length} fingerprint(s).`);
-console.log(
-  'After deploying, confirm Google can read it:\n' +
-  '  https://digitalassetlinks.googleapis.com/v1/statements:list' +
-  '?source.web.site=https://craysalon-join.crayoratech.workers.dev' +
-  '&relation=delegate_permission/common.handle_all_urls',
-);
+console.log('After deploying, confirm Google can read it on each host:');
+for (const host of ['join.craysalon.app', 'craysalon-join.crayoratech.workers.dev']) {
+  console.log(
+    '  https://digitalassetlinks.googleapis.com/v1/statements:list' +
+      `?source.web.site=https://${host}` +
+      '&relation=delegate_permission/common.handle_all_urls',
+  );
+}

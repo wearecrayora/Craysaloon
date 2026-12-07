@@ -6,8 +6,8 @@
 //
 // Why these live behind this Worker: they must be fetchable by anyone - FCM
 // pulls the logo onto a push, and the app shows logo and banners - but the
-// main R2 bucket is private (QR packs, invoices), and there is no custom domain
-// to put a public bucket on. So they have their own bucket, craysalon-brand.
+// main R2 bucket is private (QR packs, invoices), and the logo URLs already
+// stored must keep working. So they have their own bucket, craysalon-brand.
 //
 //   GET/HEAD /brand/logos/<salon>/<sha256>.<ext>    the console writes these
 //   GET/HEAD /brand/banners/<salon>/<sha256>.<ext>
@@ -22,7 +22,7 @@
 interface Env {
   BRAND: R2Bucket;
   ASSETS: Fetcher;
-  /** The Supabase project URL - public; set at deploy with --var. */
+  /** The Supabase project URL - public; in wrangler.jsonc `vars`. */
   SUPABASE_URL?: string;
 }
 

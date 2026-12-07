@@ -181,7 +181,7 @@ void main() {
     test('and builds the link a customer shares', () {
       expect(
         JoinLink.shareLink(JoinCode.tryParse('CRAY-22335S')!, 'MNPQ23'),
-        'https://craysalon-join.crayoratech.workers.dev/s/CRAY-22335S?r=MNPQ23',
+        'https://join.craysalon.app/s/CRAY-22335S?r=MNPQ23',
       );
     });
   });

@@ -7,7 +7,7 @@
 --   * customers see only live banners, of their own salon
 --   * the start code is shown on the booking, to its own customer only
 
-select plan(11);
+select plan(13);
 
 insert into auth.users (id) values
   ('c3c3c3c3-aaaa-4000-8000-00000000000f'),
@@ -51,6 +51,14 @@ insert into public.bookings (id, salon_id, customer_id, staff_id, starts_at, end
 values ('c3c3c3c3-7777-4000-8000-000000000001', 'c3c3c3c3-0000-4000-8000-000000000001',
         'c3c3c3c3-1111-4000-8000-0000000000c1', 'c3c3c3c3-6666-4000-8000-000000000001',
         now() + interval '3 days', now() + interval '3 days 1 hour', 'confirmed', 50000);
+
+-- Either address of the join Worker (0130), and nothing that only looks like one.
+select ok(app.banner_url_ok('c3c3c3c3-0000-4000-8000-000000000001',
+  'https://join.craysalon.app/brand/banners/c3c3c3c3-0000-4000-8000-000000000001/' || repeat('e', 64) || '.webp'),
+  'a banner on join.craysalon.app is accepted');
+select ok(not app.banner_url_ok('c3c3c3c3-0000-4000-8000-000000000001',
+  'https://join.craysalon.app.evil.example/brand/banners/c3c3c3c3-0000-4000-8000-000000000001/' || repeat('e', 64) || '.webp'),
+  'a host that merely starts with the domain is not');
 
 -- The owner of salon A.
 select set_config('request.jwt.claims',

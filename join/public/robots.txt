@@ -5,4 +5,4 @@
 User-agent: *
 Disallow: /brand/
 
-Sitemap: https://craysalon-join.crayoratech.workers.dev/sitemap.xml
+Sitemap: https://join.craysalon.app/sitemap.xml

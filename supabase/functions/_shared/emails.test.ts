@@ -51,7 +51,7 @@ test('nothing typed into the form reaches the HTML unescaped', () => {
 
 test('a reminder carries its way out, in the body and the header', () => {
   const r = render('owner_reminder', p);
-  assert.equal(r.unsubscribeUrl, 'https://craysalon.crayoratech.workers.dev/unsubscribe?t=11111111-2222-4000-8000-333333333333');
+  assert.equal(r.unsubscribeUrl, 'https://craysalon.app/unsubscribe?t=11111111-2222-4000-8000-333333333333');
   assert.ok(r.html.includes('unsubscribe?t=11111111'));
   assert.ok(r.text.includes('unsubscribe?t=11111111'));
 });

@@ -234,7 +234,7 @@ columns or `is_minor`, and staff could flip a child to an adult. The grant is no
 
 ## 4A. The salon website (0123, 5 Dec 2026)
 
-The website at `craysalon.crayoratech.workers.dev` collects the **owner's** name, email and mobile,
+The website at `craysalon.app` collects the **owner's** name, email and mobile,
 the salon's address and GSTIN, and a privacy contact. For this data **Crayora is the Data
 Fiduciary** (it is Crayora's customer relationship), not the salon. What is built:
 
@@ -295,7 +295,7 @@ one has a mechanism, the mechanism is named.
 |---|---|---|---|
 | 1 | Who is the grievance contact per salon? | **The salon answers; Crayora escalates.** A named person plus at least one reachable channel, captured before activation | `salons.grievance_name/email/phone`, `app_admin.set_grievance_contact` (0053); `activate_salon` **refuses** without one; published pre-login by `resolve_join_code` (0055); console page at `/salon/[id]/privacy` |
 | 2 | Crayora's own contact, and a DPO? | **A named person, no DPO title.** We are not a Significant Data Fiduciary and inventing the title would claim a status we do not hold | Privacy policy, contact block |
-| 3 | A published privacy policy | **Written**: `join/public/privacy.html`, served at `craysalon-join.crayoratech.workers.dev/privacy` | Linked from `/`, `/s/<code>`, the in-app notice and the Play listing. **Rewritten and filled 12 Oct 2026**; Hindi copy at `/privacy-hi` (12 Oct 2026); open: confirm Crayora's contact, and a lawyer's read — see `join/README.md` |
+| 3 | A published privacy policy | **Written**: `join/public/privacy.html`, served at `join.craysalon.app/privacy` | Linked from `/`, `/s/<code>`, the in-app notice and the Play listing. **Rewritten and filled 12 Oct 2026**; Hindi copy at `/privacy-hi` (12 Oct 2026); open: confirm Crayora's contact, and a lawyer's read — see `join/README.md` |
 | 4 | Retention of financial records | **8 years** from the end of the financial year, **to be confirmed with a CA**. Applied as the stated period now, so the promise and the behaviour match | Privacy policy. The offboarding purge (0089) removes personal data and keeps these records, anonymised. Deleting them when the period ends is not built - no record is old enough yet |
 | 5 | Contracts | **Data-processing terms inside the salon agreement**, plus a published sub-processor list | Sub-processor table is in the privacy policy; the salon agreement is a lawyer's document |
 | 6 | Message Central's DLT position for promotional SMS | **No promotional SMS until Message Central confirms in writing** that its registration covers salon marketing content. Transactional/service SMS and the OTP are unaffected — those go under Message Central's own registration | New entry in `RULES.md` §2: promotional SMS is a capability that deliberately does not exist yet |

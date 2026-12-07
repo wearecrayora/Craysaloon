@@ -4,20 +4,21 @@
 // owner's emails about theirs. The craysalon-cron Worker calls it every minute.
 //
 //   POST { limit? }   (service key only)
-//     -> { configured: false }                       no GMAIL_APP_PASSWORD yet
+//     -> { configured: false }       neither CF_EMAIL_API_TOKEN nor GMAIL_APP_PASSWORD
 //     -> { claimed, sent, failed }
 //
 // What to send, to whom and when is decided in the database (platform_emails,
 // mail_claim). This turns each row into words (_shared/emails.ts) and hands it
-// to Gmail over TLS on port 465 (_shared/smtp.ts).
+// over TLS on port 465 to Cloudflare Email Sending, from hello@craysalon.app -
+// or, while that token is not set, to Crayora's Gmail (_shared/smtp.ts).
 //
-// Until the app password is set, it claims NOTHING: the rows wait, queued, and
+// Until one of the two secrets is set, it claims NOTHING: the rows wait, queued, and
 // go out the first minute after it is. Nothing is lost by setting it late.
 //
 // NOTHING here logs an address, a subject or a body - kinds and SMTP codes only.
 
 import { render, DEFAULT_LINKS } from '../_shared/emails.ts';
-import { gmailCreds, SmtpError, SmtpSession } from '../_shared/smtp.ts';
+import { mailCreds, SmtpError, SmtpSession } from '../_shared/smtp.ts';
 import { admin, alert, json, serve } from '../_shared/runtime.ts';
 
 type Row = { id: string; kind: string; to: string; params: Record<string, unknown>; attempt: number };
@@ -43,7 +44,7 @@ serve('mail', 'platform-mailer', async (req) => {
     // An empty body is fine.
   }
 
-  const creds = gmailCreds();
+  const creds = mailCreds();
   if (!creds) return json(200, { configured: false });
 
   const db = admin();
@@ -59,8 +60,8 @@ serve('mail', 'platform-mailer', async (req) => {
   let sent = 0;
   let failed = 0;
 
-  // Log in once, up front. A refused login is the app password, not any one
-  // email: stop the whole batch rather than retry it row by row (Gmail locks
+  // Log in once, up front. A refused login is the token or app password, not
+  // any one email: stop the whole batch rather than retry it row by row (Gmail locks
   // an account that keeps failing). The rows' leases run out in five minutes
   // and they are claimed again - nothing is marked failed for it.
   try {

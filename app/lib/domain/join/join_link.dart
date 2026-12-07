@@ -14,16 +14,16 @@ class JoinLink {
   /// unknown host is no more dangerous than one typed by hand. The check is
   /// here for clarity of intent - a scan of some unrelated URL should read as
   /// "that is not a salon code", not send someone into the join flow.
-  static const hosts = {host};
+  static const hosts = {host, firstHost};
 
-  /// Where the join site lives - Cloudflare's own address for the Worker.
-  ///
-  /// There is no custom domain (30 Sep 2026: none is being bought). The
-  /// workers.dev address is permanent for as long as the Worker exists, and
-  /// every printed QR encodes it, so a domain attached later must be ADDED to
-  /// [hosts], never swapped in: the cards already on salon counters keep this
-  /// one.
-  static const host = 'craysalon-join.crayoratech.workers.dev';
+  /// Where the join site lives: Crayora's domain, bought 7 Dec 2026. New QR
+  /// packs, shared links, the policies and banner uploads all use it.
+  static const host = 'join.craysalon.app';
+
+  /// The join Worker's own address, which every QR printed before the domain
+  /// encodes. It is still served and still accepted - the cards already on
+  /// salon counters keep working - but nothing new is made with it.
+  static const firstHost = 'craysalon-join.crayoratech.workers.dev';
   static const origin = 'https://$host';
 
   /// Pulls the salon code out of anything a scanner or the OS might hand us:

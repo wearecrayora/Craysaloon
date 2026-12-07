@@ -24,7 +24,7 @@ import 'support/fake_cray_api.dart';
 /// penalty lands on (DPDP ss.6(4), 8, 11, 12(3), 13).
 void main() {
   test('the policy opens in the reader\'s script: Hindi gets Hindi, Hinglish gets English', () {
-    const base = 'https://craysalon-join.crayoratech.workers.dev';
+    const base = 'https://join.craysalon.app';
     expect(privacyPolicyUrlFor(kEnglish).toString(), '$base/privacy');
     expect(privacyPolicyUrlFor(kHindi).toString(), '$base/privacy-hi');
     expect(privacyPolicyUrlFor(kHinglish).toString(), '$base/privacy');
@@ -259,7 +259,7 @@ void main() {
 
     await tester.tap(find.text('Read the full privacy policy'));
     await tester.pumpAndSettle();
-    expect(link.opened.last.toString(), 'https://craysalon-join.crayoratech.workers.dev/privacy');
+    expect(link.opened.last.toString(), 'https://join.craysalon.app/privacy');
   });
 
   testWidgets('a salon with no privacy contact says so instead of inventing one',

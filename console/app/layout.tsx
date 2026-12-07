@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Crayora Console',
+  title: 'Super Admin Console',
   description: 'Provision and operate Cray Salon tenants.',
   robots: { index: false, follow: false },
   // Without it every page asked for /favicon.ico and got a 404.

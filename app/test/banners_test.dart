@@ -113,7 +113,7 @@ class FakeBannersApi implements BannersApi {
   @override
   Future<String> uploadBannerImage(List<int> bytes) async {
     uploaded++;
-    return 'https://craysalon-join.crayoratech.workers.dev/brand/banners/salon-a/${'a' * 64}.png';
+    return 'https://join.craysalon.app/brand/banners/salon-a/${'a' * 64}.png';
   }
 
   @override

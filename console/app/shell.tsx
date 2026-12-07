@@ -87,7 +87,7 @@ export function ConsoleShell({
             <img className="brand-logo" src="/icon-64.png" alt="" width={32} height={32} />
             <span>
               <strong>Crayora</strong>
-              <small>Salon console</small>
+              <small>Super Admin Console</small>
             </span>
           </div>
           <nav>

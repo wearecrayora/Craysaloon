@@ -25,8 +25,9 @@ policy. Then revoke their Access sessions (Zero Trust → Access → Application
 
 ## If the console ever gets its own domain
 
-Not planned: no domain is being bought (30 Sep 2026), and the `workers.dev` address is the
-console's address.
+Not done, on purpose. `craysalon.app` was bought on 7 Dec 2026 for the website and the join site;
+the Super Admin Console stays on its `workers.dev` address, which appears nowhere a customer or
+owner looks.
 
 The Access application protects `craysalon-console.crayoratech.workers.dev`. Add the new
 hostname to the same application **before** pointing DNS at the Worker, then turn the

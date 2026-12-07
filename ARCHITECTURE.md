@@ -607,7 +607,8 @@ it must stay safe, but no feature should be designed around it.
   `1/I/L`) — ~1.07×10<sup>9</sup> combinations, case-insensitive on input.
 - **Generation:** cryptographically random, uniqueness enforced by a unique index on
   `salons.join_code`, regenerated on collision.
-- **QR:** encodes `https://craysalon-join.crayoratech.workers.dev/s/<code>` — an Android App Link that opens the app
+- **QR:** encodes `https://join.craysalon.app/s/<code>` (packs printed before 7 Dec 2026:
+  `https://craysalon-join.crayoratech.workers.dev/s/<code>`, still served and accepted) — an Android App Link that opens the app
   if installed, otherwise the Play listing, carrying the code through install (Play Install
   Referrer) so the join screen is pre-filled.
 - **The domain, built at M4 (`join/`):** a static site on its own Cloudflare Worker (static assets only), separate from the
@@ -667,7 +668,7 @@ R2. The transaction boundary is what matters and it is already in place:
 9. Write `audit_log`; emit `salon.provisioned`. The salon is left in status **`setup`**.
 
 **The second path: a paid website application (ADR-43, 0123).** The owner fills an eight-step
-form on `craysalon.crayoratech.workers.dev` (plan → verified mobile → salon → hours → services and
+form on `craysalon.app` (plan → verified mobile → salon → hours → services and
 stylists → logo and languages → review and consent → payment). The `salon-signup` Edge Function
 holds the only grants on the `signup_*` functions. Checkout creates an order on **Crayora's own**
 Razorpay account for the price in `public.plans`; on confirmation the function verifies the
@@ -701,9 +702,11 @@ unique on `dedupe_key`, so a retry or a second trigger cannot send twice. `app.m
 one row per active operator. `mail_claim` first runs `app.signup_enqueue_reminders` (≤3 per
 application at 1h/1d/3d of inactivity), then leases due rows for five minutes; `mail_done` marks
 them sent or backs off `2 min · 2^attempts`, failing after five. `platform-mailer`, called by the
-`craysalon-cron` Worker each minute, renders (`_shared/emails.ts`) and sends over SMTP to Gmail on
-465 with implicit TLS (`_shared/smtp.ts`; Edge blocks 25 and 587) using an app password. Without
-`GMAIL_APP_PASSWORD` it claims nothing, so rows wait rather than fail. A refused login stops the
+`craysalon-cron` Worker each minute, renders (`_shared/emails.ts`) and sends over SMTP on 465 with
+implicit TLS (`_shared/smtp.ts`; Edge blocks 25 and 587): to **Cloudflare Email Sending** from
+`hello@craysalon.app` with `Reply-To: crayoratech@gmail.com` when `CF_EMAIL_API_TOKEN` is set
+(7 Dec 2026), otherwise to Gmail with `GMAIL_APP_PASSWORD`. With neither it claims nothing, so rows
+wait rather than fail. A refused login stops the
 batch and alerts `mail_auth_failed`. Triggers: `salons_signup_went_live` (setup → active) queues
 `owner_live`. Console: `/signups` is "Leads & signups" (filters, lead status, notes to the owner
 by email, `app_admin.set_lead` / `send_signup_note`).
@@ -1756,10 +1759,14 @@ surface.**
 **Hosting (changed 29 Sep 2026, from Vercel).** The console is built with **vinext** (Next.js's
 API on Vite) and served by **Cloudflare Workers**; the static join site is
 Cloudflare Workers static assets (what Cloudflare Pages has become).
-**There is no custom domain** (decided 30 Sep 2026): both run on Cloudflare's own `workers.dev`
-addresses, and the join origin `https://craysalon-join.crayoratech.workers.dev` is what every QR encodes. A domain
-bought later is **added** beside it, never swapped in - printed QRs keep the `workers.dev` origin,
-which stays live as long as the Worker exists. The console is not on Pages itself because it is server-rendered - server
+**Domain (7 Dec 2026): `craysalon.app`**, on the Crayoratech account, attached as Worker custom
+domains. `craysalon.app` serves the website (`www.` and its first `workers.dev` address redirect
+to it); `join.craysalon.app` serves the join site, and new QR packs encode it. Until then there was
+no custom domain (decided 30 Sep 2026) and every QR encoded
+`https://craysalon-join.crayoratech.workers.dev`; that address was **kept**, not swapped out - it is
+still served, not redirected, and still accepted by the app and the App Link filter, because cards
+printed with it are on counters. The domain must be renewed for as long as cards that encode it
+are. The **Super Admin Console** stays on its `workers.dev` address, behind Access. The console is not on Pages itself because it is server-rendered - server
 actions, route handlers, a Postgres connection, PDF generation - and Cloudflare's Pages adapter
 for Next.js (`next-on-pages`) is deprecated and would force every route onto the edge runtime.
 Workers is Cloudflare's supported path, in the same *Workers & Pages* product. Verified before the

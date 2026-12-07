@@ -1,14 +1,29 @@
 {
-  // The salon-owners' site (craysalon.crayoratech.workers.dev) - ADR-43.
+  // The salon-owners' site, https://craysalon.app (ADR-43). www.craysalon.app
+  // and the first address, craysalon.crayoratech.workers.dev, redirect to it
+  // (src/worker.ts).
   // Marketing, pricing, and the self-signup application at /start. Public and
   // static: it holds no secret. Its only backend is the salon-signup Edge
   // Function, called from the browser (CORS-allowed for this origin).
   // Deploy: npx wrangler deploy   (from this directory, Crayoratech account)
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "craysalon",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
+  // Kept on: emails already sent link to the first address, which now
+  // redirects. Declaring custom domains turns workers.dev off unless this says so.
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "craysalon.app", "custom_domain": true },
+    { "pattern": "www.craysalon.app", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    // Every request meets the script first, for the redirect; it then hands
+    // the request to the assets, where _headers still apply.
+    "run_worker_first": true,
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

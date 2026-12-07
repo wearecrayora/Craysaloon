@@ -38,7 +38,7 @@ void main() {
     final api = FakeCrayApi(salon: fakeSalon());
     await pump(tester, api);
 
-    links.add(Uri.parse('https://craysalon-join.crayoratech.workers.dev/s/CRAY-22335S'));
+    links.add(Uri.parse('https://join.craysalon.app/s/CRAY-22335S'));
     await tester.pumpAndSettle();
 
     expect(api.resolvedCodes, ['CRAY-22335S']);

@@ -1,5 +1,9 @@
 {
-  // The join site (craysalon-join.crayoratech.workers.dev) - public, no secrets.
+  // The join site - public, no secrets. Two addresses, both served, neither
+  // redirected: https://join.craysalon.app (the domain, 7 Dec 2026: new QR
+  // packs encode it) and https://craysalon-join.crayoratech.workers.dev, which
+  // every QR printed before then encodes. That one stays live for as long as
+  // this Worker exists.
   // Static assets from ./public (what Cloudflare Pages has become), plus one
   // small script that serves salon logos from the craysalon-brand bucket at
   // /brand/* (src/worker.ts). Only /brand/* reaches the script; every other
@@ -10,6 +14,11 @@
   "name": "craysalon-join",
   "main": "src/worker.ts",
   "compatibility_date": "2026-09-29",
+  // NEVER false: every QR printed before 7 Dec 2026 encodes the workers.dev
+  // address. Declaring a custom domain turns it off unless this says so.
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "join.craysalon.app", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -17,6 +26,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/brand/*"]
   },
+  // Public (the app ships it). Here rather than --var at deploy, so a plain
+  // `wrangler deploy` can never drop it - without it every banner upload is
+  // refused.
+  "vars": { "SUPABASE_URL": "https://khabztodwqamgywsfeel.supabase.co" },
   "r2_buckets": [
     // Logos only, content-hashed. Written by the console, read only here.
     { "binding": "BRAND", "bucket_name": "craysalon-brand" }

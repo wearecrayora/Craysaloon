@@ -33,12 +33,13 @@ const INK = rgb(0, 0, 0);
 const SOFT = rgb(0.35, 0.35, 0.35);
 
 /**
- * The join site: Cloudflare's own address for the Worker in join/. No custom
- * domain exists, and every QR printed from here encodes this origin - so it is
- * permanent. A domain attached later is added alongside in the app
- * (app/lib/domain/join/join_link.dart), never swapped in.
+ * The join site on Crayora's domain (7 Dec 2026). Every QR printed from here
+ * encodes this origin. QRs printed before it encode the join Worker's own
+ * address, https://craysalon-join.crayoratech.workers.dev, which stays served
+ * and which the app still accepts (app/lib/domain/join/join_link.dart). The
+ * domain must be renewed for as long as these cards are on counters.
  */
-export const JOIN_ORIGIN = 'https://craysalon-join.crayoratech.workers.dev';
+export const JOIN_ORIGIN = 'https://join.craysalon.app';
 
 export function joinUrl(code: string) {
   return `${JOIN_ORIGIN}/s/${code}`;

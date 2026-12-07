@@ -6,7 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// sometimes it is not our QR at all.
 void main() {
   group('the printed link', () {
-    test('the canonical form the console prints', () {
+    test('the canonical form the console prints, on the domain', () {
+      final code = JoinCode.tryParse('CRAY-22335S')!;
+      expect(JoinLink.forCode(code), 'https://join.craysalon.app/s/CRAY-22335S');
+      expect(JoinLink.parse('https://join.craysalon.app/s/CRAY-22335S')?.value, 'CRAY-22335S');
+    });
+
+    test('and every QR printed before the domain still resolves', () {
       expect(
         JoinLink.parse('https://craysalon-join.crayoratech.workers.dev/s/CRAY-22335S')?.value,
         'CRAY-22335S',
@@ -49,6 +55,8 @@ void main() {
       expect(JoinLink.parse('https://example.com/s/CRAY-22335S'), isNull);
       // A lookalike host is not ours either.
       expect(JoinLink.parse('https://craysalon-join.crayoratech.workers.dev.evil.test/s/CRAY-22335S'), isNull);
+      expect(JoinLink.parse('https://join.craysalon.app.evil.test/s/CRAY-22335S'), isNull);
+      expect(JoinLink.parse('https://craysalon.app/s/CRAY-22335S'), isNull);
     });
 
     test('a wifi or vcard QR, which is most of what a camera meets', () {

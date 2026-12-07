@@ -1,8 +1,8 @@
 # Cray Salon — the salon website
 
 Static site where salon owners see the plans and apply (ADR-43, migration 0123).
-Served by the `craysalon` Worker as static assets at
-**https://craysalon.crayoratech.workers.dev**. No build step, no framework, no analytics.
+Served by the `craysalon` Worker at **https://craysalon.app**; `www.craysalon.app` and the first
+address, `craysalon.crayoratech.workers.dev`, redirect there (`src/worker.ts`). No build step, no framework, no analytics.
 
 | Path | What |
 |---|---|

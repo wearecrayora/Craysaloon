@@ -1,4 +1,4 @@
-# The join site - `craysalon-join.crayoratech.workers.dev`
+# The join site - `join.craysalon.app`
 
 The address every printed QR points at (`ARCHITECTURE.md` 5.6). Three jobs, in order
 of how often they matter:
@@ -33,12 +33,17 @@ npx wrangler dev --ip 127.0.0.1  # local check
 ```
 
 Cloudflare has folded Pages into Workers: "Pages" is now a Worker that serves static assets and
-runs no script, and `_redirects` / `_headers` still apply. Live (29 Sep 2026) at
-`https://craysalon-join.crayoratech.workers.dev`, **and that is the permanent address**: no custom domain is being
-bought (30 Sep 2026), and every QR the console prints encodes this origin. If a domain is
-attached one day, it is **added** - to the Worker, to `JoinLink.hosts` in the app, to the
-Android intent filter and to `assetlinks.json` - and this address stays live, because cards
-already on salon counters point at it.
+runs no script, and `_redirects` / `_headers` still apply. Two addresses, one Worker, both served and neither redirected:
+
+- **`https://join.craysalon.app`** - Crayora's domain, attached 7 Dec 2026 as a Worker custom
+  domain (`routes` in `wrangler.jsonc`). New QR packs, shared links, the policies, banner uploads
+  and the Play listing use it.
+- **`https://craysalon-join.crayoratech.workers.dev`** - the Worker's own address, live since
+  29 Sep 2026. Every QR printed before 7 Dec 2026 encodes it, so it stays served for as long as
+  the Worker exists. The domain was **added** beside it - to the Worker, to `JoinLink.hosts`, to
+  the Android intent filter and to the `assetlinks.json` check - never swapped in.
+
+`craysalon.app` must be renewed for as long as cards that encode it are on counters.
 
 Routing lives in `public/_redirects` (`/s/<code>` is a rewrite to `s.html`, so the address
 bar keeps the code the page reads) and headers in `public/_headers`. Pages serves
@@ -46,12 +51,12 @@ bar keeps the code the page reads) and headers in `public/_headers`. Pages serve
 `/s/CRAY-7KQ2MX` 200 with the code intact, `/privacy` 200, `/privacy.html` 308 to `/privacy`.
 
 The origin lives in exactly two constants: `JOIN_ORIGIN` in `console/server/qr-pack.ts` and
-`JoinLink.origin` in the app. Every QR printed encodes `https://craysalon-join.crayoratech.workers.dev/s/<code>`,
-and those cards are on salon counters. **The origin and the path shape are now permanent.**
+`JoinLink.origin` in the app. QRs encode `<origin>/s/<code>`, and those cards are on salon
+counters. **Both origins and the path shape are now permanent.**
 
 ## `/privacy` — the published policy
 
-`public/privacy.html`, served at `https://craysalon-join.crayoratech.workers.dev/privacy`. It is the
+`public/privacy.html`, served at `https://join.craysalon.app/privacy`. It is the
 URL the Play listing points at, the URL the in-app consent notice links to, and the document a
 customer is entitled to under DPDP s.5. It is linked from `/` and from `/s/<code>`.
 
@@ -108,6 +113,7 @@ if the generated file contains anything but real fingerprints.
 Verify after deploying:
 
 ```
+https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://join.craysalon.app&relation=delegate_permission/common.handle_all_urls
 https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://craysalon-join.crayoratech.workers.dev&relation=delegate_permission/common.handle_all_urls
 ```
 

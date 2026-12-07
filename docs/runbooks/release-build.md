@@ -71,8 +71,8 @@ Then check Google can read it (`join/README.md`, "assetlinks.json").
 
 - `docs/release/PRD20-audit.md` is green, or every open item is accepted in writing.
 - The Play listing's privacy-policy URL is
-  `https://craysalon-join.crayoratech.workers.dev/privacy`, and its account-deletion URL is
-  `https://craysalon-join.crayoratech.workers.dev/privacy#delete`.
+  `https://join.craysalon.app/privacy`, and its account-deletion URL is
+  `https://join.craysalon.app/privacy#delete`.
 - The Data Safety form matches the policy: phone number, name, purchase history, app interactions
   (bookings), crash logs, device IDs (the push token); **no** location, contacts, photos library
   or advertising ID; data encrypted in transit; deletion can be requested.

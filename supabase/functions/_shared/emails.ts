@@ -12,7 +12,7 @@ type P = Record<string, unknown>;
 export type Links = { site: string; console: string };
 
 export const DEFAULT_LINKS: Links = {
-  site: 'https://craysalon.crayoratech.workers.dev',
+  site: 'https://craysalon.app',
   console: 'https://craysalon-console.crayoratech.workers.dev',
 };
 

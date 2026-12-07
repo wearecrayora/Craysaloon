@@ -16,7 +16,7 @@ STYLE = STYLE.replace('  footer {', '  footer nav a { margin-right: 14px; displa
                       '  html[lang="hi"] body { line-height: 1.8; }\n'
                       '  html[lang="hi"] h1, html[lang="hi"] h2 { letter-spacing: 0; line-height: 1.4; }\n'
                       '  .lang { font-size: 14px; margin: 0 0 16px; }\n  footer {', 1)
-ORIGIN = 'https://craysalon-join.crayoratech.workers.dev'
+ORIGIN = 'https://join.craysalon.app'
 
 FOOTER = {
     'en': ('<p>Cray Salon is developed by <a href="https://www.crayoratech.com" rel="noopener">Crayora</a>, India. This page carries no trackers, cookies or analytics.</p>\n'
