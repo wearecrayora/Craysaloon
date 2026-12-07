@@ -408,7 +408,7 @@ class SupabaseCrayApi
   @override
   Future<CustomerProfile?> me() async {
     final rows = await _rows(
-        () => _client.from('customers').select('name,phone,is_minor,birthday,language').limit(1));
+        () => _client.from('customers').select('name,phone,is_minor,birthday,language,email').limit(1));
     if (rows.isEmpty) return null;
     // Stored in the year 2000 (0113); only the day and month mean anything.
     final birthday = DateTime.tryParse(rows.first['birthday'] as String? ?? '');
@@ -419,6 +419,7 @@ class SupabaseCrayApi
       birthdayMonth: birthday?.month,
       birthdayDay: birthday?.day,
       language: rows.first['language'] as String?,
+      email: rows.first['email'] as String?,
     );
   }
 
@@ -1442,6 +1443,13 @@ class SupabaseCrayApi
       'erased' => ProfileRefusal.erased,
       _ => ProfileRefusal.language,
     };
+  }
+
+  @override
+  Future<ProfileRefusal?> setMyEmail(String? email) async {
+    final body = await _call('set_my_email', {'p_email': email});
+    if (body['ok'] == true) return null;
+    return ProfileRefusal.email;
   }
 
   @override

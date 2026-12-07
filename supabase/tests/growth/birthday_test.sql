@@ -152,7 +152,7 @@ select matches(
   (select app.render_template(salon_id, template_key, 'en', 'push', params) from public.notifications
     where purpose = 'birthday_offer' and customer_id = 'ab0ab0ab-1111-4000-8000-00000000000a'
     order by created_at limit 1),
-  '^Bday Salon: happy birthday, Asha! a free head massage is waiting for you this month\.$',
+  '^🎂 Happy birthday, Asha! 🎉 Bday Salon has a free head massage waiting for you this month 🎁$',
   'and it reads as a sentence, in the owner''s words');
 
 -- Through the month, the home shows what to claim at the counter.

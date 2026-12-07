@@ -228,3 +228,69 @@ button:disabled { opacity: .55; cursor: default; }
 .filters a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #ddd); text-decoration: none; color: inherit; font-size: 14px; }
 .filters a.on { background: var(--ink, #111); color: #fff; border-color: transparent; }
 .filters .count { opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------------------
+   Reminders that glow (0131): red = act now, yellow = coming up.
+   Status colours are fixed, never themed (DESIGN.md). The glow breathes slowly;
+   with reduced motion it is a still halo, so the meaning never depends on it.
+   --------------------------------------------------------------------------- */
+.attn-board { display: grid; gap: 10px; margin: 8px 0 24px; }
+.attn-head { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
+.attn-head.red { color: var(--danger); }
+.attn-head.yellow { color: var(--warn); }
+.attn {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+  padding: 12px 14px; border-radius: var(--radius); background: var(--glass-strong);
+  border: 1px solid var(--line);
+}
+.attn.red { border-color: rgba(180, 55, 43, .45); box-shadow: 0 0 0 1px rgba(180, 55, 43, .18), 0 0 18px rgba(220, 60, 45, .28); animation: glow-red 2.6s ease-in-out infinite; }
+.attn.yellow { border-color: rgba(200, 145, 0, .5); box-shadow: 0 0 0 1px rgba(200, 145, 0, .16), 0 0 16px rgba(240, 180, 20, .30); animation: glow-yellow 3.2s ease-in-out infinite; }
+.attn-dot { width: 10px; height: 10px; border-radius: 50%; }
+.attn.red .attn-dot { background: #d93a2b; box-shadow: 0 0 10px #ff5a44; }
+.attn.yellow .attn-dot { background: #e0a400; box-shadow: 0 0 10px #ffc93a; }
+.attn-title { font-weight: 600; }
+.attn-title a { color: inherit; }
+.attn-detail { color: var(--ink-soft); font-size: 13.5px; }
+.attn-act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.attn-link { font-weight: 600; font-size: 13px; }
+@keyframes glow-red { 50% { box-shadow: 0 0 0 1px rgba(180, 55, 43, .28), 0 0 28px rgba(230, 60, 45, .45); } }
+@keyframes glow-yellow { 50% { box-shadow: 0 0 0 1px rgba(200, 145, 0, .26), 0 0 26px rgba(245, 185, 20, .48); } }
+@media (prefers-reduced-motion: reduce) { .attn.red, .attn.yellow { animation: none; } }
+@media (max-width: 640px) { .attn { grid-template-columns: auto 1fr; } .attn-act { grid-column: 1 / -1; justify-content: flex-start; } }
+
+/* A row in a table that needs someone: a coloured edge and the same halo. */
+tr.glow-red td:first-child { box-shadow: inset 3px 0 0 #d93a2b; }
+tr.glow-yellow td:first-child { box-shadow: inset 3px 0 0 #e0a400; }
+.flag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.flag.red { color: #8f1f14; background: rgba(217, 58, 43, .12); box-shadow: 0 0 10px rgba(217, 58, 43, .35); }
+.flag.yellow { color: #6b4a00; background: rgba(224, 164, 0, .16); box-shadow: 0 0 10px rgba(224, 164, 0, .38); }
+.flag.green { color: var(--ok); background: rgba(20, 123, 87, .1); }
+
+/* WhatsApp: the action, not a brand surface - a quiet button with the mark. */
+.wa-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px;
+  background: #1f7a4d; color: #fff; font-weight: 600; text-decoration: none; font-size: 14px;
+}
+.wa-btn:hover { filter: brightness(1.1); }
+.wa-btn.small { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+.wa-composer textarea { width: 100%; font: inherit; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 12px 0 20px; }
+.kpi { background: var(--glass-strong); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.kpi small { color: var(--ink-soft); display: block; }
+.kpi strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 14px; }
+.tabs a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); text-decoration: none; color: var(--ink); font-size: 13px; }
+.tabs a.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 1000px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.money { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline small { color: var(--ink-soft); }
+@media print {
+  .side, .dock, .ctx, .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .content { padding: 0 !important; }
+}

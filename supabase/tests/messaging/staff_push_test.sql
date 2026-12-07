@@ -65,14 +65,14 @@ select is(
 select matches(
   app.render_template('7a7a7a7a-0000-4000-8000-000000000001', 'booking_confirmed', 'en', 'push',
          jsonb_build_object('starts_at', '2026-10-16T11:00:00Z')),
-  'Push Salon: .*16 Oct, 4:30 PM',
+  'Push Salon .*16 Oct, 4:30 PM',
   'it says when, in the SALON''s time');
 
 select is(
   app.render_template('7a7a7a7a-0000-4000-8000-000000000001', 'wallet_receipt', 'en', 'push',
          jsonb_build_object('amount_paise', 100000)),
-  'Push Salon: ₹1,000 added to your wallet.',
-  'the wallet receipt reads as a sentence');
+  '💰 ₹1,000 added to your Push Salon wallet! ✨',
+  'the wallet receipt reads as a sentence - and a balance it cannot read is left out whole, not as "Balance: "');
 
 select is(
   strpos(app.render_template('7a7a7a7a-0000-4000-8000-000000000001', 'staff_new_booking', 'en', 'push',
@@ -146,7 +146,7 @@ select is(
 select matches(
   (select app.render_template(salon_id, template_key, locale, 'push', params) from public.notifications
     where purpose = 'staff_new_booking' and user_id = '7a7a7a7a-2222-4000-8000-0000000000a1'),
-  '^Push Salon: new booking - Asha Rao, ',
+  '^📅 Push Salon: new booking - Asha Rao, ',
   'the name is read when the message is sent');
 
 -- The customer cancels it.
@@ -306,7 +306,7 @@ select is(
 select is(
   (select app.render_template(salon_id, template_key, 'en', 'push', params) from public.notifications
     where purpose = 'staff_daily_summary'),
-  'Push Salon: today - 3 visits done, ₹1,500 billed.',
+  '📊 Push Salon: today - 3 visits done, ₹1,500 billed.',
   'and it reads as a sentence, in rupees with Indian grouping');
 
 select * from finish();

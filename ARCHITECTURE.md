@@ -1632,6 +1632,22 @@ controls the whole experience end to end, and it is also the free one.
   Its status lives on `salon_integrations` and is normally completed well after the salon is
   already live and binding customers.
 
+#### 12.5b The owner's own words, and WhatsApp from the counter (0131, 0133, 0134)
+
+- **The owner may rewrite any push template**, per language, in the salon panel
+  (`set_message_template`). The default stays (`salon_id is null`) and returns when the owner
+  empties the box. A body must keep `{{salon}}`, may not carry a link (phishing in the salon's
+  name), may not name our product (white-label), may use only the template's placeholders, and is
+  at most 320 characters. `[[ ... ]]` marks an optional part, shown only when every value inside
+  it has one (0133), so a message never reads with a hole in it.
+- **WhatsApp from the owner is click-to-chat, not an API send.** The panel asks the server for the
+  rendered text (`customer_message`), opens `wa.me` with it on the owner's own WhatsApp, and records
+  that it was opened (`log_customer_message`). Nothing is sent without the owner pressing send, no
+  provider is billed, and there is no bulk send. **Consent decides what is offered and what is
+  recorded**: an offer needs the customer's current promotional consent, a service message their
+  service (or promotional) consent, and whether a message is promotional is read from the
+  catalogue, never from the caller (0134).
+
 ---
 
 ## 13. Payments and billing
@@ -1746,6 +1762,29 @@ sold  ──(fee paid offline: cash / bank transfer)──> recorded in console
   add-on. Gate: `growth/ratings_test.sql` plus a negative control.)* Note that
   entitlements are now **feature-based only**; message allowances no longer differentiate plans
   (§12.4, PRD §21 Q-A).
+- **Client records (0131-0136, 7 Dec 2026).** Crayora's side of the money is now online too, on
+  **Crayora's own Razorpay account** - never a salon's (ADR-45):
+  - *Renewal payment links.* An operator creates one in the console; the owner gets it by email at
+    once, on WhatsApp from the operator, and on the panel's Today board (`my_salon_billing.pay_url`,
+    0136). `crayora-rzp-webhook` hears `payment_link.paid`, **re-reads the link from Razorpay**, and
+    `app.subscription_link_paid` records a `subscription_payments` row only if the amount paid is at
+    least the amount asked, extending `renews_at` by the link's months. A payment moves the billing
+    date, never `salons.status` (RULES 6.3).
+  - *Crayora's invoices* (`crayora_invoices`, append-only): one per subscription payment - the
+    website's first month and every renewal - from one gapless series per financial year
+    (`CRY/2627/00001`), issued in the payment's transaction (0135) and emailed to the owner. A
+    **tax invoice** with CGST+SGST (same state) or IGST once Crayora's GSTIN is set in `/settings`;
+    an invoice without GST before that. The price is GST-inclusive: tax is carved out, not added.
+  - *The salon's bank account* (`salon_bank_accounts`): entered in the application form or by an
+    operator, encrypted, shown as the last four digits; verified by a **Re 1 RazorpayX fund-account
+    validation** when `RAZORPAYX_ACCOUNT_NUMBER` is set, else by an operator who records how. It
+    proves who the salon is and is where Crayora would refund **its own** subscription. **Nothing
+    pays out to it** (RULES §2). Locked on the website once the salon is live.
+  - *Email on every major event* (`platform_emails`, now with `salon_id` and a `staff_` kind):
+    payment received, invoice, payment link, bank verified or failed, login added - to the owner,
+    the relevant staff login's email, and Crayora.
+  - *The ERP view* (§14.2): every client, a red/yellow board of what needs Crayora, notes and
+    follow-ups (`client_notes`), WhatsApp with prefilled messages, Razorpay's event log.
 
 ---
 
@@ -1811,6 +1850,7 @@ pooler (port 6543).
 | **Wallet correction** | `app_admin.wallet_correct` (§6.4) — the **only** human path to a balance anywhere in the system |
 | **Platform metrics** | MRR, setup-fee revenue, churn, time-to-provision, time-to-first-bind, push:WhatsApp ratio, messaging cost |
 | **Feature flags** | Per-salon Tier 2/3 rollout |
+| **Client records (ERP)** | `/clients` and `/salon/:id/client` (0131): the reminder board, renewal payment links, payments and Crayora's invoices, the bank account and its check, tax IDs, notes and follow-ups, prefilled WhatsApp. `/razorpay`: Crayora's own Razorpay events. `/settings` (super admin): Crayora's invoice identity (§13.2) |
 
 ### 14.3 Console invariants
 
@@ -2142,4 +2182,5 @@ invariants.
 | **ADR-41** | **Intra-tenant isolation is enforced with RESTRICTIVE policies keyed on `app.current_customer_id()`, not by narrowing each tenant policy** | Rewrite every permissive tenant policy to include the role and ownership test | Permissive policies are OR'd, so the leak came from a *broad* policy sitting beside a narrow one; narrowing each one leaves the next table free to reintroduce it. A restrictive rule is AND-ed with everything, present and future, and reads as what it is: "a customer may only ever touch their own row" |
 | **ADR-42** *(supersedes ADR-25's OTP clause, ADR-29, ADR-36's provider, ADR-37, ADR-38)* | **Every OTP is sent and verified by Crayora's one 2Factor account (`AUTOGEN` → session id → `VERIFY`); Supabase still issues the session only after 2Factor answers `OTP Matched`** | Keeping a per-salon Message Central account with trial, grace and block; 2Factor `AUTOGEN2` (which returns the code to us) | One sender makes onboarding a payment, not a credentials hunt, and deletes the trial/grace/block state machine. The cost of OTPs is Crayora's and is in the subscription price. The code never passes through our servers, as with ADR-36 |
 | **ADR-43** *(revises ADR-17, ADR-26)* | **Owners apply and pay on the website; the database creates the salon in `setup` only after the server has confirmed the payment with Razorpay; activation stays a human act** | Owner self-activation on payment; payment recorded by the browser; keeping sales-led provisioning only | Removes Crayora from the critical path of a sale without giving up the activation check (own Razorpay account, branding contrast, privacy contact). A browser callback is attacker-controlled, so the server asks Razorpay; the price is read from `public.plans`, never sent by the page |
+| **ADR-45** | **Crayora's own money moves through Crayora's own Razorpay account and its own webhook (`crayora-rzp-webhook`), which trusts no amount in a webhook body; the salon's bank account is verified, never paid into; the owner's WhatsApp is click-to-chat** | Recording renewals by hand only; a WhatsApp Business API send from the panel; payouts or refunds through RazorpayX to the salon's account | A payment link the owner pays from WhatsApp removes the "I paid, did you get it?" call, and re-reading the link from Razorpay makes a forged webhook worthless. Verifying the account (Re 1) is evidence of who the salon is without making Crayora a payment aggregator. Click-to-chat costs nothing, needs no Meta template approval per salon, and keeps a person pressing send - so there is no bulk-messaging path to abuse |
 | **ADR-44** *(amends ADR-43; one exception to RULES 8.12)* | **The website application is the owner's account; Crayora is emailed about leads and paid salons; abandoned applications get at most three reminders; the applicant may enter their own Razorpay keys until go-live** | A separate owner auth system; operators logging in to the console from the website; owner keys editable after go-live; PayU and PhonePe now; a transactional-mail vendor | One login for new, returning and operator numbers keeps the funnel to one page without weakening the console (Access + password + TOTP stay; the OTP only redirects). Keys entered before go-live save Crayora a call per salon and are checked with Razorpay first, but the lock at activation keeps 8.12's point: after go-live a stolen owner phone cannot redirect customer money. Gmail SMTP with an app password costs nothing at this volume; the outbox + dedupe makes it safe to retry. PayU/PhonePe would need their own webhook and refund paths - interest is recorded instead |

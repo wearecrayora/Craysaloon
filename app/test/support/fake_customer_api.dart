@@ -104,6 +104,26 @@ class FakeCustomerApi extends FakeCrayApi
       birthdayMonth: p.birthdayMonth,
       birthdayDay: p.birthdayDay,
       language: language ?? p.language,
+      email: p.email,
+    );
+    return null;
+  }
+
+  @override
+  Future<ProfileRefusal?> setMyEmail(String? email) async {
+    final e = email?.trim() ?? '';
+    if (e.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[a-z]{2,}$', caseSensitive: false).hasMatch(e)) {
+      return ProfileRefusal.email;
+    }
+    final p = profile ?? const CustomerProfile();
+    profile = CustomerProfile(
+      name: p.name,
+      phone: p.phone,
+      isMinor: p.isMinor,
+      birthdayMonth: p.birthdayMonth,
+      birthdayDay: p.birthdayDay,
+      language: p.language,
+      email: e.isEmpty ? null : e.toLowerCase(),
     );
     return null;
   }
@@ -117,6 +137,8 @@ class FakeCustomerApi extends FakeCrayApi
       isMinor: p.isMinor,
       birthdayMonth: month,
       birthdayDay: day,
+      language: p.language,
+      email: p.email,
     );
   }
 

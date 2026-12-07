@@ -171,6 +171,9 @@ const S = {
   logins: null, add: null,
   // 0127: who is due (every plan), what earns (Growth, Pro).
   features: null, due: null, insights: null, days: 30, exporting: false,
+  // 0131/0136: what needs the owner today, who to reach, and in what words.
+  attn: null, seg: 'follow_ups', segRows: null, segTpl: '', cust: null,
+  tpls: null, tplLang: 'en', tplBusy: '', tplNote: null,
   error: '',
 };
 
@@ -341,6 +344,8 @@ const ICON = {
   customers: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   insights: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   ratings: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  reach: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>',
+  messages: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   team: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
   more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
 };
@@ -351,11 +356,15 @@ const TABS = [
   { key: 'due', label: 'Due for a visit', short: 'Due', dock: true },
   { key: 'bookings', label: 'Bookings', short: 'Bookings', dock: true },
   { key: 'customers', label: 'Customers', short: 'Customers', dock: true },
+  { key: 'reach', label: 'Reach out', short: 'Reach out', manage: true },
+  { key: 'messages', label: 'Messages', short: 'Messages', manage: true },
   { key: 'insights', label: 'What earns', short: 'What earns', feature: 'insights' },
   { key: 'ratings', label: 'Ratings', short: 'Ratings' },
   { key: 'team', label: 'Team', short: 'Team', owner: true },
 ];
-const tabVisible = (t) => (!t.owner || S.role === 'owner') && (!t.feature || (S.features || []).includes(t.feature));
+const canManage = () => S.role === 'owner' || S.role === 'manager';
+const tabVisible = (t) => (!t.owner || S.role === 'owner') && (!t.manage || canManage())
+  && (!t.feature || (S.features || []).includes(t.feature));
 
 function shell(inner) {
   const tabs = TABS.filter(tabVisible);
@@ -397,6 +406,7 @@ function todayView() {
   const drift = Array.isArray(d.drift_days) ? d.drift_days : [];
   return shell(`
     <h1 class="pn-h">Today <small>${dayLabel(new Date().toISOString())}</small></h1>
+    ${attentionBoard()}
     ${drift.length ? `<div class="alert warn">Some past days' numbers disagree with the payments recorded (${drift.length}). Crayora has been alerted; the money itself is correct.</div>` : ''}
     <div class="pn-stats">
       ${stat('Completed revenue', money(t.revenue_paise))}
@@ -473,7 +483,7 @@ function customersView() {
     </form>
     ${rows ? (rows.length ? `<div class="pn-table-wrap"><table class="pn-table">
       <thead><tr><th>Name</th><th>Number</th><th>Last visit</th><th class="r">Visits</th><th class="r">Wallet</th></tr></thead>
-      <tbody>${rows.map((c) => `<tr><td>${esc(c.name || '-')}</td><td class="num">${esc(c.phone ? prettyPhone(c.phone) : '-')}</td>
+      <tbody>${rows.map((c) => `<tr><td>${canManage() ? `<button class="linkbtn" type="button" data-cust="${esc(c.id)}">${esc(c.name || 'No name')}</button>` : esc(c.name || '-')}</td><td class="num">${esc(c.phone ? prettyPhone(c.phone) : '-')}</td>
         <td>${c.last_visit_at ? dayLabel(c.last_visit_at) : 'Not yet'}</td><td class="r num">${count(c.visit_count)}</td>
         <td class="r num">${money(c.balance_paise)}</td></tr>`).join('')}</tbody></table></div>
       ${S.more ? '<button class="btn ghost" type="button" data-act="more">Show more</button>' : ''}`
@@ -629,15 +639,350 @@ function teamView() {
       </form>`;
   return shell(`
     <h1 class="pn-h">Team logins</h1>
-    <p class="hint">Managers and stylists sign in to the app with the salon code and their own number.</p>
+    <p class="hint">Managers and stylists sign in to the app with the salon code and their own number. An email is optional: we send it the salon's important alerts, like a payment received or a plan about to end.</p>
     ${form}
     ${rows ? `<ul class="pn-list">${rows.map((l) => `<li class="pn-row">
       <div class="pn-main"><b>${esc(l.name)}</b><span>${ROLE[l.role] || esc(l.role)} · ••••${esc(l.phone_last4)} ·
-        ${!l.active ? 'Switched off' : l.signed_in ? 'Can sign in' : 'Not signed in yet'}</span></div>
+        ${!l.active ? 'Switched off' : l.signed_in ? 'Can sign in' : 'Not signed in yet'}</span>
+        <form class="pn-bar tight" data-form="login-email" data-user="${esc(l.id)}">
+          <input type="email" name="email" value="${esc(l.email || '')}" placeholder="Email for alerts (optional)" aria-label="Email for ${esc(l.name)}" autocomplete="off">
+          <button class="btn ghost small">Save</button>
+          ${S.emailNote?.id === l.id ? `<small class="${S.emailNote.ok ? 'ok-line' : 'err'}" role="status">${esc(S.emailNote.text)}</small>` : ''}
+        </form></div>
       <div class="pn-side">${l.role === 'owner' ? '' : `<label class="switch"><input type="checkbox" data-login="${esc(l.id)}" ${l.active ? 'checked' : ''}
         aria-label="${l.active ? 'Switch off' : 'Switch on'} ${esc(l.name)}"></label>`}</div>
     </li>`).join('')}</ul>` : skeleton}
   `);
+}
+
+// ---------------------------------------------------------------------------
+// What needs you today (0131, 0136): red is today's problem, yellow is this
+// week's. Each one says what to do and has the button that does it.
+// ---------------------------------------------------------------------------
+
+const DAY = 86400000;
+const shortDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: TZ });
+const plural = (n, one, many) => `${count(n)} ${Number(n) === 1 ? one : many}`;
+
+async function loadAttention() {
+  if (!canManage()) { S.attn = []; return; }
+  const seg = (kind, limit) => rpc('customer_segment', { p_kind: kind, p_limit: limit }).catch(() => []);
+  const [bill, follow, bdays, lapsed, rate] = await Promise.all([
+    rpc('my_salon_billing').catch(() => null),
+    seg('follow_ups', 200), seg('birthdays', 200), seg('lapsed', 500),
+    rpc('rating_summary', { p_days: 7 }).catch(() => null),
+  ]);
+  const out = [];
+  const pay = bill?.pay_url
+    ? { href: bill.pay_url, cta: `Pay ${money(bill.pay_amount_paise)} now` }
+    : { href: 'mailto:crayoratech@gmail.com?subject=Payment%20link', cta: 'Ask us for a payment link' };
+  if (bill?.state === 'grace') {
+    out.push({ level: 'red', title: 'Your plan payment is overdue',
+      text: `Pay by ${shortDate(bill.grace_ends_at)}, or the app turns read-only for your team and customers.`, ...pay });
+  } else if (bill?.state === 'suspended' || bill?.state === 'purge_due') {
+    out.push({ level: 'red', title: 'Your app is read-only',
+      text: 'Customers cannot book and your team cannot finish visits. Pay to switch everything back on.', ...pay });
+  } else if (bill?.state === 'active' && bill.renews_at && new Date(bill.renews_at) - Date.now() < 7 * DAY) {
+    out.push({ level: 'yellow', title: `Your plan renews on ${shortDate(bill.renews_at)}`,
+      text: bill.pay_url ? 'Your payment link is ready. Pay early, so nothing stops.' : 'We will send you a payment link on WhatsApp and email.',
+      ...(bill.pay_url ? pay : { tab: 'today' }) });
+  }
+  if (Number(rate?.low) > 0) {
+    out.push({ level: 'red', title: `${plural(rate.low, 'unhappy rating', 'unhappy ratings')} this week`,
+      text: '3 stars or fewer. A call today usually saves the customer.', tab: 'ratings', cta: 'See ratings' });
+  }
+  if (follow.length) {
+    out.push({ level: 'yellow', title: `${plural(follow.length, 'follow-up', 'follow-ups')} due`,
+      text: 'People you promised to get back to.', tab: 'reach', seg: 'follow_ups', cta: 'Open' });
+  }
+  if (bdays.length) {
+    const today = bdays.filter((r) => r.detail === 'Birthday today').length;
+    out.push({ level: 'yellow', title: `${plural(bdays.length, 'birthday', 'birthdays')} this week`,
+      text: today ? `${count(today)} today. A wish on WhatsApp is remembered.` : 'Send a wish on WhatsApp, with your birthday offer.',
+      tab: 'reach', seg: 'birthdays', cta: 'Send wishes' });
+  }
+  if (lapsed.length) {
+    out.push({ level: 'yellow', title: `${plural(lapsed.length, 'regular has', 'regulars have')} stopped coming`,
+      text: 'A personal message from you brings many of them back.', tab: 'reach', seg: 'lapsed', cta: 'Message them' });
+  }
+  // Today's problems first.
+  S.attn = out.sort((x, y) => (x.level === 'red' ? 0 : 1) - (y.level === 'red' ? 0 : 1));
+}
+
+function attentionBoard() {
+  const a = S.attn;
+  if (!a?.length) return '';
+  const inner = (x) => `<span class="attn-dot" aria-hidden="true"></span>
+    <span class="attn-body"><b>${esc(x.title)}</b><small>${esc(x.text)}</small></span>
+    ${x.cta ? `<span class="attn-cta">${esc(x.cta)}</span>` : ''}<span class="arrow" aria-hidden="true">→</span>`;
+  return `<div class="attn-board" role="list" aria-label="Needs you">${a.map((x) => x.href
+    ? `<a role="listitem" class="attn ${x.level}" href="${esc(x.href)}" target="_blank" rel="noopener">${inner(x)}</a>`
+    : `<button role="listitem" type="button" class="attn ${x.level}" data-tab="${esc(x.tab)}" ${x.seg ? `data-seg="${esc(x.seg)}"` : ''}>${inner(x)}</button>`).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Reach out: ready-made groups, a WhatsApp in the customer's own language
+// ---------------------------------------------------------------------------
+
+// [key, label, the message it starts with]
+const SEGS = [
+  ['follow_ups', 'Follow-ups', 'service_due'],
+  ['birthdays', 'Birthdays this week', 'birthday_offer'],
+  ['lapsed', 'Stopped coming', 'win_back'],
+  ['wallet', 'Unused wallet', 'wa_wallet_balance'],
+  ['new', 'New this month', 'wa_thank_you'],
+  ['vip', 'Best customers', 'wa_thank_you'],
+];
+const tplOf = (key) => (S.tpls || []).find((t) => t.key === key);
+// A message the customer agreed to get: offers need their offers consent.
+const allowedFor = (key, canPromote, canService) => (tplOf(key)?.promotional ? !!canPromote : !!canService);
+
+async function loadSegment() {
+  S.segRows = await rpc('customer_segment', { p_kind: S.seg, p_limit: 200 });
+}
+
+async function loadTemplates(force = false) {
+  if (S.tpls && !force) return;
+  S.tpls = await rpc('list_message_templates');
+}
+
+function reachView() {
+  const seg = SEGS.find((x) => x[0] === S.seg) || SEGS[0];
+  const key = S.segTpl || seg[2];
+  const tpls = S.tpls || [];
+  const rows = S.segRows;
+  const t = tplOf(key);
+  return shell(`
+    <h1 class="pn-h">Reach out</h1>
+    <p class="hint">Pick a group and a message. Each WhatsApp opens on this phone or computer, already written in the customer's language, and you press send. Customers who did not agree to offers only get service messages.</p>
+    <div class="pn-chips" role="tablist" aria-label="Groups">${SEGS.map(([k, l]) =>
+      `<button type="button" role="tab" class="chip ${k === S.seg ? 'on' : ''}" aria-selected="${k === S.seg}" data-seg-pick="${k}">${l}</button>`).join('')}</div>
+    <div class="pn-bar">
+      <label class="hint" for="seg-tpl">Message</label>
+      <select id="seg-tpl" data-seg-tpl>${tpls.map((x) =>
+        `<option value="${esc(x.key)}" ${x.key === key ? 'selected' : ''}>${esc(x.label)}${x.promotional ? ' (offer)' : ''}</option>`).join('')}</select>
+      <button class="linkbtn" type="button" data-tab="messages">Change the words</button>
+    </div>
+    ${t?.promotional ? '<p class="hint">This one is an offer, so it goes only to customers who said yes to offers.</p>' : ''}
+    ${!rows ? skeleton : !rows.length ? '<p class="pn-empty">Nobody in this group right now.</p>' : `
+      <ul class="pn-list">${rows.map((c) => {
+        const ok = allowedFor(key, c.can_promote, c.can_service);
+        return `<li class="pn-row">
+          <div class="pn-main"><b><button class="linkbtn strong" type="button" data-cust="${esc(c.id)}">${esc(c.name || 'No name')}</button></b>
+            <span>${esc(c.detail || '')}${c.phone ? ` · <span class="num">${esc(prettyPhone(c.phone))}</span>` : ''}</span>
+            ${c.last_messaged_at ? `<span>Last WhatsApp ${dayLabel(c.last_messaged_at)}</span>` : ''}</div>
+          <div class="pn-side">${ok
+            ? `<button class="wa-btn" type="button" data-wa="${esc(c.id)}" data-wa-key="${esc(key)}">WhatsApp</button>`
+            : '<span class="pill" title="They have not agreed to this kind of message">No consent</span>'}</div>
+        </li>`;
+      }).join('')}</ul>`}
+  `);
+}
+
+// The window opens on the click itself: a browser blocks one opened after a
+// wait. It is pointed at WhatsApp once the server has written the message.
+async function sendWhatsApp(btn, customer, key) {
+  const w = window.open('', '_blank');
+  btn.disabled = true;
+  try {
+    const r = await rpc('customer_message', { p_customer: customer, p_key: key });
+    const phone = String(r?.phone || '').replace(/\D+/g, '').slice(-10);
+    if (!r?.ok || !r.allowed || phone.length !== 10) {
+      w?.close();
+      S.error = !r?.ok ? 'That customer could not be found.' : !r.allowed
+        ? 'This customer has not agreed to this kind of message.' : 'This customer has no mobile number.';
+      return render();
+    }
+    const url = `https://wa.me/91${phone}?text=${encodeURIComponent(r.text)}`;
+    if (w) { w.opener = null; w.location.href = url; } else window.location.href = url;
+    await rpc('log_customer_message', { p_customer: customer, p_template: key, p_promotional: !!r.promotional }).catch(() => null);
+    const now = new Date().toISOString();
+    (S.segRows || []).forEach((x) => { if (x.id === customer) x.last_messaged_at = now; });
+    if (S.cust?.id === customer) await openCustomer(customer, true);
+    render();
+  } catch (e) {
+    w?.close();
+    fail(e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// One customer: what they have, notes, follow-ups, email, a message
+// ---------------------------------------------------------------------------
+
+const QUICK = ['wa_thank_you', 'wa_booking_reminder', 'wa_wallet_balance', 'service_due', 'rate_visit', 'birthday_offer', 'win_back'];
+const NOTE_KIND = { note: 'Note', whatsapp: 'WhatsApp', call: 'Call' };
+
+async function openCustomer(id, quiet = false) {
+  if (!quiet) { S.cust = { id, data: null, problem: '', note: '', follow: '', saved: '' }; render(); }
+  try {
+    const [d, em] = await Promise.all([
+      rpc('customer_360', { p_customer: id }),
+      rest(`customers?select=email&id=eq.${encodeURIComponent(id)}`).catch(() => []),
+      loadTemplates().catch(() => null),
+    ]);
+    if (S.cust?.id !== id) return;
+    if (!d?.ok) { S.cust.problem = 'This customer is no longer on your list.'; return render(); }
+    S.cust.data = d;
+    S.cust.email = em?.[0]?.email || '';
+  } catch (e) {
+    S.cust = null;
+    return fail(e);
+  }
+  render();
+}
+
+function drawerView() {
+  const k = S.cust;
+  if (!k) return '';
+  const d = k.data;
+  const c = d?.customer || {};
+  const st = d?.stats || {};
+  const reach = d?.reach || {};
+  const open = (d?.notes || []).filter((n) => n.follow_up_on && !n.done_at);
+  const quick = QUICK.filter((key) => tplOf(key)
+    && (key !== 'wa_booking_reminder' || d?.upcoming)
+    && (key !== 'wa_wallet_balance' || Number(d?.wallet_paise) > 0));
+  const body = !d ? (k.problem ? `<div class="alert err">${esc(k.problem)}</div>` : skeleton) : `
+    <p class="hint">${c.phone ? `<a class="num" href="tel:+91${esc(String(c.phone).replace(/\D+/g, '').slice(-10))}">${esc(prettyPhone(c.phone))}</a> · ` : ''}with you since ${dayLabel(c.joined_at)}${c.birthday ? ` · birthday ${shortDate(`${c.birthday}T12:00:00+05:30`)}` : ''}</p>
+    <div class="pn-stats small">
+      ${stat('Visits', count(st.visits))}
+      ${stat('Spent', money(st.spent_paise))}
+      ${stat('Average bill', st.avg_paise ? money(st.avg_paise) : '-')}
+      ${stat('Wallet', money(d.wallet_paise))}
+    </div>
+    ${d.upcoming ? `<p class="hint">Next booking: <b>${dayLabel(d.upcoming.at)}, ${time(d.upcoming.at)}</b></p>` : ''}
+    ${(d.favourites || []).length ? `<p class="hint">Usually has: ${d.favourites.map((f) => esc(f.name)).join(', ')}</p>` : ''}
+
+    <h3 class="pn-h3">Send on WhatsApp</h3>
+    <div class="pn-chips">${quick.map((key) => allowedFor(key, reach.promotional, reach.service || reach.promotional)
+      ? `<button class="chip" type="button" data-wa="${esc(c.id)}" data-wa-key="${esc(key)}">${esc(tplOf(key).label)}</button>`
+      : '').join('') || '<span class="hint">They have not agreed to messages from the salon.</span>'}</div>
+    ${!reach.promotional && (reach.service) ? '<p class="hint">They said no to offers, so only service messages are shown.</p>' : ''}
+
+    <h3 class="pn-h3">Notes and follow-ups</h3>
+    <form data-form="note" class="pn-note">
+      <textarea name="body" rows="2" maxlength="1000" placeholder="E.g. Wants a keratin quote. Call on Friday." aria-label="Note">${esc(k.note)}</textarea>
+      <div class="pn-bar">
+        <label class="hint" for="nt-follow">Remind me on</label>
+        <input type="date" id="nt-follow" name="follow" value="${esc(k.follow)}" min="${todayIso()}">
+        <button class="btn" ${k.busy ? 'disabled' : ''}>Save note</button>
+      </div>
+    </form>
+    ${k.problem ? `<div class="alert err">${esc(k.problem)}</div>` : k.saved ? `<div class="alert ok" role="status">${esc(k.saved)}</div>` : ''}
+    ${open.length ? `<ul class="pn-list">${open.map((n) => `<li class="pn-row ${n.follow_up_on <= todayIso() ? 'due' : ''}">
+        <div class="pn-main"><b>Follow up ${shortDate(`${n.follow_up_on}T12:00:00+05:30`)}</b><span>${esc(n.body || '')}</span></div>
+        <div class="pn-side"><button class="btn ghost small" type="button" data-done="${esc(n.id)}">Done</button></div></li>`).join('')}</ul>` : ''}
+    ${(d.notes || []).filter((n) => !(n.follow_up_on && !n.done_at)).slice(0, 12).map((n) => `
+      <div class="pn-note-line"><small class="hint">${NOTE_KIND[n.kind] || esc(n.kind)} · ${dayLabel(n.created_at)}${n.author ? ` · ${esc(n.author)}` : ''}</small>
+        <div>${esc(n.body || (n.template ? `Sent “${tplOf(n.template)?.label || n.template}”` : ''))}</div></div>`).join('')}
+
+    <h3 class="pn-h3">Email for receipts</h3>
+    <form data-form="cust-email" class="pn-bar">
+      <input type="email" name="email" value="${esc(k.email || '')}" placeholder="name@example.com" aria-label="Customer email" autocomplete="off">
+      <button class="btn ghost">Save</button>
+    </form>
+    <p class="hint">Wallet receipts and GST invoices are emailed here. Only add an email the customer gave you.</p>
+
+    ${(d.recent || []).length ? `<h3 class="pn-h3">Recent visits</h3><ul class="pn-list">${d.recent.slice(0, 6).map((r) => `<li class="pn-row st-${esc(r.status)}">
+      <div class="pn-main"><b>${dayLabel(r.at)}</b><span>${esc(r.services || 'Service')}${r.staff ? ` · ${esc(r.staff)}` : ''}</span></div>
+      <div class="pn-side"><span class="pill">${STATUS[r.status] || esc(r.status)}</span><b class="num">${money(r.total_paise)}</b></div></li>`).join('')}</ul>` : ''}`;
+  return `<div class="pn-drawer-back" data-act="cust-close"></div>
+    <aside class="pn-drawer" role="dialog" aria-modal="true" aria-label="${esc(c.name || 'Customer')}">
+      <div class="pn-drawer-head"><h2>${esc(c.name || (d ? 'No name' : 'Customer'))}</h2>
+        <button class="linkbtn" type="button" data-act="cust-close" aria-label="Close">Close ✕</button></div>
+      ${body}
+    </aside>`;
+}
+
+const NOTE_ERRORS = { bad_note: 'Write something in the note.', past_date: 'Pick today or a later day.', not_found: 'This customer is no longer on your list.' };
+
+async function saveNote(body, follow) {
+  const k = S.cust;
+  k.note = body; k.follow = follow; k.problem = ''; k.saved = '';
+  if (!body.trim()) { k.problem = NOTE_ERRORS.bad_note; return render(); }
+  k.busy = true; render();
+  try {
+    const r = await rpc('add_customer_note', { p_customer: k.id, p_body: body.trim(), p_follow_up_on: follow || null });
+    if (!r?.ok) k.problem = NOTE_ERRORS[r?.reason] || 'That could not be saved. Please try again.';
+    else { k.note = ''; k.follow = ''; k.saved = follow ? `Saved. It will show on Today on ${shortDate(`${follow}T12:00:00+05:30`)}.` : 'Note saved.'; }
+  } catch (e) { k.busy = false; return fail(e); }
+  k.busy = false;
+  await openCustomer(k.id, true);
+}
+
+// ---------------------------------------------------------------------------
+// Messages: the words customers get, in your own voice
+// ---------------------------------------------------------------------------
+
+const LANGS = [['en', 'English'], ['hi_Latn', 'Hinglish'], ['hi', 'हिन्दी']];
+const TPL_ERRORS = {
+  too_long: 'Keep it under 320 characters - WhatsApp previews cut longer ones.',
+  needs_salon: 'Keep {{salon}} in it, so the customer knows who it is from.',
+  no_links: 'Links are not allowed in these messages.',
+  no_product_name: 'Use your salon’s name, not ours.',
+  unknown_placeholder: 'One of the {{words}} in braces is not one we can fill in.',
+  bad_optional_part: 'A [[ part ]] needs its closing brackets, and at least one {{word}} inside.',
+  bad_language: 'Pick a language.',
+  salon_unavailable: 'Your salon cannot change messages right now.',
+};
+
+function messagesView() {
+  const owner = S.role === 'owner';
+  const list = S.tpls;
+  const note = S.tplNote;
+  return shell(`
+    <h1 class="pn-h">Messages</h1>
+    <p class="hint">The words your customers get, in push notifications and on WhatsApp. Ours are ready to use; ${owner ? 'change any of them to sound like you' : 'the owner can change them'}.</p>
+    <details class="pn-help"><summary>How to write one</summary>
+      <ul>
+        <li>Words in <code>{{double braces}}</code> are filled in for each customer: <code>{{name}}</code> becomes Priya. Keep them as they are.</li>
+        <li>A part in <code>[[double square brackets]]</code> shows only when everything inside it has a value. For example, <code>[[Balance: {{balance}}]]</code> disappears for a customer with no wallet.</li>
+        <li>Keep <code>{{salon}}</code> in every message, and no links. Emoji are welcome 🎉</li>
+        <li>Empty the box and save to go back to our words.</li>
+      </ul>
+    </details>
+    <div class="pn-chips" role="tablist" aria-label="Language">${LANGS.map(([k, l]) =>
+      `<button type="button" role="tab" class="chip ${S.tplLang === k ? 'on' : ''}" aria-selected="${S.tplLang === k}" data-lang="${k}">${l}</button>`).join('')}</div>
+    ${!list ? skeleton : list.map((t) => {
+      const loc = t.locales?.[S.tplLang] || {};
+      const text = loc.custom ?? loc.default ?? '';
+      const mine = note?.key === t.key;
+      return `<form class="pn-tpl" data-form="tpl" data-key="${esc(t.key)}">
+        <div class="pn-tpl-head"><b>${esc(t.label)}</b>
+          ${t.promotional ? '<span class="pill">Offer · needs consent</span>' : ''}
+          ${t.whatsapp_only ? '<span class="pill">You send it on WhatsApp</span>' : ''}
+          <span class="pill ${loc.custom ? 'mine' : ''}">${loc.custom ? 'Your words' : 'Our words'}</span></div>
+        <textarea name="body" rows="3" maxlength="320" ${owner ? '' : 'readonly'} lang="${S.tplLang === 'hi' ? 'hi' : 'en'}" aria-label="${esc(t.label)}">${esc(text)}</textarea>
+        <div class="pn-tpl-foot"><span class="hint">You can use: ${(t.placeholders || []).map((p) => `<code>{{${esc(p)}}}</code>`).join(' ')}</span>
+          ${owner ? `<span class="pn-tpl-acts">${loc.custom ? `<button class="linkbtn" type="button" data-tpl-reset="${esc(t.key)}">Use our words</button>` : ''}
+            <button class="btn small" ${S.tplBusy === t.key ? 'disabled' : ''}>Save</button></span>` : ''}</div>
+        ${mine ? `<div class="alert ${note.ok ? 'ok' : 'err'}" role="status">${esc(note.text)}</div>` : ''}
+      </form>`;
+    }).join('')}
+  `);
+}
+
+async function saveTemplate(key, body) {
+  S.tplBusy = key; S.tplNote = null; render();
+  try {
+    const r = await rpc('set_message_template', { p_key: key, p_locale: S.tplLang, p_body: body.trim() ? body : null });
+    if (r?.ok) {
+      S.tplNote = { key, ok: true, text: r.reset ? 'Back to our words.' : 'Saved. Customers get your words from now on.' };
+      await loadTemplates(true);
+    } else {
+      let text = TPL_ERRORS[r?.reason] || 'That could not be saved. Please try again.';
+      if (r?.reason === 'unknown_placeholder' && Array.isArray(r.placeholders)) text += ` (${r.placeholders.map((p) => `{{${p}}}`).join(', ')})`;
+      S.tplNote = { key, ok: false, text };
+    }
+  } catch (e) {
+    S.tplBusy = '';
+    return fail(e);
+  }
+  S.tplBusy = '';
+  render();
 }
 
 // ---------------------------------------------------------------------------
@@ -677,6 +1022,7 @@ async function loadView() {
       S.day = todayIso();
       const [dash] = await Promise.all([rpc('owner_dashboard'), loadBookings()]);
       S.dash = dash;
+      loadAttention().then(render);
     } else if (S.view === 'bookings') {
       S.bookings = null; render();
       await loadBookings();
@@ -691,6 +1037,12 @@ async function loadView() {
     } else if (S.view === 'insights') {
       S.insights = null; render();
       S.insights = await rpc('owner_insights', { p_days: S.days });
+    } else if (S.view === 'reach') {
+      S.segRows = null; render();
+      await Promise.all([loadSegment(), loadTemplates()]);
+    } else if (S.view === 'messages') {
+      S.tplNote = null; render();
+      await loadTemplates(true);
     } else if (S.view === 'ratings') {
       S.ratings = null; render();
       S.ratings = await rpc('rating_summary', { p_days: 90 });
@@ -721,7 +1073,8 @@ function render() {
     : '<a href="mailto:crayoratech@gmail.com" aria-label="Email crayoratech@gmail.com for help"><span class="addr">crayoratech@gmail.com</span><span class="short">Help</span></a>';
   if (!signedIn) { main.innerHTML = signinView(); return; }
   main.innerHTML = ({ today: todayView, due: dueView, bookings: bookingsView, customers: customersView,
-    insights: insightsView, ratings: ratingsView, team: teamView }[S.view] || todayView)();
+    insights: insightsView, ratings: ratingsView, team: teamView, reach: reachView,
+    messages: messagesView }[S.view] || todayView)() + drawerView();
 }
 
 document.addEventListener('submit', async (ev) => {
@@ -747,6 +1100,27 @@ document.addEventListener('submit', async (ev) => {
     return addSend();
   }
   if (kind === 'add-verify') return addVerify(v('code').replace(/\D+/g, ''));
+  if (kind === 'note') return saveNote(v('body'), v('follow'));
+  if (kind === 'tpl') return saveTemplate(form.dataset.key, v('body'));
+  if (kind === 'cust-email') {
+    const k = S.cust;
+    k.problem = ''; k.saved = '';
+    try {
+      const r = await rpc('set_customer_email', { p_customer: k.id, p_email: v('email').trim() || null });
+      if (r?.ok) { k.email = v('email').trim().toLowerCase(); k.saved = k.email ? 'Email saved. Receipts go there now.' : 'Email removed.'; }
+      else k.problem = r?.reason === 'bad_email' ? 'That does not look like an email address.' : 'That could not be saved.';
+    } catch (e) { return fail(e); }
+    return render();
+  }
+  if (kind === 'login-email') {
+    const id = form.dataset.user;
+    try {
+      const r = await rpc('set_login_email', { p_user_id: id, p_email: v('email').trim() || null });
+      S.emailNote = { id, ok: !!r?.ok, text: r?.ok ? 'Saved.' : r?.reason === 'bad_email' ? 'Not an email address.' : 'Not saved.' };
+      if (r?.ok) S.logins = await rpc('list_staff_logins');
+    } catch (e) { return fail(e); }
+    return render();
+  }
   if (kind === 'review-url') {
     const url = v('url').trim();
     if (url && !/^https:\/\/[^\s<>"]+$/.test(url)) { S.urlProblem = 'That does not look like an https:// link.'; return render(); }
@@ -822,10 +1196,28 @@ async function exportCustomers() {
 
 document.addEventListener('click', async (ev) => {
   if (ev.target.closest('[data-act="dock-close"]')) { S.moreOpen = false; return render(); }
+  if (ev.target.closest('[data-act="cust-close"]')) { S.cust = null; return render(); }
   const b = ev.target.closest('button');
   if (!b) return;
   const act = b.dataset.act;
-  if (b.dataset.tab) { S.view = b.dataset.tab; S.moreOpen = false; render(); scrollTo(0, 0); return loadView(); }
+  if (b.dataset.tab) {
+    if (b.dataset.seg) { S.seg = b.dataset.seg; S.segTpl = ''; }
+    S.view = b.dataset.tab; S.moreOpen = false; S.cust = null; render(); scrollTo(0, 0); return loadView();
+  }
+  if (b.dataset.segPick) {
+    S.seg = b.dataset.segPick; S.segTpl = ''; S.segRows = null; render();
+    try { await loadSegment(); } catch (e) { return fail(e); }
+    return render();
+  }
+  if (b.dataset.wa) return sendWhatsApp(b, b.dataset.wa, b.dataset.waKey);
+  if (b.dataset.cust) return openCustomer(b.dataset.cust);
+  if (b.dataset.done) {
+    b.disabled = true;
+    try { await rpc('close_customer_follow_up', { p_note: b.dataset.done }); } catch (e) { return fail(e); }
+    return openCustomer(S.cust.id, true);
+  }
+  if (b.dataset.lang) { S.tplLang = b.dataset.lang; S.tplNote = null; return render(); }
+  if (b.dataset.tplReset) return saveTemplate(b.dataset.tplReset, '');
   if (act === 'dock-more') { S.moreOpen = !S.moreOpen; return render(); }
   if (act === 'signout') return signOut();
   if (act === 'back-code') { S.step = 'code'; S.problem = ''; return render(); }
@@ -869,6 +1261,7 @@ document.addEventListener('click', async (ev) => {
 document.addEventListener('change', async (ev) => {
   const t = ev.target;
   if (t.id === 'day' && t.value) { S.day = t.value; return loadView(); }
+  if ('segTpl' in t.dataset) { S.segTpl = t.value; return render(); }
   if (t.dataset.login) {
     t.disabled = true;
     try {
@@ -887,5 +1280,6 @@ if (SESSION) loadView();
 
 // The More sheet closes on Escape, as any sheet does.
 document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && S.cust) { S.cust = null; render(); return; }
   if (ev.key === 'Escape' && S.moreOpen) { S.moreOpen = false; render(); }
 });

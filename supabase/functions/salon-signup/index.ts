@@ -40,6 +40,16 @@
 
 import { checkKeys, createOrder, fetchPayment, verifyWebhook, type RazorpayCreds } from '../_shared/razorpay.ts';
 import { platformCreds, tfSend, tfValidate } from '../_shared/two-factor.ts';
+import {
+  ACCOUNT,
+  IFSC,
+  fetchValidation,
+  lookupIfsc,
+  normaliseAccount,
+  normaliseIfsc,
+  startPennyDrop,
+  type Begin,
+} from '../_shared/bank.ts';
 import { admin, alert, clientAddress, json, serve } from '../_shared/runtime.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -324,6 +334,63 @@ async function handle(req: Request, body: Body): Promise<Response> {
     return json(200, { ok: true, mode: data.mode, last4: data.last4 });
   }
 
+  // ---- the salon's bank account (0131) ----------------------------------
+  //
+  // Where the salon's Razorpay settlements go is the owner's own business; we
+  // keep it so Crayora knows, and check it with a Re 1 penny drop when
+  // RazorpayX is set up. The number is returned only as its last four.
+  if (action === 'ifsc') {
+    const ifsc = normaliseIfsc(str(body.ifsc));
+    if (!IFSC.test(ifsc)) return json(400, { error: 'bad_ifsc' });
+    const loaded = await db.rpc('signup_load', { p_id: id, p_token_hash: th });
+    if (!loaded.data?.ok) return json(401, { error: 'not_found' });
+    const info = await lookupIfsc(ifsc);
+    if (info === 'unreachable') return json(502, { error: 'unreachable' });
+    if (!info) return json(404, { error: 'unknown_ifsc' });
+    return json(200, { ok: true, ...info });
+  }
+
+  if (action === 'bank_save') {
+    const account = normaliseAccount(str(body.account_number));
+    const ifsc = normaliseIfsc(str(body.ifsc));
+    if (!ACCOUNT.test(account)) return json(400, { error: 'bad_account' });
+    if (!IFSC.test(ifsc)) return json(400, { error: 'bad_ifsc' });
+    // The bank's own name for the IFSC, not whatever the page sent.
+    const info = await lookupIfsc(ifsc);
+    if (info === null) return json(400, { error: 'unknown_ifsc' });
+    const { data, error } = await db.rpc('signup_bank_save', {
+      p_id: id,
+      p_token_hash: th,
+      p_holder: str(body.holder_name),
+      p_account: account,
+      p_ifsc: ifsc,
+      p_type: str(body.account_type),
+      p_bank_name: info === 'unreachable' ? str(body.bank_name) : info.bank,
+      p_branch: info === 'unreachable' ? str(body.branch) : [info.branch, info.city].filter(Boolean).join(', '),
+    });
+    if (error) return json(500, { error: 'internal' });
+    if (!data?.ok) {
+      return json(data?.reason === 'locked' ? 409 : data?.reason === 'not_found' ? 401 : 400, {
+        error: data?.reason ?? 'invalid',
+      });
+    }
+    await beginPennyDrop(db, String(data.bank_id));
+    const fresh = await db.rpc('signup_bank_status', { p_id: id, p_token_hash: th });
+    return json(200, { ok: true, bank: fresh.data?.bank ?? data.bank });
+  }
+
+  if (action === 'bank_status') {
+    const { data, error } = await db.rpc('signup_bank_status', { p_id: id, p_token_hash: th });
+    if (error) return json(500, { error: 'internal' });
+    if (!data?.ok) return json(401, { error: 'not_found' });
+    if (data.bank?.status === 'pending' && data.validation_id) {
+      await settleValidation(db, String(data.validation_id));
+      const again = await db.rpc('signup_bank_status', { p_id: id, p_token_hash: th });
+      return json(200, { ok: true, bank: again.data?.bank ?? data.bank });
+    }
+    return json(200, { ok: true, bank: data.bank });
+  }
+
   if (action === 'gateway_interest') {
     const { data, error } = await db.rpc('signup_gateway_interest', {
       p_id: id,
@@ -500,4 +567,48 @@ async function capture(creds: RazorpayCreds, paymentId: string, amountPaise: num
   } catch {
     // The re-fetch decides; a capture that did not land leaves it unpaid.
   }
+}
+
+/** Starts the Re 1 check if RazorpayX is configured; says why not if it is not. */
+async function beginPennyDrop(db: ReturnType<typeof admin>, bankId: string): Promise<void> {
+  const rzp = crayoraRazorpay();
+  const xAccount = Deno.env.get('RAZORPAYX_ACCOUNT_NUMBER')?.trim();
+  const { data: b } = await db.rpc('bank_validation_begin', { p_bank_id: bankId });
+  if (!b?.ok) return;
+  if (!rzp || !xAccount) {
+    await db.rpc('bank_validation_unavailable', {
+      p_bank_id: bankId,
+      p_reason: 'automatic check is not set up yet - Crayora will verify this account by hand',
+    });
+    return;
+  }
+  const started = await startPennyDrop(rzp, xAccount, b as Begin);
+  if (!started.ok) {
+    await db.rpc('bank_validation_unavailable', { p_bank_id: bankId, p_reason: started.reason });
+    await alert('bank_penny_drop_unavailable', { reason: started.reason.slice(0, 60) });
+    return;
+  }
+  await db.rpc('bank_validation_started', {
+    p_bank_id: bankId,
+    p_contact_id: started.contactId,
+    p_fund_account_id: started.fundAccountId,
+    p_validation_id: started.validationId,
+  });
+}
+
+/** Asks Razorpay how the Re 1 went, for when the webhook has not said yet. */
+async function settleValidation(db: ReturnType<typeof admin>, validationId: string): Promise<void> {
+  const rzp = crayoraRazorpay();
+  if (!rzp) return;
+  const v = await fetchValidation(rzp, validationId);
+  if (!v) return;
+  await db.rpc('bank_validation_result', {
+    p_validation_id: validationId,
+    p_status: v.status,
+    p_account_status: v.accountStatus,
+    p_registered_name: v.registeredName,
+    p_score: v.score,
+    p_utr: v.utr,
+    p_reason: v.reason,
+  });
 }

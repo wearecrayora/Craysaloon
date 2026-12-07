@@ -14,6 +14,20 @@ const when = (iso: string | null) =>
 
 type Json = Record<string, any>;
 
+/** A first, friendly WhatsApp to an applicant - written, not sent; the operator presses send. */
+function leadWhatsapp(a: { owner_name: string | null; owner_phone: string; paid_at: string | null; data: unknown }) {
+  const salon = ((a.data as Json)?.salon?.display_name as string | undefined) ?? 'your salon';
+  const first = (a.owner_name ?? '').trim().split(/\s+/)[0];
+  const text = [
+    `Namaste${first ? ` ${first}` : ''} 🙏`,
+    a.paid_at
+      ? `Thank you for choosing Cray Salon for *${salon}*! 🎉 Your payment is received. We are setting up your app now and will call you before it goes live.`
+      : `This is Team Crayora. We saw your Cray Salon application for *${salon}*. Can we help you finish it? Any question is fine - just reply here.`,
+    '- Team Crayora (Cray Salon)',
+  ].join('\n\n');
+  return `https://wa.me/91${a.owner_phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(text)}`;
+}
+
 /**
  * One website application (0124, ADR-44): who the owner is, what they filled
  * in, their payment keys, and the two things Crayora does here - keep notes on
@@ -57,7 +71,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <tr><th>Name</th><td>{a.owner_name || '-'}</td></tr>
             <tr><th>Mobile</th><td>
               <a href={`tel:+91${a.owner_phone}`}>+91 {a.owner_phone}</a> ·{' '}
-              <a href={`https://wa.me/91${a.owner_phone}`} target="_blank" rel="noreferrer">WhatsApp</a> (verified by OTP)
+              <a className="wa-btn small" href={leadWhatsapp(a)} target="_blank" rel="noopener noreferrer">WhatsApp</a> (verified by OTP)
             </td></tr>
             <tr><th>Email</th><td>{a.owner_email ? <a href={`mailto:${a.owner_email}`}>{a.owner_email}</a> : '-'}</td></tr>
             <tr><th>City</th><td>{a.city || '-'}</td></tr>

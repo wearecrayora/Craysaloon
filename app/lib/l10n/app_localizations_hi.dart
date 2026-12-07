@@ -1980,6 +1980,17 @@ class AppL10nHi extends AppL10n {
   }
 
   @override
+  String get profileEmailLabel => 'ईमेल (ज़रूरी नहीं)';
+
+  @override
+  String profileEmailHelp(String salon) {
+    return '$salon आपकी रसीदें और बिल इसी ईमेल पर भेजेगा। न चाहिए तो खाली छोड़ दें।';
+  }
+
+  @override
+  String get profileEmailInvalid => 'यह ईमेल पता सही नहीं लग रहा।';
+
+  @override
   String get profileNameLength => 'नाम में 2 से 60 अक्षर होने चाहिए।';
 
   @override
@@ -4647,6 +4658,17 @@ class AppL10nHiLatn extends AppL10nHi {
   String profileNameHelp(String salon) {
     return '$salon aapko isi naam se bulayega aur bill par likhega.';
   }
+
+  @override
+  String get profileEmailLabel => 'Email (zaroori nahin)';
+
+  @override
+  String profileEmailHelp(String salon) {
+    return '$salon aapki receipt aur bill isi email par bhejega. Nahin chahiye to khaali chhod dein.';
+  }
+
+  @override
+  String get profileEmailInvalid => 'Yeh email address sahi nahin lag raha.';
 
   @override
   String get profileNameLength => 'Naam mein 2 se 60 akshar hone chahiye.';

@@ -60,7 +60,11 @@ select is(
         -- Serves the Crayora admin plane ("what did this operator do"), which
         -- is deliberately cross-tenant. Tenant reads use
         -- audit_log_salon_idx (salon_id, created_at desc).
-        'audit_log_actor_idx'
+        'audit_log_actor_idx',
+        -- Crayora's invoice numbers (0132) are ONE series across every salon:
+        -- CRY/2026-27/00001 is Crayora's, whichever client it was issued to.
+        -- Per-salon uniqueness would allow two invoices with one number.
+        'crayora_invoices_fy_seq_key'
       )),
   0,
   'every composite index on a tenant table leads with salon_id, or is documented here'
@@ -79,7 +83,8 @@ select is(
      from unnest(array[
        'webhook_events_provider_event_id_key',
        'service_addons_pkey',
-       'audit_log_actor_idx'
+       'audit_log_actor_idx',
+       'crayora_invoices_fy_seq_key'
      ]) as wanted(name)
     where not exists (
       select 1 from pg_class i

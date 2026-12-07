@@ -35,6 +35,7 @@ import { ROOT, requireDatabaseUrl, connect } from './env.mjs';
 const ENTRY_POINTS = new Map([
   ['public.custom_access_token_hook', 'Supabase Auth calls it on every token (config.toml)'],
   ['app_admin.close_privileges', 'called at the end of every migration that adds an app_admin function (0020)'],
+  ['app.set_default_template', 'seeds the default message wording; called by the migrations that change it (0131, 0133)'],
 ]);
 
 // Deliberately uncalled, with the reason. An entry here is a hole in the check

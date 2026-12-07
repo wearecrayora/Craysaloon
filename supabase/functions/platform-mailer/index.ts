@@ -83,6 +83,7 @@ serve('mail', 'platform-mailer', async (req) => {
       for (let tries = 0; tries < 2 && !ok; tries++) {
         try {
           session ??= await SmtpSession.open(creds);
+          // A customer's email (0132) carries the salon's name and reply-to.
           await session.send({ to: row.to, ...mail });
           ok = true;
         } catch (e) {

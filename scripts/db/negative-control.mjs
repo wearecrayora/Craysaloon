@@ -733,6 +733,55 @@ const JOURNEY_CANARY = `
 `;
 const JOURNEY_MUST_FAIL = [/A8 Rs 1,000 quotes the salon's Rs 100 bonus/, /A8 Rs 1,000 paid \+ Rs 100 bonus, once/];
 
+// 0131-0134: client records. Three ways the ERP could quietly go wrong: a
+// renewal link that extends a salon for whatever was paid, an owner's message
+// that carries a phishing link, and a WhatsApp offer let through because the
+// caller called it "not promotional". The client-records gate must notice each.
+const CLIENT_TEST = 'supabase/tests/admin/client_records_test.sql';
+const LINK_AMOUNT_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('app.subscription_link_paid(text,text,bigint)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, 'if p_amount is null or p_amount < v_link.amount_paise then',
+                            'if p_amount is null then');
+    if v_new = v_def then raise exception 'link canary: the amount check moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const LINK_AMOUNT_MUST_FAIL = [/SHORT of the link/];
+
+const TEMPLATE_LINK_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('public.set_message_template(text,text,text)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, $o$return jsonb_build_object('ok', false, 'reason', 'no_links');$o$, 'null;');
+    if v_new = v_def then raise exception 'template canary: the link check moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const TEMPLATE_LINK_MUST_FAIL = [/no links/];
+
+const CONSENT_CALLER_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('public.log_customer_message(uuid,text,boolean)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, 'select coalesce(c.promotional, p_promotional) into p_promotional',
+                            'select p_promotional into p_promotional');
+    if v_new = v_def then raise exception 'consent canary: the catalogue lookup moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const CONSENT_CALLER_MUST_FAIL = [/the catalogue decides/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -1017,6 +1066,24 @@ try {
       JOURNEY_TEST,
       JOURNEY_CANARY,
       JOURNEY_MUST_FAIL,
+    ),
+    await check(
+      'client records / a renewal link that accepts any amount',
+      CLIENT_TEST,
+      LINK_AMOUNT_CANARY,
+      LINK_AMOUNT_MUST_FAIL,
+    ),
+    await check(
+      'client records / an owner message that may carry a link',
+      CLIENT_TEST,
+      TEMPLATE_LINK_CANARY,
+      TEMPLATE_LINK_MUST_FAIL,
+    ),
+    await check(
+      'client records / a WhatsApp offer the caller calls "not promotional"',
+      CLIENT_TEST,
+      CONSENT_CALLER_CANARY,
+      CONSENT_CALLER_MUST_FAIL,
     ),
   ];
 

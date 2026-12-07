@@ -76,7 +76,21 @@ select is(
         'document_series',
         -- 0126: a staff member's number being checked by 2Factor while the
         -- owner adds them. Only the staff_login_* definer functions touch it.
-        'staff_login_challenges'
+        'staff_login_challenges',
+        -- 0124/0131: Crayora's own mail queue - addresses of owners, staff
+        -- and (0132) customers. Only the mailer, as service_role, reads it.
+        'platform_emails',
+        -- 0131: a salon's bank account. Only the signup/verification definer
+        -- functions and app_admin touch it, and they hand out a MASKED copy.
+        'salon_bank_accounts',
+        -- 0131: Crayora's Razorpay webhook log and its renewal payment links.
+        -- Crayora's money, not the salon's; the webhook writes, app_admin reads.
+        'crayora_razorpay_events', 'subscription_payment_links',
+        -- 0131: Crayora's notes about a client. A salon must never read what
+        -- Crayora wrote about it.
+        'client_notes',
+        -- 0132: Crayora's invoices to salons. The owner gets each one by email.
+        'crayora_invoices'
       )),
   0,
   'every tenant table has policies, or is a documented no-policy table'
@@ -100,7 +114,12 @@ select is(
                         -- Invoice numbering (0094).
                         'document_series',
                         -- 2Factor sessions for staff numbers (0126).
-                        'staff_login_challenges')),
+                        'staff_login_challenges',
+                        -- Crayora's mail queue, a salon's bank account, Crayora's
+                        -- Razorpay log, payment links, notes and invoices (0131-0132).
+                        'platform_emails', 'salon_bank_accounts',
+                        'crayora_razorpay_events', 'subscription_payment_links',
+                        'client_notes', 'crayora_invoices')),
   0,
   'cross-tenant and secret tables have NO policies at all'
 );

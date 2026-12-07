@@ -164,7 +164,7 @@ select matches(
   (select app.render_template(salon_id, template_key, 'en', 'push', params) from public.notifications
     where purpose = 'win_back' and customer_id = 'b1b1b1b1-1111-4000-8000-00000000000a'
     order by created_at limit 1),
-  '^WB Salon: we miss you, Asha! 20% off on your next visit - book in the app\.$',
+  '^💜 We miss you, Asha! Come back to WB Salon: 20% off on your next visit\. Book in the app ✨$',
   'it reads as a sentence, in the owner''s words');
 
 -- Asha came back, and lapsed again: a new lapse, a new message.

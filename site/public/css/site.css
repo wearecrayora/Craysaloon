@@ -268,3 +268,36 @@ footer.site a:hover { color: var(--ink); text-decoration: underline; }
 .prose h2 { font-size: 24px; margin: 40px 0 10px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .prose p, .prose li { color: var(--ink-2); }
 .prose .meta { color: var(--ink-3); font-size: 14px; }
+
+/* ---- bank account card (0131): shared by the application and the dashboard ---- */
+.bank-card { border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 20px; background: var(--card); box-shadow: var(--shadow); max-width: 520px; margin: 6px 0 18px; }
+.bank-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.bank-top small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.bank-num { font-size: 22px; letter-spacing: 2px; margin: 16px 0 6px; font-variant-numeric: tabular-nums; }
+.bank-meta { color: var(--ink-3); font-size: 14px; }
+.bank-flag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.bank-flag.ok { background: var(--ok-soft); color: var(--ok); }
+.bank-flag.wait { background: #fff4dc; color: var(--warn); }
+.bank-flag.bad { background: var(--danger-soft); color: var(--danger); }
+.bank-card .err { color: var(--danger); font-size: 14px; }
+
+/* ---- glowing reminders: red = act now, yellow = coming up (owner site and panel) ----
+   Status colours are fixed, never themed. The glow is a slow pulse of the
+   card's own shadow; with reduced motion it is a steady ring instead. */
+.attn-board { display: grid; gap: 10px; margin: 0 0 22px; }
+.attn { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.attn .attn-body { flex: 1; min-width: 0; }
+.attn .attn-body b { display: block; font-size: 15px; }
+.attn .attn-body small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.attn .attn-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.attn.red { border-color: #f1b4ae; animation: glow-red 2.4s ease-in-out infinite; }
+.attn.red .attn-dot { background: #d92d20; }
+.attn.yellow { border-color: #f3d58a; animation: glow-yellow 3s ease-in-out infinite; }
+.attn.yellow .attn-dot { background: #e0a100; }
+.attn .arrow { color: var(--ink-3); }
+@keyframes glow-red { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, .0); } 50% { box-shadow: 0 0 0 4px rgba(217, 45, 32, .16), 0 0 22px rgba(217, 45, 32, .22); } }
+@keyframes glow-yellow { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 161, 0, .0); } 50% { box-shadow: 0 0 0 4px rgba(224, 161, 0, .16), 0 0 20px rgba(224, 161, 0, .2); } }
+@media (prefers-reduced-motion: reduce) {
+  .attn.red { box-shadow: 0 0 0 3px rgba(217, 45, 32, .18); }
+  .attn.yellow { box-shadow: 0 0 0 3px rgba(224, 161, 0, .18); }
+}

@@ -105,6 +105,9 @@ select is(
         -- Read-only and STABLE: the app config and announcements a console
         -- page shows (0119). Every change to them audits.
         'get_app_config', 'list_announcements',
+        -- Read-only and STABLE: the console's client list (0131). Every note,
+        -- bank change, reveal and payment link on a client audits.
+        'client_list',
         -- Infrastructure: it changes grants, not tenant data, and is called
         -- from migrations rather than from the console (0020).
         'close_privileges'

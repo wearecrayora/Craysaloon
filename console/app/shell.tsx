@@ -13,12 +13,14 @@ type Item = { key: string; href: string; label: string; icon: keyof typeof ICONS
 
 const SALONS: Item[] = [
   { key: 'salons', href: '/', label: 'Salons', icon: 'store' },
+  { key: 'clients', href: '/clients', label: 'Clients & payments', icon: 'briefcase' },
   { key: 'signups', href: '/signups', label: 'Leads & signups', icon: 'list' },
   { key: 'provision', href: '/provision', label: 'New salon', icon: 'plus' },
 ];
 
 const salonItems = (id: string): Item[] => [
   { key: 'overview', href: `/salon/${id}`, label: 'Set up (checklist)', icon: 'check' },
+  { key: 'client', href: `/salon/${id}/client`, label: 'Client record (ERP)', icon: 'briefcase' },
   { key: 'branding', href: `/salon/${id}/branding`, label: 'Branding studio', icon: 'palette' },
   { key: 'catalogue', href: `/salon/${id}/catalogue`, label: 'Catalogue & rules', icon: 'scissors' },
   { key: 'credentials', href: `/salon/${id}/credentials`, label: 'Credentials', icon: 'key' },
@@ -35,6 +37,8 @@ const PLATFORM: Item[] = [
   { key: 'binding', href: '/customers/binding', label: 'Customer binding', icon: 'link' },
   { key: 'data-rights', href: '/data-rights', label: 'Data-rights requests', icon: 'shield' },
   { key: 'metrics', href: '/metrics', label: 'Metrics', icon: 'chart' },
+  { key: 'razorpay', href: '/razorpay', label: 'Razorpay events', icon: 'rupee' },
+  { key: 'settings', href: '/settings', label: 'Invoice settings', icon: 'cog' },
   { key: 'audit', href: '/audit', label: 'Audit log', icon: 'list' },
   { key: 'operators', href: '/operators', label: 'Operators', icon: 'users' },
   { key: 'app-versions', href: '/app-versions', label: 'App versions & broadcast', icon: 'phone' },
@@ -71,6 +75,7 @@ export function ConsoleShell({
   // On a phone: the places an operator goes most, under the thumb.
   const dock = [
     { key: 'salons', href: '/', label: 'Salons', icon: <Icon name="store" size={20} /> },
+    { key: 'clients', href: '/clients', label: 'Clients', icon: <Icon name="briefcase" size={20} /> },
     { key: 'signups', href: '/signups', label: 'Leads', icon: <Icon name="list" size={20} /> },
     ...(salon
       ? [{ key: 'overview', href: `/salon/${salon.id}`, label: 'This salon', icon: <Icon name="check" size={20} /> }]
@@ -113,6 +118,9 @@ export function ConsoleShell({
 
 const ICONS = {
   store: 'M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6',
+  briefcase: 'M3 7h18v13H3zM8 7V4h8v3M3 12h18',
+  rupee: 'M7 4h10M7 9h10M7 4c4.5 0 6 2 6 5s-2 5-6 5l7 6',
+  cog: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   plus: 'M12 5v14M5 12h14',
   palette:
     'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 005-5c0-4.4-4-7.8-9-7.8zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01',

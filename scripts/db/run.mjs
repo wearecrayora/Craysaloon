@@ -7,6 +7,7 @@
 //
 //   node run.mjs migrate      apply every migration, in order, each in a txn
 //   node run.mjs test         run every supabase/tests/**/*.sql, report TAP
+//   node run.mjs test <part>  only the test files whose path contains <part>
 //   node run.mjs sql "..."    one-off statement
 //
 // Reads DATABASE_URL from the repo .env. Never prints it.
@@ -79,13 +80,13 @@ async function collectTests(dir, out = []) {
   return out.sort();
 }
 
-async function runTests(sql) {
+async function runTests(sql, only) {
   const dir = path.join(ROOT, 'supabase/tests');
   if (!existsSync(dir)) {
     console.log('No supabase/tests yet.');
     return;
   }
-  const files = await collectTests(dir);
+  const files = (await collectTests(dir)).filter((f) => !only || f.replaceAll('\\', '/').includes(only));
   if (files.length === 0) {
     console.log('No pgTAP tests yet.');
     return;
@@ -153,11 +154,18 @@ const sql = connect(postgres, await requireDatabaseUrl());
 
 try {
   if (command === 'migrate') await migrate(sql);
-  else if (command === 'test') await runTests(sql);
+  else if (command === 'test') await runTests(sql, arg);
   else if (command === 'sql') console.table(await sql.unsafe(arg));
   else if (command === 'file') {
     // Run a whole .sql file outside the migration ledger - used by CI to
     // bootstrap the roles and auth schema the image does not ship.
+    // Never a test: tests seed salons and users, and only `test` rolls them
+    // back. Running a gate through here committed its seed to the shared
+    // database on 7 Dec 2026.
+    if (/(^|[\\/])supabase[\\/]tests[\\/]/.test(arg)) {
+      console.error(`refusing: ${arg} is a test - run it with \`node run.mjs test ${path.basename(arg)}\`, which rolls it back`);
+      process.exit(1);
+    }
     const body = await readFile(path.join(ROOT, arg), 'utf8');
     await sql.unsafe(body);
     console.log(`applied ${arg}`);

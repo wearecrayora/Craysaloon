@@ -12,6 +12,7 @@ import { SUPPORT_EMAIL } from './config.js';
 import { PLANS, presetsFor, presetGroups, STATES, GST_STATE, gstinValid, emailSuggestion, BRAND_COLOURS, DAYS } from './data.js';
 import { api, requireLogin, setSession, clearSession } from './session.js';
 import { createGateway } from './gateway.js';
+import { createBank } from './bank.js';
 
 const STEPS = [
   { key: 'plan', label: 'Choose a plan' },
@@ -21,6 +22,7 @@ const STEPS = [
   { key: 'menu', label: 'Services & team' },
   { key: 'look', label: 'Logo & language' },
   { key: 'payments', label: 'Online payments' },
+  { key: 'bank', label: 'Bank account' },
   { key: 'review', label: 'Review & agree' },
   { key: 'pay', label: 'Payment' },
 ];
@@ -34,6 +36,9 @@ const digits = (v) => String(v ?? '').replace(/\D+/g, '');
 const EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
 const MOBILE = /^[6-9][0-9]{9}$/;
 const HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+const PAN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const TAN = /^[A-Z]{4}[0-9]{5}[A-Z]$/;
+const UDYAM = /^UDYAM-[A-Z]{2}-[0-9]{2}-[0-9]{7}$/;
 
 const everyDay = () => DAYS.map((_, day) => ({ day, open: true, starts: '10:00', ends: '20:00' }));
 
@@ -51,6 +56,7 @@ const S = {
     salon: {
       display_name: '', legal_name: '', same_legal: true, kind: 'unisex', phone: '', email: '',
       address: { line1: '', line2: '', city: '', state: '', pincode: '' }, gst_number: '',
+      registered: false, pan_number: '', tan_number: '', udyam_number: '',
     },
     hours: everyDay(),
     services: [],
@@ -79,6 +85,15 @@ function remember() {
 }
 
 const gateway = createGateway({ onSaved: () => refreshGateway() });
+// Re-render keeps the box being typed in focused: the IFSC lookup answers mid-word.
+const bank = createBank({
+  session: () => (S.app ? withApp() : null),
+  onChange: () => {
+    const id = document.activeElement?.id;
+    render();
+    if (id) document.getElementById(id)?.focus();
+  },
+});
 async function refreshGateway() {
   const r = await api('load', withApp());
   if (r.ok) { S.gw = r.body.gateway; S.webhookUrl = r.body.webhook_url || ''; }
@@ -94,7 +109,10 @@ function payload() {
     d.privacy.email = d.owner.email;
     d.privacy.phone = S.phone;
   }
-  d.salon.gst_number = (d.salon.gst_number || '').toUpperCase().trim();
+  // Tax IDs only for a registered business (0132); an unregistered one sends none.
+  for (const k of ['gst_number', 'pan_number', 'tan_number', 'udyam_number']) {
+    d.salon[k] = d.salon.registered ? String(d.salon[k] || '').toUpperCase().trim() : '';
+  }
   d.services = d.services.map((s) => ({
     name: s.name.trim(), category: s.category || '', price_rupees: String(digits(s.price) || ''),
     duration_minutes: String(digits(s.mins) || ''), repeat_days: s.repeat ? String(s.repeat) : '',
@@ -161,8 +179,18 @@ function validate(i) {
       if (!/^[1-9][0-9]{5}$/.test(s.address.pincode)) e['salon.address.pincode'] = 'Enter the 6-digit PIN code.';
       if (s.address.city.trim().length < 2) e['salon.address.city'] = 'Enter the city.';
       if (!s.address.state) e['salon.address.state'] = 'Choose the state.';
-      const g = (s.gst_number || '').toUpperCase().trim();
-      if (g && !gstinValid(g)) e['salon.gst_number'] = 'This GSTIN doesn’t check out. Look at each character again, or leave it empty.';
+      if (s.registered) {
+        const g = (s.gst_number || '').toUpperCase().trim();
+        const pan = (s.pan_number || '').toUpperCase().trim();
+        const tan = (s.tan_number || '').toUpperCase().trim();
+        const udyam = (s.udyam_number || '').toUpperCase().trim();
+        if (g && !gstinValid(g)) e['salon.gst_number'] = 'This GSTIN doesn’t check out. Look at each character again, or leave it empty.';
+        if (pan && !PAN.test(pan)) e['salon.pan_number'] = 'A PAN looks like ABCDE1234F: 5 letters, 4 numbers, 1 letter.';
+        if (g && pan && gstinValid(g) && PAN.test(pan) && g.slice(2, 12) !== pan) e['salon.pan_number'] = 'This PAN is not the one inside your GSTIN (its characters 3 to 12). Check both.';
+        if (tan && !TAN.test(tan)) e['salon.tan_number'] = 'A TAN looks like ABCD12345E: 4 letters, 5 numbers, 1 letter.';
+        if (udyam && !UDYAM.test(udyam)) e['salon.udyam_number'] = 'An Udyam number looks like UDYAM-OD-03-0012345.';
+        if (!g && !pan && !udyam) e['salon.gst_number'] = 'Enter at least your GSTIN or PAN, or untick “registered business”.';
+      }
       if (s.email && !EMAIL.test(s.email.trim())) e['salon.email'] = 'Check this email address.';
       break;
     }
@@ -213,7 +241,7 @@ function stepForMissing(k) {
   if (k === 'hours') return 3;
   if (k === 'services' || k === 'stylists') return 4;
   if (k === 'languages' || k.startsWith('brand')) return 5;
-  return 7;
+  return STEPS.findIndex((x) => x.key === 'review');
 }
 
 function firstInvalid() {
@@ -238,6 +266,7 @@ function go(i, { force = false } = {}) {
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (STEPS[i].key === 'pay') prepareCheckout();
+  if (STEPS[i].key === 'bank') bank.load();
 }
 
 async function next() {
@@ -302,7 +331,7 @@ function render() {
   const key = STEPS[S.step].key;
   const body = {
     plan: viewPlan, you: viewYou, salon: viewSalon, hours: viewHours,
-    menu: viewMenu, look: viewLook, payments: viewPayments, review: viewReview, pay: viewPay,
+    menu: viewMenu, look: viewLook, payments: viewPayments, bank: viewBank, review: viewReview, pay: viewPay,
   }[key]();
   const f = S.flash ? `<div class="alert ${S.flash.kind}" role="alert">${S.flash.text}</div>` : '';
   const isPay = key === 'pay';
@@ -312,7 +341,7 @@ function render() {
     <div class="nav-row">
       <div class="left">${S.step > 0 ? `<button class="btn ghost small" type="button" data-back>← Back</button>` : ''}</div>
       ${isPay ? '' : `<button class="btn accent" type="button" data-next ${S.busy ? 'disabled' : ''}>
-        ${key === 'review' ? 'Continue to payment' : key === 'payments' && !S.gw?.added ? 'Skip for now' : 'Continue'} <span class="arrow" aria-hidden="true">→</span></button>`}
+        ${key === 'review' ? 'Continue to payment' : (key === 'payments' && !S.gw?.added) || (key === 'bank' && !bank.bank) ? 'Skip for now' : 'Continue'} <span class="arrow" aria-hidden="true">→</span></button>`}
     </div>`;
   setSaved(S.app ? 'ok' : '');
 }
@@ -357,7 +386,7 @@ function viewSalon() {
   const g = (s.gst_number || '').toUpperCase().trim();
   const gHint = g.length >= 2 && GST_STATE[g.slice(0, 2)] && gstinValid(g)
     ? `<span class="ok-line">✓ Valid GSTIN · ${esc(GST_STATE[g.slice(0, 2)])}</span>`
-    : 'Optional. Only if your salon is GST-registered; it goes on your customers’ invoices.';
+    : 'Only if your salon is GST-registered. It goes on your customers’ tax invoices.';
   return `<h1>Your salon</h1>
   <p class="sub">This is how your salon appears in the app and on receipts.</p>
   <p class="req-note">Fields marked <b>*</b> are required.</p>
@@ -388,9 +417,21 @@ function viewSalon() {
     ${field({ id: 'city', label: 'City', req: true, errKey: 'salon.address.city', input: text('city', 'salon.address.city', a.city, 'autocomplete="address-level2"') })}
     ${field({ id: 'state', label: 'State', req: true, errKey: 'salon.address.state',
       input: `<select id="state" data-bind="salon.address.state"><option value="">Choose…</option>${STATES.map((x) => `<option ${a.state === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` })}
+    <div class="full"><label class="check"><input type="checkbox" data-registered ${s.registered ? 'checked' : ''}> My salon is a registered business (GST, PAN or Udyam)</label>
+      <div class="hint" style="margin-top:6px">Not registered? Leave this unticked. Many small salons aren’t, and that’s fine.</div></div>
+    ${s.registered ? `
     ${field({ id: 'gst', label: 'GSTIN', errKey: 'salon.gst_number',
-      input: `<input type="text" id="gst" data-bind="salon.gst_number" data-gst value="${esc(s.gst_number)}" maxlength="15" style="text-transform:uppercase" placeholder="21ABCDE1234F1Z5">`,
+      input: `<input type="text" id="gst" data-bind="salon.gst_number" data-gst data-upper value="${esc(s.gst_number)}" maxlength="15" style="text-transform:uppercase" placeholder="21ABCDE1234F1Z5">`,
       hint: gHint })}
+    ${field({ id: 'pan', label: 'Business PAN', errKey: 'salon.pan_number',
+      input: `<input type="text" id="pan" data-bind="salon.pan_number" data-upper value="${esc(s.pan_number)}" maxlength="10" style="text-transform:uppercase" placeholder="ABCDE1234F">`,
+      hint: 'The PAN your business files tax under. For a sole owner, that’s your own PAN.' })}
+    ${field({ id: 'udyam', label: 'Udyam (MSME) number', errKey: 'salon.udyam_number',
+      input: `<input type="text" id="udyam" data-bind="salon.udyam_number" data-upper value="${esc(s.udyam_number)}" maxlength="19" style="text-transform:uppercase" placeholder="UDYAM-OD-03-0012345">`,
+      hint: 'Optional. On your Udyam registration certificate.' })}
+    ${field({ id: 'tan', label: 'TAN', errKey: 'salon.tan_number',
+      input: `<input type="text" id="tan" data-bind="salon.tan_number" data-upper value="${esc(s.tan_number)}" maxlength="10" style="text-transform:uppercase" placeholder="ABCD12345E">`,
+      hint: 'Optional. Only if your business deducts TDS.' })}` : ''}
   </div>`;
 }
 
@@ -508,7 +549,15 @@ function viewPayments() {
   ${S.gw?.added ? '' : `<p class="hint" style="margin-top:22px">No account yet, or don’t have the keys to hand? Skip this. You can add them from your dashboard any time before your salon goes live, and we’ll help you set it up.</p>`}`;
 }
 
-// --- 8. review ------------------------------------------------------------
+// --- 8. bank --------------------------------------------------------------
+function viewBank() {
+  return `<h1>Your bank account</h1>
+  <p class="sub">The account your payment gateway pays your money into. We keep it on file so we can help if a settlement goes missing, and we check it once with your bank.</p>
+  ${bank.view()}
+  ${bank.bank ? '' : `<p class="hint" style="margin-top:22px">Don’t have it to hand? Skip this. You can add it from your dashboard any time before your salon goes live.</p>`}`;
+}
+
+// --- 9. review ------------------------------------------------------------
 function viewReview() {
   const d = payload();
   const p = S.d.privacy;
@@ -524,9 +573,10 @@ function viewReview() {
   <div class="review">
     ${block('Plan', `${esc(PLANS[S.plan].name)} · <span class="num">${rupees(PLANS[S.plan].price)}</span> a month`, 0)}
     ${block('Owner', `${esc(d.owner.name)} · +91 ${esc(S.phone)} · ${esc(d.owner.email)}`, 1)}
-    ${block('Salon', `${esc(d.salon.display_name)}${d.salon.legal_name !== d.salon.display_name ? ` (${esc(d.salon.legal_name)})` : ''}<br>${esc([d.salon.address.line1, d.salon.address.line2, d.salon.address.city, d.salon.address.state, d.salon.address.pincode].filter(Boolean).join(', '))}${d.salon.gst_number ? `<br>GSTIN ${esc(d.salon.gst_number)}` : ''}`, 2)}
+    ${block('Salon', `${esc(d.salon.display_name)}${d.salon.legal_name !== d.salon.display_name ? ` (${esc(d.salon.legal_name)})` : ''}<br>${esc([d.salon.address.line1, d.salon.address.line2, d.salon.address.city, d.salon.address.state, d.salon.address.pincode].filter(Boolean).join(', '))}${d.salon.gst_number ? `<br>GSTIN ${esc(d.salon.gst_number)}` : ''}${d.salon.pan_number ? `<br>PAN ${esc(d.salon.pan_number)}` : ''}${d.salon.udyam_number ? `<br>Udyam ${esc(d.salon.udyam_number)}` : ''}${d.salon.tan_number ? `<br>TAN ${esc(d.salon.tan_number)}` : ''}`, 2)}
     ${block('Hours', esc(hoursLine), 3)}
     ${block('Services', `${d.services.length} service${d.services.length === 1 ? '' : 's'}: ${esc(d.services.slice(0, 5).map((s) => `${s.name} ₹${Number(s.price_rupees).toLocaleString('en-IN')}`).join(', '))}${d.services.length > 5 ? '…' : ''}<br>Stylists: ${esc(S.d.stylists.join(', ') || `${d.owner.name} (you)`)}`, 4)}
+    ${block('Bank account', bank.bank ? `${esc(bank.bank.bank_name || 'Account')} •••• ${esc(bank.bank.last4)} · ${bank.bank.status === 'verified' ? 'verified' : 'saved, to be verified'}` : 'Not added yet. You can add it later from your dashboard.', STEPS.findIndex((x) => x.key === 'bank'))}
     ${block('Online payments', S.gw?.added ? `Razorpay keys added (${S.gw.mode === 'live' ? 'live' : 'test'} mode)` : 'Not added yet. You can add them later from your dashboard.', 6)}
     ${block('Look', `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(d.brand.colour)};vertical-align:-2px"></span> ${esc(d.brand.colour)} · ${d.brand.logo ? 'logo added' : 'no logo yet'} · ${esc(d.languages.map((l) => ({ en: 'English', hi: 'Hindi', hi_Latn: 'Hinglish' }[l])).join(', '))}`, 5)}
   </div>
@@ -620,6 +670,8 @@ async function resume({ keepOwner = false } = {}) {
     if (Array.isArray(d.hours) && d.hours.length) S.d.hours = d.hours;
     if (Array.isArray(d.stylists)) S.d.stylists = d.stylists;
     if (Array.isArray(d.languages)) S.d.languages = d.languages;
+    // A draft from before the toggle (0132) with a GSTIN in it was registered.
+    if (d.salon && d.salon.registered === undefined && d.salon.gst_number) S.d.salon.registered = true;
   }
   if (keepOwner) {
     if (owner.name) S.d.owner.name = owner.name;
@@ -674,7 +726,7 @@ async function prepareCheckout() {
     S.status = 'payment_pending';
   } else if (r.status === 422) {
     const missing = r.body.missing || [];
-    const to = Math.min(...missing.map(stepForMissing), 7);
+    const to = Math.min(...missing.map(stepForMissing), STEPS.findIndex((x) => x.key === 'review'));
     flash('err', 'A few details are still missing. We’ve taken you to the first one.');
     S.max = Math.max(S.max, to);
     go(to);
@@ -797,6 +849,7 @@ document.addEventListener('click', async (ev) => {
   const t = ev.target.closest('button, [data-go]');
   if (!t) return;
   if (t.tagName === 'BUTTON' && await gateway.click(t, render)) return;
+  if (t.tagName === 'BUTTON' && bank.click(t)) return;
   const ds = t.dataset;
   if ('go' in ds) { go(Number(ds.go)); return; }
   if ('next' in ds) { next(); return; }
@@ -845,11 +898,12 @@ document.addEventListener('click', async (ev) => {
 document.addEventListener('input', (ev) => {
   const t = ev.target;
   if (gateway.input(t)) return;
+  if (bank.input(t)) return;
   const ds = t.dataset;
   if ('bind' in ds) {
     let v = t.value;
     if (ds.bind === 'salon.phone' || ds.bind === 'privacy.phone') v = digits(v).slice(0, 10);
-    if ('gst' in ds) v = v.toUpperCase();
+    if ('upper' in ds) v = v.toUpperCase().replace(/\s+/g, '');
     setPath(ds.bind, v);
     // Clearing an error brings the field's hint back - the email's "Did you
     // mean" lives there, and used to vanish with the error (feature test AN-4).
@@ -900,7 +954,9 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (gateway.change(t, render)) return;
+  if (bank.change(t)) return;
   const ds = t.dataset;
+  if ('registered' in ds) { S.d.salon.registered = t.checked; scheduleSave(); render(); if (t.checked) $('#gst')?.focus(); return; }
   if ('plan' in ds) {
     S.plan = t.value; remember(); scheduleSave(); renderTracker();
     if (S.checkout && S.checkout.plan !== S.plan) S.checkout = null;
@@ -936,7 +992,7 @@ document.addEventListener('keydown', (ev) => {
     S.d.stylists.pop(); scheduleSave(); render(); $('#tagin')?.focus(); return;
   }
   // Enter moves forward, as on paper: except where Enter means something else.
-  if (ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'radio' && !t.closest('.svc') && !('gw' in t.dataset)) {
+  if (ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'radio' && !t.closest('.svc') && !('gw' in t.dataset) && !('bank' in t.dataset)) {
     ev.preventDefault();
     next();
   }

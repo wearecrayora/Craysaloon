@@ -57,6 +57,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <ConsoleShell admin={admin} salon={salon} active="billing">
         <h1>Billing — {salon.display_name}</h1>
         <p className="hint">
+          Payment links, invoices and WhatsApp reminders live in the{' '}
+          <Link href={`/salon/${id}/client`}>client record</Link>.
+        </p>
+        <p className="hint">
           Everything here is collected <strong>offline</strong> - cash or bank transfer - and
           recorded with its reference, which is the only evidence it was collected at all. The
           state below is computed by the database from the date the paid period ends; nothing here
@@ -117,9 +121,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <>
             <h2>Notices</h2>
             <p className="hint">
-              Each fires once, when it falls due. There is no automatic message to the owner yet -
-              each one is a call to make. The owner&rsquo;s app shows the state every time it
-              opens.
+              Each fires once, when it falls due, and emails the owner (if they have an email) and
+              every operator. Follow up by phone or WhatsApp from the{' '}
+              <Link href={`/salon/${id}/client`}>client record</Link>. The owner&rsquo;s app shows the
+              state every time it opens.
             </p>
             <div className="card">
               <table>

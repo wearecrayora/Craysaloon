@@ -59,6 +59,8 @@ missing; they are absent on purpose. If a ticket asks for one, escalate rather t
 | A global phone-number lookup across salons | Cross-tenant enumeration |
 | **Promotional SMS** - any marketing campaign delivered by SMS | Message Central's own DLT registration covers the OTP and service messages it sends under its name. Nobody has confirmed **in writing** that it extends to a salon's marketing content, and unregistered promotional SMS is a TRAI/TCCCPA violation billed to whoever sent it. Decision of 28 Sep 2026: **no promotional SMS until that confirmation exists.** Push and WhatsApp marketing are unaffected, and push is preferred anyway (§12) |
 | **Any owner, manager or staff screen, endpoint or permission to view or change the salon's provider credentials** — Message Central Customer ID or token, Razorpay keys, WhatsApp, RCS | They are set and changed **only by Crayora**, in the super-admin console, behind MFA, audited (8.12). A salon-side path would put the account that receives customers' money one stolen owner phone away from an attacker: change the Razorpay key and every top-up lands in someone else's account. **One narrow exception** (8.12a): the applicant may enter Razorpay keys on the website **until the salon is live** - write-only, never shown back, locked at activation |
+| **A payout, transfer or refund to a salon's bank account** (RazorpayX or otherwise) | The bank account (0131) is verified with a Re 1 check and shown as its last four digits. It identifies the salon and is where Crayora would refund **its own** subscription by hand. Moving customer money to it would make Crayora a payment aggregator |
+| **A bulk or automatic WhatsApp send from the owner panel** | Owner WhatsApp is click-to-chat: one customer, the owner's own WhatsApp, the owner presses send (ARCHITECTURE §12.5b). Bulk sending would need Meta's approval per salon, would be billed, and is the shape of spam |
 | **A console login on the website** | The website's OTP only tells an operator where the console is. The console keeps Cloudflare Access, its password and TOTP (ADR-44) |
 
 ---
@@ -540,6 +542,12 @@ causes a paid SMS), salon-code lookup, bind attempts.
 Withdrawal must be as easy as consent. "Latest wins" is ordered by `occurred_at` **and `id`**: two
 changes in one transaction share a timestamp, and the wrong tiebreak resolves to *still consented*
 (0052).
+
+11.6b **What the owner may send a customer is decided by consent and the catalogue, never by the
+caller.** An offer needs current promotional consent; a service message needs service or
+promotional consent. Whether a template is promotional is the catalogue's flag (0134): no panel,
+REST client or parameter can relabel the birthday offer as a service message. The client-records
+gate has a negative control for exactly that.
 
 11.6a **Consent without notice is not consent.** Before or with the request, the customer is told -
 in their own language, one of `en` / `hi` / `hi_Latn` - **what** is collected, **why**, **who** the

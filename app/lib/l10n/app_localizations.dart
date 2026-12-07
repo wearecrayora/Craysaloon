@@ -3446,6 +3446,24 @@ abstract class AppL10n {
   /// **'How {salon} greets you and writes your bills.'**
   String profileNameHelp(String salon);
 
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileEmailHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{salon} emails your receipts and bills here. Leave it empty if you do not want them.'**
+  String profileEmailHelp(String salon);
+
+  /// No description provided for @profileEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like an email address.'**
+  String get profileEmailInvalid;
+
   /// No description provided for @profileNameLength.
   ///
   /// In en, this message translates to:

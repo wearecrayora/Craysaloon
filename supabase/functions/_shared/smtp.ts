@@ -84,6 +84,13 @@ export type Mail = {
   html: string;
   /** A URL that stops these emails, for the List-Unsubscribe header. */
   unsubscribeUrl?: string;
+  /**
+   * White-label (0132): a salon's customer gets mail FROM the salon - its name
+   * on our address (the address must stay on the onboarded domain, or SPF and
+   * DKIM fail), with replies going to the salon's own address.
+   */
+  fromName?: string;
+  replyTo?: string;
 };
 
 const ADDRESS = /^[^@\s<>,;"()\[\]\\]+@[^@\s<>,;"()\[\]\\]+\.[A-Za-z]{2,}$/;
@@ -232,8 +239,10 @@ export class SmtpSession {
 
   async send(mail: Mail): Promise<void> {
     const id = `${crypto.randomUUID()}@${MAIL_DOMAIN}`;
-    const data = buildMessage(this.from, mail, {
-      replyTo: this.replyTo,
+    const name = mail.fromName?.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const replyTo = mail.replyTo && ADDRESS.test(mail.replyTo) ? mail.replyTo : this.replyTo;
+    const data = buildMessage(name ? { address: this.from.address, name } : this.from, mail, {
+      replyTo,
       messageId: id,
       date: new Date(),
       boundary: `cray-${crypto.randomUUID()}`,

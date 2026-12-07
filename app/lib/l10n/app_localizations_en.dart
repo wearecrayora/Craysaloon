@@ -1991,6 +1991,17 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
+  String get profileEmailLabel => 'Email (optional)';
+
+  @override
+  String profileEmailHelp(String salon) {
+    return '$salon emails your receipts and bills here. Leave it empty if you do not want them.';
+  }
+
+  @override
+  String get profileEmailInvalid => 'That does not look like an email address.';
+
+  @override
   String get profileNameLength => 'A name needs 2 to 60 characters.';
 
   @override

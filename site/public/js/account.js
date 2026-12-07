@@ -7,6 +7,7 @@ import { SUPPORT_EMAIL } from './config.js';
 import { PLANS } from './data.js';
 import { api, requireLogin, clearSession, withApp, logout, esc, rupees, prettyPhone } from './session.js';
 import { createGateway } from './gateway.js';
+import { createBank } from './bank.js';
 
 const $ = (s) => document.querySelector(s);
 const session = requireLogin('/account');
@@ -25,6 +26,41 @@ const ART = { account: 'clipboard', plan: 'clipboard', wizard: 'clipboard', read
 
 let D = null;
 const gateway = createGateway({ onSaved: () => load() });
+const bank = createBank({
+  session: () => (session ? withApp(session) : null),
+  onChange: () => {
+    const el = $('#bank');
+    if (!el) return;
+    const id = document.activeElement?.id;
+    el.innerHTML = bank.view({ locked: D?.stage === 'live' });
+    renderAttention();
+    if (id) document.getElementById(id)?.focus();
+  },
+});
+
+/** What the owner should do next, as glowing cards: red now, yellow soon. */
+function attention() {
+  if (!D) return [];
+  const a = [];
+  const paid = ['paid', 'review', 'live'].includes(D.stage);
+  const b = bank.bank;
+  if (b?.status === 'failed') a.push({ level: 'red', title: 'Your bank account could not be verified', text: 'Check the account number and IFSC below, or send us a photo of a cancelled cheque.', href: '#bank-sec' });
+  if (paid && !D.gateway?.added) a.push({ level: D.stage === 'live' ? 'red' : 'yellow', title: 'Add your Razorpay keys', text: 'Without them your customers cannot pay you or top up their wallet in the app.', href: '#gw-sec' });
+  if (paid && D.gateway?.added && D.gateway?.mode === 'test') a.push({ level: 'yellow', title: 'Your Razorpay keys are TEST keys', text: 'Test keys take no real money. Swap them for live keys before you go live.', href: '#gw-sec' });
+  if (bank.loaded && !bank.bank && D.stage !== 'account' && D.stage !== 'plan') a.push({ level: 'yellow', title: 'Add your bank account', text: 'So we can help if a settlement from your gateway goes missing.', href: '#bank-sec' });
+  if (D.review_note) a.push({ level: 'yellow', title: 'Our team left you a note', text: 'Read it below and reply by email.', href: '#note' });
+  return a;
+}
+
+function renderAttention() {
+  const el = $('#attn');
+  if (!el) return;
+  const a = attention();
+  el.innerHTML = a.length
+    ? `<div class="attn-board">${a.map((x) => `<a class="attn ${x.level}" href="${x.href}"><span class="attn-dot" aria-hidden="true"></span>
+        <span class="attn-body"><b>${esc(x.title)}</b><small>${esc(x.text)}</small></span><span class="arrow" aria-hidden="true">→</span></a>`).join('')}</div>`
+    : '';
+}
 
 const FIELD_NAMES = {
   'owner.name': 'your name', 'owner.email': 'your email', 'salon.display_name': 'salon name',
@@ -77,7 +113,9 @@ function render() {
         <span class="n">${i < at || D.stage === 'live' ? '✓' : i + 1}</span>${m.label}</li>`).join('')}
     </ol>
 
-    ${D.review_note ? `<section class="card-step note"><h2>A note from our team</h2>
+    <div id="attn"></div>
+
+    ${D.review_note ? `<section class="card-step note" id="note"><h2>A note from our team</h2>
       <p style="white-space:pre-wrap">${esc(D.review_note)}</p>
       <p class="hint">${new Date(D.review_note_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Reply to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></section>` : ''}
 
@@ -91,10 +129,16 @@ function render() {
       <img class="lead-art" src="/img/i8/${ART[D.stage] || 'clipboard'}.webp" alt="" width="132" height="132">
     </section>
 
-    <section class="card-step">
+    <section class="card-step" id="gw-sec">
       <h2>Online payments</h2>
       <p class="sub">Customers top up their wallet and pay for visits in your app. The money goes straight to <b>your own</b> payment gateway account, never through us.</p>
       <div id="gw">${gateway.view(D.gateway, D.webhook_url)}</div>
+    </section>
+
+    <section class="card-step" id="bank-sec">
+      <h2>Bank account</h2>
+      <p class="sub">Where your payment gateway sends your money. We check it once with your bank${D.stage === 'live' ? '. Your salon is live, so changes go through our team' : ''}.</p>
+      <div id="bank">${bank.view({ locked: D.stage === 'live' })}</div>
     </section>
 
     <div class="dash-grid">
@@ -127,6 +171,8 @@ async function load() {
   }
   D = r.body;
   render();
+  renderAttention();
+  if (D.stage !== 'account' && D.stage !== 'plan') bank.load();
 }
 
 document.addEventListener('click', async (ev) => {
@@ -134,9 +180,10 @@ document.addEventListener('click', async (ev) => {
   if (!t) return;
   if ('logout' in t.dataset) { logout(); return; }
   if ('retry' in t.dataset) { load(); return; }
+  if (bank.click(t)) return;
   await gateway.click(t, renderGateway);
 });
-document.addEventListener('input', (ev) => gateway.input(ev.target));
-document.addEventListener('change', (ev) => gateway.change(ev.target, renderGateway));
+document.addEventListener('input', (ev) => { if (!bank.input(ev.target)) gateway.input(ev.target); });
+document.addEventListener('change', (ev) => { if (!bank.change(ev.target)) gateway.change(ev.target, renderGateway); });
 
 if (session) load();

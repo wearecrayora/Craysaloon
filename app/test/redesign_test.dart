@@ -110,6 +110,29 @@ void main() {
       expect(find.text('A name needs 2 to 60 characters.'), findsOneWidget);
     });
 
+    testWidgets("the email for receipts is the customer's own to give, and a bad one is refused",
+        (tester) async {
+      final api = FakeCustomerApi();
+      final app = await pump(tester, api);
+      app.read(routerProvider).push('/me/edit');
+      await tester.pumpAndSettle();
+
+      final email = find.widgetWithText(TextField, 'Email (optional)');
+      await tester.enterText(email, 'asha@example');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+      await tester.pumpAndSettle();
+      expect(find.text('That does not look like an email address.'), findsWidgets);
+      expect(api.profile?.email, isNull);
+
+      await tester.enterText(email, 'Asha@Example.com');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+      await tester.pumpAndSettle();
+      expect(api.profile?.email, 'asha@example.com');
+      expect(find.text('Profile saved'), findsOneWidget);
+    });
+
     testWidgets('the number is not a field: changing it is a correction request',
         (tester) async {
       final api = FakeCustomerApi();
@@ -118,10 +141,12 @@ void main() {
       app.read(routerProvider).push('/me/edit');
       await tester.pumpAndSettle();
 
-      // Shown, masked, and not editable: only two fields exist on the form,
-      // and neither is the number.
+      // Shown, masked, and not editable: the form's fields are the name and
+      // the email (0132), and neither is the number.
       expect(find.text('+91 98xxx x4821'), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.widgetWithText(TextField, 'Full name'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Email (optional)'), findsOneWidget);
 
       await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();

@@ -391,13 +391,13 @@ reset role;
 select is(
   app.render_template('eeeeeeee-0000-4000-8000-000000000001', 'booking_confirmed',
                       'hi', 'push', '{"when": "kal 4 baje"}'::jsonb),
-  'Bare Salon: आपका अपॉइंटमेंट kal 4 baje के लिए तय हो गया है।',
+  '✅ बुकिंग पक्की, जी! Bare Salon में आपकी सर्विस kal 4 baje को, हमारी टीम के साथ 🗓️',
   'a push body is rendered in the customer''s locale, with the SALON''s name in it');
 
 select is(
   app.render_template('eeeeeeee-0000-4000-8000-000000000001', 'booking_confirmed',
                       'ta', 'push', '{"when": "tomorrow"}'::jsonb),
-  'Bare Salon: your appointment is confirmed for tomorrow.',
+  '✅ You''re booked, there! Your visit at Bare Salon is confirmed for tomorrow with our team 🗓️',
   'an unseeded locale falls back to English - a message in the wrong language still arrives');
 
 select is(

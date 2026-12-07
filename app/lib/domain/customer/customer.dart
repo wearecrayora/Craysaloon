@@ -16,9 +16,13 @@ class CustomerProfile {
     this.birthdayMonth,
     this.birthdayDay,
     this.language,
+    this.email,
   });
 
   final String? name;
+
+  /// Optional (0132): where the salon emails their receipts and invoices.
+  final String? email;
 
   /// en | hi | hi_Latn - the language their messages are sent in (0118).
   final String? language;
@@ -174,7 +178,7 @@ class SalonDocument {
 }
 
 /// Why a profile change was not made (0118).
-enum ProfileRefusal { nameLength, nameInvalid, language, erased }
+enum ProfileRefusal { nameLength, nameInvalid, language, erased, email }
 
 abstract interface class CustomerApi {
   /// Receipts and invoices together, newest first.
@@ -191,6 +195,10 @@ abstract interface class CustomerApi {
   /// Their own name and language (0118) - never the phone, which is the
   /// binding. Null when it took effect, otherwise why not.
   Future<ProfileRefusal?> updateMyProfile({String? name, String? language});
+
+  /// Their own email for receipts (0132); null or empty removes it. Null when
+  /// it took effect, [ProfileRefusal.email] when it is not an address.
+  Future<ProfileRefusal?> setMyEmail(String? email);
 
   Future<NextDue?> nextDue();
 

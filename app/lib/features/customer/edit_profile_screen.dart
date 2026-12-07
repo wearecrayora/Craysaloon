@@ -38,6 +38,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   TextEditingController? _name;
+  TextEditingController? _email;
   Locale? _language;
   bool _busy = false;
   ProfileRefusal? _refusal;
@@ -46,11 +47,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   void dispose() {
     _name?.dispose();
+    _email?.dispose();
     super.dispose();
   }
 
+  bool _emailChanged(CustomerProfile p) =>
+      _email != null && _email!.text.trim().toLowerCase() != (p.email ?? '').toLowerCase();
+
   bool _dirty(CustomerProfile p) =>
       (_name != null && _name!.text.trim() != (p.name ?? '').trim()) ||
+      _emailChanged(p) ||
       (_language != null && _language != ref.read(localeProvider));
 
   Future<void> _save(CustomerProfile p) async {
@@ -65,6 +71,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       _failed = false;
     });
     try {
+      // The email first: a mistyped address stops the save, with the rest kept
+      // on screen to fix.
+      if (_emailChanged(p)) {
+        final emailRefusal = await api.setMyEmail(_email!.text.trim());
+        if (!mounted) return;
+        if (emailRefusal != null) {
+          setState(() {
+            _busy = false;
+            _refusal = emailRefusal;
+          });
+          return;
+        }
+      }
       final refusal = await api.updateMyProfile(
         name: nameChanged ? _name!.text : null,
         language: language == null ? null : localeCode(language),
@@ -118,6 +137,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final text = Theme.of(context).textTheme;
     final salonName = ref.watch(resolvedBrandingProvider)?.displayName ?? l10n.appTitle;
     _name ??= TextEditingController(text: p.name ?? '');
+    _email ??= TextEditingController(text: p.email ?? '');
     final language = _language ?? ref.watch(localeProvider);
 
     final refusalText = switch (_refusal) {
@@ -125,6 +145,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       ProfileRefusal.nameInvalid => l10n.profileNameInvalid,
       ProfileRefusal.erased => l10n.profileErased,
       ProfileRefusal.language => l10n.consentSaveFailed,
+      ProfileRefusal.email => l10n.profileEmailInvalid,
       null => _failed ? l10n.consentSaveFailed : null,
     };
 
@@ -155,6 +176,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
               const SizedBox(height: 16),
               _PhoneRow(profile: p, salonName: salonName),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.email],
+                autocorrect: false,
+                maxLength: 254,
+                onChanged: (_) => setState(() => _refusal = null),
+                decoration: InputDecoration(
+                  labelText: l10n.profileEmailLabel,
+                  helperText: l10n.profileEmailHelp(salonName),
+                  helperMaxLines: 3,
+                  counterText: '',
+                  errorText: _refusal == ProfileRefusal.email ? l10n.profileEmailInvalid : null,
+                  prefixIcon: const Icon(Icons.mail_outline),
+                ),
+              ),
               const SizedBox(height: 24),
               Text(l10n.meLanguage, style: text.titleMedium),
               const SizedBox(height: 4),

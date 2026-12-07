@@ -268,6 +268,33 @@ application as an account. What changed for data protection:
 
 Gap unchanged: abandoned applications are still not purged on a schedule.
 
+**0131-0136 (7 Dec 2026): client records, documents by email, the owner's reach-out.** New
+personal data, and how each piece is held:
+
+- **Customer email** (`customers.email`, optional). Purpose: to email the customer's own receipts and
+  invoices, in the salon's name. Given by the customer in the app (Edit profile, `set_my_email`), or
+  typed by the owner or a manager at the counter when the customer asks (`set_customer_email`; the
+  panel says "Only add an email the customer gave you"). Removed by emptying it, and **erased with
+  the customer's identity**, together with any email still queued to it (asserted in the
+  client-records gate). Used for nothing else - no marketing goes by email.
+- **Customer notes and follow-ups** (`customer_notes`): what the salon records about a customer to
+  serve them. Tenant-scoped, owner/manager only, erased with the identity (same assertion). The
+  salon is the Fiduciary for these as for the rest of its customer data.
+- **WhatsApp from the owner**: click-to-chat on the owner's own phone, one customer at a time, and
+  only within the customer's current consent - an offer needs promotional consent, decided by the
+  catalogue, not by the caller (RULES 11.6b, 0134; negative control). We record that a message was
+  opened, never its delivery or reading. Nothing is billed and nothing is sent in bulk.
+- **The salon's bank account** (business data; for a proprietor it is also personal): encrypted,
+  shown as the last four digits; the full number only to a super admin, with a recorded reason. The
+  Re 1 check goes through **RazorpayX**, which therefore receives the account number, IFSC and
+  holder name - add RazorpayX to the sub-processor list in the data-processing terms when it is
+  switched on.
+- **Tax IDs** (GSTIN, PAN, TAN, Udyam), only from a registered business, format-checked, and
+  printed on the documents the law requires them on.
+- **Cloudflare Email Sending** now carries Crayora's own mail (from `hello@craysalon.app`), with
+  Gmail kept only as the fallback: add Cloudflare as the email sub-processor in the next version of
+  the data-processing terms.
+
 ## 5. What changed today
 
 Built and gated this session (migrations 0051–0052, `privacy/data_rights_test.sql`, 22 assertions):

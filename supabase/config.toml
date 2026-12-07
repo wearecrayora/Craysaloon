@@ -125,6 +125,14 @@ verify_jwt = false
 [functions.platform-mailer]
 verify_jwt = false
 
+# Razorpay telling CRAYORA about Crayora's own account (0131): subscription
+# payments, renewal links, refunds, disputes, the Re 1 bank checks. Razorpay
+# holds no Supabase JWT; the function verifies Razorpay's HMAC with
+# CRAYORA_RAZORPAY_WEBHOOK_SECRET before it reads a field, and re-reads every
+# payment from Razorpay's API before anything is credited.
+[functions.crayora-rzp-webhook]
+verify_jwt = false
+
 [storage]
 enabled = false  # files live in Cloudflare R2, not Supabase Storage
 

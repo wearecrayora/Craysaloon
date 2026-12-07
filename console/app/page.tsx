@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/server/auth';
 import { listSalons } from '@/server/admin-db';
+import { listClients } from '@/server/client-db';
+import { attentionFor } from '@/lib/attention';
+import { AttentionBoard } from './attention';
 import { formatPaise } from '@/lib/money';
 import { SalonRow } from './salon-row';
 import { ConsoleShell } from '@/app/shell';
@@ -10,12 +13,24 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   const admin = await requireAdmin();
   const salons = await listSalons();
+  // The reminders: what needs a person today, across every client (0131).
+  const clients = await listClients(admin.id);
+  const attention = clients
+    .flatMap((c) => attentionFor(c).map((a) => ({ c, a })))
+    .sort((x, y) => (x.a.level === y.a.level ? 0 : x.a.level === 'red' ? -1 : 1));
 
   return (
     <>
 
       <ConsoleShell admin={admin} active="salons">
         <h1>Salons</h1>
+        <h2 style={{ marginTop: 8 }}>Needs you today</h2>
+        <AttentionBoard items={attention.slice(0, 12)} />
+        {attention.length > 12 && (
+          <p className="hint">
+            {attention.length - 12} more on the <Link href="/clients">Clients</Link> page.
+          </p>
+        )}
         <p className="hint">
           {salons.length === 0
             ? 'No salons yet. Provisioning one creates the tenant, its join code and its owner in a single transaction.'

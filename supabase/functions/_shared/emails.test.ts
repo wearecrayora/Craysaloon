@@ -73,3 +73,96 @@ test('money in Indian grouping, phones as people read them', () => {
 test('an unknown kind throws, so the mailer marks it for a person', () => {
   assert.throws(() => render('owner_unknown', p));
 });
+
+// 0131-0132: the client records' emails - to owners, staff, Crayora, and a
+// salon's own customers.
+const erp = {
+  ...p,
+  staff_name: 'Ravi <i>K</i>',
+  role: 'staff',
+  phone_last4: '1111',
+  notice: 'grace_started',
+  renews_at: '2027-01-10T00:00:00+05:30',
+  window: '7',
+  pay_url: 'https://rzp.io/i/abc',
+  last4: '9012',
+  ifsc: 'HDFC0001234',
+  bank_name: 'HDFC Bank',
+  holder_name: 'Glow Studio',
+  registered_name: 'GLOW STUDIO',
+  reason: 'name differs',
+  event: 'payment.dispute.created',
+  months: 1,
+  period_start: '2026-12-10T00:00:00+05:30',
+  period_end: '2027-01-10T00:00:00+05:30',
+  reference: 'razorpay:pay_X',
+  invoice: {
+    kind: 'tax_invoice', number: 'CRY/2627/00001', issued_at: '2026-12-07T10:00:00Z',
+    description: 'Cray Salon Pro plan - 1 month', sac: '998314', gst_rate_bp: 1800,
+    total_paise: 118000, taxable_paise: 100000, cgst_paise: 9000, sgst_paise: 9000, igst_paise: 0,
+    supplier: { name: 'Crayora Technologies', gstin: '21AAAAA0000A1Z5' },
+    bill_to: { name: 'Glow <b>Ltd</b>', gstin: '21ABCDE1234F1Z5' },
+  },
+  number: 'RCT/2627/00007',
+  paid_paise: 100000,
+  bonus_paise: 10000,
+  balance_paise: 120000,
+  issued_at: '2026-12-07T10:00:00Z',
+  legal_name: 'Glow Studio LLP',
+  salon_email: 'hello@glow.example',
+  kind: 'tax_invoice',
+  lines: [{ kind: 'service', name: 'Haircut <b>', price_paise: 50000 }],
+  total_paise: 59000,
+  taxable_paise: 50000,
+  cgst_paise: 4500,
+  sgst_paise: 4500,
+  gst_rate_bp: 1800,
+  gstin: '21ABCDE1234F1Z5',
+};
+
+test('every kind 0131 and 0132 queue has a template', () => {
+  const kinds = new Set<string>();
+  for (const f of ['0131_client_records.sql', '0132_tax_ids_documents_by_email.sql']) {
+    const sql = readFileSync(new URL(`../../migrations/${f}`, import.meta.url), 'utf8');
+    for (const m of sql.matchAll(/mail_(?:salon|owner|admins_salon|staff|enqueue|admins)\('((?:admin|owner|staff|customer)_[a-z_]+)'/g)) {
+      kinds.add(m[1]);
+    }
+    // bank_mail builds its kinds: 'owner_' || 'bank_verified'
+    if (/'bank_verified'/.test(sql)) {
+      ['owner_bank_verified', 'owner_bank_failed', 'admin_bank_verified', 'admin_bank_failed'].forEach((k) => kinds.add(k));
+    }
+  }
+  assert.ok(kinds.size >= 20, `found only ${[...kinds].join(', ')}`);
+  for (const k of kinds) {
+    const r = render(k, erp);
+    assert.ok(r.subject && r.text && r.html, k);
+    assert.ok(!/<script|<b>Ltd|<i>K|Haircut <b>/.test(r.html), `${k} leaks unescaped input`);
+  }
+});
+
+test('a customer\'s email comes from the SALON - never the product\'s name', () => {
+  for (const k of ['customer_receipt', 'customer_invoice']) {
+    const r = render(k, erp);
+    assert.equal(r.fromName, erp.salon_name, k);
+    assert.equal(r.replyTo, 'hello@glow.example', k);
+    assert.ok(!/cray ?salon|crayora/i.test(r.subject + r.text + r.html), `${k} names the product`);
+  }
+});
+
+test('a wallet top-up is a RECEIPT, never called an invoice', () => {
+  const r = render('customer_receipt', erp);
+  assert.match(r.subject, /^Receipt /);
+  assert.ok(!/tax invoice/i.test(r.subject + r.html.replace(/tax invoice comes with/i, '')));
+});
+
+test('Crayora\'s invoice shows the GST split', () => {
+  const r = render('owner_invoice', erp);
+  assert.match(r.html, /TAX INVOICE/);
+  assert.match(r.html, /CGST @ 9%/);
+  assert.match(r.text, /Total: ₹1,180/);
+});
+
+test('a renewal reminder carries the payment link when there is one', () => {
+  assert.match(render('owner_renewal_due', erp).html, /https:\/\/rzp\.io\/i\/abc/);
+  assert.match(render('owner_renewal_due', { ...erp, pay_url: null }).text, /send you a payment link/);
+});

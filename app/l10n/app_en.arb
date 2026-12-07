@@ -1612,6 +1612,16 @@
       }
     }
   },
+  "profileEmailLabel": "Email (optional)",
+  "profileEmailHelp": "{salon} emails your receipts and bills here. Leave it empty if you do not want them.",
+  "@profileEmailHelp": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEmailInvalid": "That does not look like an email address.",
   "profileNameLength": "A name needs 2 to 60 characters.",
   "profileNameInvalid": "That doesn't look like a name. Use letters.",
   "profileErased": "Your details were erased at your request, so there is nothing to edit.",
