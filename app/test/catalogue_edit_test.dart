@@ -45,6 +45,7 @@ class FakeWrites implements SalonWrites {
     required int pricePaise,
     required int extraDurationMinutes,
     required bool active,
+    List<String>? serviceIds,
   }) async {
     if (failure != null) throw failure!;
     saved.add({

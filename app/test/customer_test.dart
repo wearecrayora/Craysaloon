@@ -217,6 +217,19 @@ void main() {
       expect(find.byIcon(Icons.check_box_outline_blank), findsOneWidget);
     });
 
+    testWidgets('an add-on is offered only beside the services it goes with', (tester) async {
+      await pump(tester, FakeCustomerApi());
+      await tester.tap(find.text('Book').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Beard trim'));
+      await tester.pumpAndSettle();
+      await tester.tap(filled('Continue'));
+      await tester.pumpAndSettle();
+
+      // Nothing goes with a beard trim, so there is no add-on step at all.
+      expect(find.text('Head massage'), findsNothing);
+    });
+
     testWidgets('only free times, one button per time; the booking is the customer\'s own',
         (tester) async {
       final api = FakeCustomerApi();

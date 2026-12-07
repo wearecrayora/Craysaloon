@@ -696,6 +696,25 @@ const WIN_BACK_CANARY = `
 `;
 const WIN_BACK_MUST_FAIL = [/ONCE per lapse/];
 
+// 0128: review gating - the public review link offered only to the happy.
+// Google forbids it and a salon caught doing it loses its reviews; the ratings
+// gate must notice.
+const RATINGS_TEST = 'supabase/tests/growth/ratings_test.sql';
+const GATING_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('public.rate_visit(uuid,integer,text)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, $o$return jsonb_build_object('ok', true, 'review_url', v_url);$o$,
+      $n$return jsonb_build_object('ok', true, 'review_url', case when p_stars >= 4 then v_url end);$n$);
+    if v_new = v_def then raise exception 'gating canary: the return moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const GATING_MUST_FAIL = [/no review gating/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -872,6 +891,12 @@ try {
       WIN_BACK_TEST,
       WIN_BACK_CANARY,
       WIN_BACK_MUST_FAIL,
+    ),
+    await check(
+      'ratings / a review link offered only to happy customers (review gating)',
+      RATINGS_TEST,
+      GATING_CANARY,
+      GATING_MUST_FAIL,
     ),
     await check(
       'operators / switching an operator off that leaves their session alive',

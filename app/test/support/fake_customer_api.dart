@@ -42,7 +42,11 @@ class FakeCustomerApi extends FakeCrayApi
     Service(id: 's-old', name: 'Retired service', pricePaise: 10000, durationMinutes: 10, active: false),
   ];
   List<AddOn> addOnList = const [
-    AddOn(id: 'a-massage', name: 'Head massage', pricePaise: 15000, extraDurationMinutes: 15, active: true),
+    // Linked as service_addons links it: booking refuses any other pairing.
+    AddOn(
+      id: 'a-massage', name: 'Head massage', pricePaise: 15000, extraDurationMinutes: 15,
+      active: true, serviceIds: ['s-cut', 's-wash'],
+    ),
   ];
   List<StaffMember> staffList = const [
     StaffMember(id: 'st-suresh', name: 'Suresh', active: true),

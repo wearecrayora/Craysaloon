@@ -40,6 +40,9 @@ class CachedAddOns extends Table {
   IntColumn get extraDurationMinutes => integer()();
   BoolColumn get active => boolean()();
 
+  /// The services it goes with, comma-joined (0128). Empty = every service.
+  TextColumn get serviceIds => text().withDefault(const Constant(''))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -166,7 +169,8 @@ class CacheDb extends _$CacheDb {
       : super(executor ?? driftDatabase(name: 'cray_cache'));
 
   @override
-  int get schemaVersion => 2;
+  // 3 (0128): add-ons carry the services they go with.
+  int get schemaVersion => 3;
 
   /// Every table that is a COPY of server state, and may be thrown away.
   /// [outboxActions] is deliberately absent: it is not a copy of anything.

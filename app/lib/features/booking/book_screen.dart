@@ -57,11 +57,20 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   String? _problem;
   bool _initialApplied = false;
 
-  List<AddOn> get _addOns => ref.read(bookableAddOnsProvider).value ?? const [];
+  // Only the add-ons the owner says go with the chosen service (0128); an
+  // add-on tied to no service goes with every one.
+  List<AddOn> _fitting(List<AddOn> all) {
+    final service = _service;
+    return service == null ? all : all.where((a) => a.fits(service.id)).toList();
+  }
+
+  List<AddOn> get _addOns =>
+      _fitting(ref.read(bookableAddOnsProvider).value ?? const []);
   List<AddOn> get _chosenAddOns =>
       _addOns.where((a) => _addOnIds.contains(a.id)).toList();
+  List<String> get _chosenIds => [for (final a in _chosenAddOns) a.id]..sort();
   bool get _hasAddOnStep =>
-      (ref.watch(bookableAddOnsProvider).value ?? const []).isNotEmpty;
+      _fitting(ref.watch(bookableAddOnsProvider).value ?? const []).isNotEmpty;
 
   int get _totalPaise =>
       (_service?.pricePaise ?? 0) +
@@ -126,7 +135,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
         serviceId: service.id,
         startsAt: slot.startsAt,
         staffId: slot.staffId,
-        addOnIds: _addOnIds.toList(),
+        addOnIds: _chosenIds,
       );
       ref.invalidate(upcomingProvider);
       if (!mounted) return;
@@ -262,9 +271,14 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                       onSelect: (s) => setState(() {
                         _service = s;
                         _slot = null;
+                        // An add-on chosen for another service does not follow.
+                        _addOnIds.removeWhere(
+                          (id) => !_addOns.any((a) => a.id == id),
+                        );
                       }),
                     ),
                     _Step.addOns => _AddOnStep(
+                      serviceId: _service?.id,
                       chosen: _addOnIds,
                       onToggle: (id, on) => setState(() {
                         on ? _addOnIds.add(id) : _addOnIds.remove(id);
@@ -273,7 +287,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                     ),
                     _Step.time => _TimeStep(
                       serviceId: _service!.id,
-                      addOnIds: _addOnIds.toList()..sort(),
+                      addOnIds: _chosenIds,
                       staffId: _staffId,
                       day: _day,
                       slot: _slot,
@@ -533,15 +547,22 @@ class _Retry extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _AddOnStep extends ConsumerWidget {
-  const _AddOnStep({required this.chosen, required this.onToggle});
+  const _AddOnStep({
+    required this.serviceId,
+    required this.chosen,
+    required this.onToggle,
+  });
 
+  final String? serviceId;
   final Set<String> chosen;
   final void Function(String id, bool on) onToggle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
-    final addOns = ref.watch(bookableAddOnsProvider).value ?? const [];
+    final all = ref.watch(bookableAddOnsProvider).value ?? const <AddOn>[];
+    final id = serviceId;
+    final addOns = id == null ? all : all.where((a) => a.fits(id)).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

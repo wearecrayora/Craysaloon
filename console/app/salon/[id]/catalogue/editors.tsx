@@ -361,6 +361,7 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
   const reward = (rules?.reward_rule ?? {}) as {
     referrer_paise?: number;
     referred_paise?: number;
+    referrer_monthly_cap?: number;
   };
 
   return (
@@ -443,6 +444,37 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
               defaultValue={reward.referred_paise ? reward.referred_paise / 100 : 50}
               required
             />
+          </div>
+        </div>
+
+        <div className="row">
+          <div>
+            <label htmlFor="refcap">Referral rewards per referrer, per month</label>
+            <input
+              id="refcap"
+              name="referrerMonthlyCap"
+              type="number"
+              min={0}
+              max={100}
+              step="1"
+              defaultValue={reward.referrer_monthly_cap ?? 10}
+            />
+            <p className="hint">0 = no cap. Past it the friend is still welcomed; the referrer&rsquo;s share
+            of that one referral is ₹0.</p>
+          </div>
+          <div>
+            <label htmlFor="reviewurl">Public review link</label>
+            <input
+              id="reviewurl"
+              name="reviewUrl"
+              type="url"
+              inputMode="url"
+              placeholder="https://g.page/r/…"
+              pattern="https://.*"
+              defaultValue={rules?.review_url ?? ''}
+            />
+            <p className="hint">Offered to every customer after they rate — one star or five. Never only to
+            the happy ones.</p>
           </div>
         </div>
 

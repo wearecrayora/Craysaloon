@@ -2537,4 +2537,129 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get dashInsightsEmpty => 'Nothing completed in this period yet.';
+
+  @override
+  String get addOnGoesWith => 'Goes with';
+
+  @override
+  String get addOnGoesWithHint =>
+      'Offered with the services you tick, and only those.';
+
+  @override
+  String get rateTitle => 'How was your visit?';
+
+  @override
+  String get rateBody => 'Tap a star to rate it.';
+
+  @override
+  String rateWith(String name) {
+    return 'with $name';
+  }
+
+  @override
+  String rateStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratePrivate => 'Your rating goes only to the salon.';
+
+  @override
+  String get rateWhatWrong => 'What could have been better? (optional)';
+
+  @override
+  String get rateComment => 'Anything to add? (optional)';
+
+  @override
+  String get rateSend => 'Send rating';
+
+  @override
+  String get rateFailed => 'Could not send your rating. Please try again.';
+
+  @override
+  String get rateTooLate => 'This visit is too old to rate now.';
+
+  @override
+  String get rateThanksTitle => 'Thank you';
+
+  @override
+  String get rateThanksBody => 'The salon will read what you said.';
+
+  @override
+  String get rateThanksAskReview =>
+      'The salon will read what you said. If you like, you can also leave a public review.';
+
+  @override
+  String get rateLeaveReview => 'Leave a public review';
+
+  @override
+  String get ratingsTitle => 'Ratings';
+
+  @override
+  String get ratingsEmpty =>
+      'No ratings yet. Customers are asked after each visit.';
+
+  @override
+  String ratingsSummary(String average, int count, int low) {
+    return '$average average · $count ratings · $low need a look';
+  }
+
+  @override
+  String get ratingsAverage => 'Average';
+
+  @override
+  String get ratingsCount => 'Ratings';
+
+  @override
+  String get ratingsLow => '3 stars or fewer';
+
+  @override
+  String get ratingsPeriod =>
+      'Last 90 days. Every customer who rates is offered your public review link, whatever they gave.';
+
+  @override
+  String get reviewLinkTitle => 'Public review link';
+
+  @override
+  String get reviewLinkNote =>
+      'Your Google review link, usually. It is offered to every customer after they rate - happy or not. Leave it empty to offer none.';
+
+  @override
+  String get reviewLinkField => 'Link (https://...)';
+
+  @override
+  String get reviewLinkSaved => 'Review link saved.';
+
+  @override
+  String get reviewLinkBad => 'That does not look like an https:// link.';
+
+  @override
+  String get reviewLinkUnset => 'Not set';
+
+  @override
+  String get rulesReferralCap => 'Rewards per referrer a month';
+
+  @override
+  String get rulesReferralCapNone => 'No limit';
+
+  @override
+  String rulesReferralCapValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rewards',
+      one: '1 reward',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addOnPickService =>
+      'Tick at least one service, or no one can book this add-on.';
 }

@@ -49,6 +49,7 @@ import {
   setMessagingIdentity,
   setWhatsappTemplate,
   setSalonRules,
+  setReviewUrl,
   setGrievanceContact,
   setServiceAddOn,
   carryOutErasure,
@@ -909,6 +910,9 @@ export async function setRulesAction(_prev: ActionState, form: FormData): Promis
   const rewardReferrer = rupeesToPaise(form.get('rewardReferrerRupees'));
   const rewardReferred = rupeesToPaise(form.get('rewardReferredRupees'));
   const cycle = Number(form.get('reminderCycleDays') ?? 0);
+  const capRaw = String(form.get('referrerMonthlyCap') ?? '').trim();
+  const cap = capRaw === '' ? 10 : Number(capRaw);
+  const reviewUrl = String(form.get('reviewUrl') ?? '').trim() || null;
 
   if (topup === null || topup <= 0) {
     return { error: 'The wallet top-up threshold must be a positive amount.' };
@@ -924,6 +928,12 @@ export async function setRulesAction(_prev: ActionState, form: FormData): Promis
   }
   if (!Number.isInteger(cycle) || cycle <= 0) {
     return { error: 'The reminder cycle must be a whole number of days.' };
+  }
+  if (!Number.isInteger(cap) || cap < 0 || cap > 100) {
+    return { error: 'The monthly referral cap is a whole number from 0 (no cap) to 100.' };
+  }
+  if (reviewUrl !== null && (!/^https:\/\/[^\s<>"]+$/.test(reviewUrl) || reviewUrl.length > 300)) {
+    return { error: 'The review link must be an https:// address.' };
   }
 
   try {
@@ -941,10 +951,14 @@ export async function setRulesAction(_prev: ActionState, form: FormData): Promis
       reward_rule: {
         referrer_paise: rewardReferrer,
         referred_paise: rewardReferred,
+        // Rewards one referrer earns a month (0128; 0 = no cap), decided when
+        // the friend claims the code - nothing promised is taken back.
+        referrer_monthly_cap: cap,
       },
       default_reminder_cycle_days: cycle,
       cancellation_policy: String(form.get('cancellationPolicy') ?? '').trim() || null,
     });
+    await setReviewUrl(admin.id, salonId, reviewUrl);
     revalidatePath(`/salon/${salonId}/catalogue`);
     return { ok: 'Rules saved.' };
   } catch (e) {

@@ -1727,7 +1727,18 @@ sold  ──(fee paid offline: cash / bank transfer)──> recorded in console
   cycle. **What earns** (`owner_insights`, refused on Starter): by stylist, top services/add-ons,
   take-up, top customers, win-backs sent vs returned. Callers: the app's dashboard and Rules
   screen, and the salon panel - which is now an orphan-check source (`site/public/js`). Gate:
-  `growth/win_back_test.sql` plus a negative control.)* Note that
+  `growth/win_back_test.sql` plus a negative control.)* *(0128, 7 Dec 2026, every plan.
+  **Ratings** (`visit_ratings`, forced RLS with a restrictive customer-scope policy, select-only
+  grant; written only by `rate_visit`): the customer's own visit, once, within 30 days; every rating
+  returns the salon's `review_url` whatever the stars - **no review gating** (PRD 10.6) - and 3 stars
+  or fewer also go to owner and managers via `app.notify_staff`. The ask is
+  `app.queue_rating_prompts` in `run_due_automations`, once per visit by `lifecycle_messages
+  (…, 'rate_visit', <visit id>)`, marketing category. **Referral cap**: `claim_referral` counts the
+  referrer's paid-reward claims this salon-month against `reward_rule.referrer_monthly_cap`
+  (default 10, 0 = none) and fixes the referrer's share at 0 past it. **Add-on relevance** stays on
+  `service_addons` (0007) - the links `create_booking` already enforces; owners now set them in the
+  app through `set_add_on_services`, and a trigger refuses a link naming another salon's service or
+  add-on. Gate: `growth/ratings_test.sql` plus a negative control.)* Note that
   entitlements are now **feature-based only**; message allowances no longer differentiate plans
   (§12.4, PRD §21 Q-A).
 

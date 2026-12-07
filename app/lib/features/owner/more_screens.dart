@@ -440,6 +440,8 @@ class RulesScreen extends ConsumerWidget {
         final expiry = _paise(p.walletRule, 'bonus_expiry_days');
         final referrer = _paise(p.rewardRule, 'referrer_paise');
         final friend = _paise(p.rewardRule, 'referred_paise');
+        // 0128: rewards one referrer earns in a month; 10 when never set, 0 = no cap.
+        final cap = _paise(p.rewardRule, 'referrer_monthly_cap') ?? 10;
 
         return _ReadOnlyPage(
           title: l10n.rulesTitle,
@@ -464,6 +466,10 @@ class RulesScreen extends ConsumerWidget {
               _Heading(l10n.referTitle),
               _Field(l10n.rulesReferrer, rupees(referrer ?? 0)),
               _Field(l10n.rulesFriend, rupees(friend ?? 0)),
+              _Field(
+                l10n.rulesReferralCap,
+                cap == 0 ? l10n.rulesReferralCapNone : l10n.rulesReferralCapValue(cap),
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(

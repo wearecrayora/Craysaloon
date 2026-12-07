@@ -487,6 +487,18 @@ class $CachedAddOnsTable extends CachedAddOns
       'CHECK ("active" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _serviceIdsMeta = const VerificationMeta(
+    'serviceIds',
+  );
+  @override
+  late final GeneratedColumn<String> serviceIds = GeneratedColumn<String>(
+    'service_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -495,6 +507,7 @@ class $CachedAddOnsTable extends CachedAddOns
     pricePaise,
     extraDurationMinutes,
     active,
+    serviceIds,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -556,6 +569,12 @@ class $CachedAddOnsTable extends CachedAddOns
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
+    if (data.containsKey('service_ids')) {
+      context.handle(
+        _serviceIdsMeta,
+        serviceIds.isAcceptableOrUnknown(data['service_ids']!, _serviceIdsMeta),
+      );
+    }
     return context;
   }
 
@@ -589,6 +608,10 @@ class $CachedAddOnsTable extends CachedAddOns
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
       )!,
+      serviceIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}service_ids'],
+      )!,
     );
   }
 
@@ -605,6 +628,9 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
   final int pricePaise;
   final int extraDurationMinutes;
   final bool active;
+
+  /// The services it goes with, comma-joined (0128). Empty = every service.
+  final String serviceIds;
   const CachedAddOn({
     required this.id,
     required this.salonId,
@@ -612,6 +638,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
     required this.pricePaise,
     required this.extraDurationMinutes,
     required this.active,
+    required this.serviceIds,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -622,6 +649,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
     map['price_paise'] = Variable<int>(pricePaise);
     map['extra_duration_minutes'] = Variable<int>(extraDurationMinutes);
     map['active'] = Variable<bool>(active);
+    map['service_ids'] = Variable<String>(serviceIds);
     return map;
   }
 
@@ -633,6 +661,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
       pricePaise: Value(pricePaise),
       extraDurationMinutes: Value(extraDurationMinutes),
       active: Value(active),
+      serviceIds: Value(serviceIds),
     );
   }
 
@@ -650,6 +679,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
         json['extraDurationMinutes'],
       ),
       active: serializer.fromJson<bool>(json['active']),
+      serviceIds: serializer.fromJson<String>(json['serviceIds']),
     );
   }
   @override
@@ -662,6 +692,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
       'pricePaise': serializer.toJson<int>(pricePaise),
       'extraDurationMinutes': serializer.toJson<int>(extraDurationMinutes),
       'active': serializer.toJson<bool>(active),
+      'serviceIds': serializer.toJson<String>(serviceIds),
     };
   }
 
@@ -672,6 +703,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
     int? pricePaise,
     int? extraDurationMinutes,
     bool? active,
+    String? serviceIds,
   }) => CachedAddOn(
     id: id ?? this.id,
     salonId: salonId ?? this.salonId,
@@ -679,6 +711,7 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
     pricePaise: pricePaise ?? this.pricePaise,
     extraDurationMinutes: extraDurationMinutes ?? this.extraDurationMinutes,
     active: active ?? this.active,
+    serviceIds: serviceIds ?? this.serviceIds,
   );
   CachedAddOn copyWithCompanion(CachedAddOnsCompanion data) {
     return CachedAddOn(
@@ -692,6 +725,9 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
           ? data.extraDurationMinutes.value
           : this.extraDurationMinutes,
       active: data.active.present ? data.active.value : this.active,
+      serviceIds: data.serviceIds.present
+          ? data.serviceIds.value
+          : this.serviceIds,
     );
   }
 
@@ -703,14 +739,22 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
           ..write('name: $name, ')
           ..write('pricePaise: $pricePaise, ')
           ..write('extraDurationMinutes: $extraDurationMinutes, ')
-          ..write('active: $active')
+          ..write('active: $active, ')
+          ..write('serviceIds: $serviceIds')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, salonId, name, pricePaise, extraDurationMinutes, active);
+  int get hashCode => Object.hash(
+    id,
+    salonId,
+    name,
+    pricePaise,
+    extraDurationMinutes,
+    active,
+    serviceIds,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -720,7 +764,8 @@ class CachedAddOn extends DataClass implements Insertable<CachedAddOn> {
           other.name == this.name &&
           other.pricePaise == this.pricePaise &&
           other.extraDurationMinutes == this.extraDurationMinutes &&
-          other.active == this.active);
+          other.active == this.active &&
+          other.serviceIds == this.serviceIds);
 }
 
 class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
@@ -730,6 +775,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
   final Value<int> pricePaise;
   final Value<int> extraDurationMinutes;
   final Value<bool> active;
+  final Value<String> serviceIds;
   final Value<int> rowid;
   const CachedAddOnsCompanion({
     this.id = const Value.absent(),
@@ -738,6 +784,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
     this.pricePaise = const Value.absent(),
     this.extraDurationMinutes = const Value.absent(),
     this.active = const Value.absent(),
+    this.serviceIds = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CachedAddOnsCompanion.insert({
@@ -747,6 +794,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
     required int pricePaise,
     required int extraDurationMinutes,
     required bool active,
+    this.serviceIds = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        salonId = Value(salonId),
@@ -761,6 +809,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
     Expression<int>? pricePaise,
     Expression<int>? extraDurationMinutes,
     Expression<bool>? active,
+    Expression<String>? serviceIds,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -771,6 +820,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
       if (extraDurationMinutes != null)
         'extra_duration_minutes': extraDurationMinutes,
       if (active != null) 'active': active,
+      if (serviceIds != null) 'service_ids': serviceIds,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -782,6 +832,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
     Value<int>? pricePaise,
     Value<int>? extraDurationMinutes,
     Value<bool>? active,
+    Value<String>? serviceIds,
     Value<int>? rowid,
   }) {
     return CachedAddOnsCompanion(
@@ -791,6 +842,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
       pricePaise: pricePaise ?? this.pricePaise,
       extraDurationMinutes: extraDurationMinutes ?? this.extraDurationMinutes,
       active: active ?? this.active,
+      serviceIds: serviceIds ?? this.serviceIds,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -816,6 +868,9 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
+    if (serviceIds.present) {
+      map['service_ids'] = Variable<String>(serviceIds.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -831,6 +886,7 @@ class CachedAddOnsCompanion extends UpdateCompanion<CachedAddOn> {
           ..write('pricePaise: $pricePaise, ')
           ..write('extraDurationMinutes: $extraDurationMinutes, ')
           ..write('active: $active, ')
+          ..write('serviceIds: $serviceIds, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3724,6 +3780,7 @@ typedef $$CachedAddOnsTableCreateCompanionBuilder =
       required int pricePaise,
       required int extraDurationMinutes,
       required bool active,
+      Value<String> serviceIds,
       Value<int> rowid,
     });
 typedef $$CachedAddOnsTableUpdateCompanionBuilder =
@@ -3734,6 +3791,7 @@ typedef $$CachedAddOnsTableUpdateCompanionBuilder =
       Value<int> pricePaise,
       Value<int> extraDurationMinutes,
       Value<bool> active,
+      Value<String> serviceIds,
       Value<int> rowid,
     });
 
@@ -3773,6 +3831,11 @@ class $$CachedAddOnsTableFilterComposer
 
   ColumnFilters<bool> get active => $composableBuilder(
     column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serviceIds => $composableBuilder(
+    column: $table.serviceIds,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3815,6 +3878,11 @@ class $$CachedAddOnsTableOrderingComposer
     column: $table.active,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serviceIds => $composableBuilder(
+    column: $table.serviceIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CachedAddOnsTableAnnotationComposer
@@ -3847,6 +3915,11 @@ class $$CachedAddOnsTableAnnotationComposer
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get serviceIds => $composableBuilder(
+    column: $table.serviceIds,
+    builder: (column) => column,
+  );
 }
 
 class $$CachedAddOnsTableTableManager
@@ -3886,6 +3959,7 @@ class $$CachedAddOnsTableTableManager
                 Value<int> pricePaise = const Value.absent(),
                 Value<int> extraDurationMinutes = const Value.absent(),
                 Value<bool> active = const Value.absent(),
+                Value<String> serviceIds = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedAddOnsCompanion(
                 id: id,
@@ -3894,6 +3968,7 @@ class $$CachedAddOnsTableTableManager
                 pricePaise: pricePaise,
                 extraDurationMinutes: extraDurationMinutes,
                 active: active,
+                serviceIds: serviceIds,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3904,6 +3979,7 @@ class $$CachedAddOnsTableTableManager
                 required int pricePaise,
                 required int extraDurationMinutes,
                 required bool active,
+                Value<String> serviceIds = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedAddOnsCompanion.insert(
                 id: id,
@@ -3912,6 +3988,7 @@ class $$CachedAddOnsTableTableManager
                 pricePaise: pricePaise,
                 extraDurationMinutes: extraDurationMinutes,
                 active: active,
+                serviceIds: serviceIds,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -4411,6 +4411,204 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Nothing completed in this period yet.'**
   String get dashInsightsEmpty;
+
+  /// No description provided for @addOnGoesWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes with'**
+  String get addOnGoesWith;
+
+  /// No description provided for @addOnGoesWithHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered with the services you tick, and only those.'**
+  String get addOnGoesWithHint;
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your visit?'**
+  String get rateTitle;
+
+  /// No description provided for @rateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a star to rate it.'**
+  String get rateBody;
+
+  /// No description provided for @rateWith.
+  ///
+  /// In en, this message translates to:
+  /// **'with {name}'**
+  String rateWith(String name);
+
+  /// No description provided for @rateStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String rateStars(int count);
+
+  /// No description provided for @ratePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating goes only to the salon.'**
+  String get ratePrivate;
+
+  /// No description provided for @rateWhatWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What could have been better? (optional)'**
+  String get rateWhatWrong;
+
+  /// No description provided for @rateComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add? (optional)'**
+  String get rateComment;
+
+  /// No description provided for @rateSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get rateSend;
+
+  /// No description provided for @rateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your rating. Please try again.'**
+  String get rateFailed;
+
+  /// No description provided for @rateTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'This visit is too old to rate now.'**
+  String get rateTooLate;
+
+  /// No description provided for @rateThanksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get rateThanksTitle;
+
+  /// No description provided for @rateThanksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The salon will read what you said.'**
+  String get rateThanksBody;
+
+  /// No description provided for @rateThanksAskReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The salon will read what you said. If you like, you can also leave a public review.'**
+  String get rateThanksAskReview;
+
+  /// No description provided for @rateLeaveReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a public review'**
+  String get rateLeaveReview;
+
+  /// No description provided for @ratingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get ratingsTitle;
+
+  /// No description provided for @ratingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet. Customers are asked after each visit.'**
+  String get ratingsEmpty;
+
+  /// No description provided for @ratingsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{average} average · {count} ratings · {low} need a look'**
+  String ratingsSummary(String average, int count, int low);
+
+  /// No description provided for @ratingsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get ratingsAverage;
+
+  /// No description provided for @ratingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get ratingsCount;
+
+  /// No description provided for @ratingsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'3 stars or fewer'**
+  String get ratingsLow;
+
+  /// No description provided for @ratingsPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days. Every customer who rates is offered your public review link, whatever they gave.'**
+  String get ratingsPeriod;
+
+  /// No description provided for @reviewLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public review link'**
+  String get reviewLinkTitle;
+
+  /// No description provided for @reviewLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google review link, usually. It is offered to every customer after they rate - happy or not. Leave it empty to offer none.'**
+  String get reviewLinkNote;
+
+  /// No description provided for @reviewLinkField.
+  ///
+  /// In en, this message translates to:
+  /// **'Link (https://...)'**
+  String get reviewLinkField;
+
+  /// No description provided for @reviewLinkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Review link saved.'**
+  String get reviewLinkSaved;
+
+  /// No description provided for @reviewLinkBad.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like an https:// link.'**
+  String get reviewLinkBad;
+
+  /// No description provided for @reviewLinkUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get reviewLinkUnset;
+
+  /// No description provided for @rulesReferralCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards per referrer a month'**
+  String get rulesReferralCap;
+
+  /// No description provided for @rulesReferralCapNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get rulesReferralCapNone;
+
+  /// No description provided for @rulesReferralCapValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reward} other{{count} rewards}}'**
+  String rulesReferralCapValue(int count);
+
+  /// No description provided for @addOnPickService.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least one service, or no one can book this add-on.'**
+  String get addOnPickService;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

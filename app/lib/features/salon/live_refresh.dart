@@ -11,6 +11,7 @@ import '../referral/referral_screen.dart';
 import '../visit/visit_cards.dart';
 import '../wallet/wallet_controller.dart';
 import 'salon_account.dart';
+import '../ratings/rating_widgets.dart' show myRatingPromptProvider, ratingSummaryProvider;
 
 /// A change made in the console reaches the phone without an app update or a
 /// reinstall (decided 13 Oct 2026).
@@ -45,6 +46,8 @@ void refreshServerReads(WidgetRef ref) {
     // The customer's own picture of the salon.
     ..invalidate(myProfileProvider)
     ..invalidate(myBirthdayOfferProvider)
+    ..invalidate(myRatingPromptProvider)
+    ..invalidate(ratingSummaryProvider)
     ..invalidate(nextDueProvider)
     ..invalidate(upcomingProvider)
     ..invalidate(bookingDetailProvider)

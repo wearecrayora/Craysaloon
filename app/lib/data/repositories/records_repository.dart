@@ -97,6 +97,7 @@ class RecordsRepository {
                       pricePaise: a.pricePaise,
                       extraDurationMinutes: a.extraDurationMinutes,
                       active: a.active,
+                      serviceIds: a.serviceIds.join(','),
                     )),
               ));
         },
@@ -115,6 +116,7 @@ class RecordsRepository {
                     pricePaise: r.pricePaise,
                     extraDurationMinutes: r.extraDurationMinutes,
                     active: r.active,
+                    serviceIds: r.serviceIds.isEmpty ? const [] : r.serviceIds.split(','),
                   ))
               .toList();
         },
@@ -282,6 +284,7 @@ class RecordsRepository {
     required int pricePaise,
     required int extraDurationMinutes,
     required bool active,
+    List<String>? serviceIds,
   }) async {
     final write = writes;
     if (write == null) throw const CrayApiException(CrayErrorKind.forbidden);
@@ -291,6 +294,7 @@ class RecordsRepository {
       pricePaise: pricePaise,
       extraDurationMinutes: extraDurationMinutes,
       active: active,
+      serviceIds: serviceIds,
     );
     await addOns();
   }

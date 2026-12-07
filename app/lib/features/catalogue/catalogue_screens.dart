@@ -110,6 +110,7 @@ class AddOnsScreen extends ConsumerWidget {
 
   Future<void> _edit(BuildContext context, WidgetRef ref, AddOn? addOn) async {
     final l10n = AppL10n.of(context);
+    final services = ref.read(servicesProvider).value?.value ?? const <Service>[];
     final messenger = ScaffoldMessenger.of(context);
     final draft = await CatalogueForm.open(
       context,
@@ -119,8 +120,12 @@ class AddOnsScreen extends ConsumerWidget {
         active: addOn?.active ?? true,
         pricePaise: addOn?.pricePaise ?? 0,
         minutes: addOn?.extraDurationMinutes ?? 0,
+        // A new add-on starts ticked for every service, so it is bookable
+        // the moment it is saved; the owner narrows it from there.
+        serviceIds: addOn?.serviceIds ?? [for (final s in services) s.id],
       ),
       minutesLabelIsExtra: true,
+      services: [for (final s in services) ServiceChoice(s.id, s.name)],
     );
     if (draft == null) return;
 
@@ -133,6 +138,7 @@ class AddOnsScreen extends ConsumerWidget {
         pricePaise: draft.pricePaise,
         extraDurationMinutes: draft.minutes,
         active: draft.active,
+        serviceIds: draft.serviceIds,
       );
       ref.invalidate(addOnsProvider);
     });

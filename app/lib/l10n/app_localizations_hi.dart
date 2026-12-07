@@ -2527,6 +2527,131 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get dashInsightsEmpty => 'इस अवधि में अभी कुछ पूरा नहीं हुआ।';
+
+  @override
+  String get addOnGoesWith => 'किसके साथ';
+
+  @override
+  String get addOnGoesWithHint =>
+      'सिर्फ़ उन सेवाओं के साथ दिखेगा जिन पर आप टिक करें।';
+
+  @override
+  String get rateTitle => 'आपकी विज़िट कैसी रही?';
+
+  @override
+  String get rateBody => 'रेटिंग देने के लिए स्टार पर टैप करें।';
+
+  @override
+  String rateWith(String name) {
+    return '$name के साथ';
+  }
+
+  @override
+  String rateStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्टार',
+      one: '1 स्टार',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratePrivate => 'आपकी रेटिंग सिर्फ़ सैलून तक जाती है।';
+
+  @override
+  String get rateWhatWrong => 'क्या बेहतर हो सकता था? (वैकल्पिक)';
+
+  @override
+  String get rateComment => 'कुछ और कहना है? (वैकल्पिक)';
+
+  @override
+  String get rateSend => 'रेटिंग भेजें';
+
+  @override
+  String get rateFailed => 'रेटिंग नहीं भेजी जा सकी। फिर से कोशिश करें।';
+
+  @override
+  String get rateTooLate => 'यह विज़िट अब रेट करने के लिए बहुत पुरानी है।';
+
+  @override
+  String get rateThanksTitle => 'धन्यवाद';
+
+  @override
+  String get rateThanksBody => 'सैलून आपकी बात पढ़ेगा।';
+
+  @override
+  String get rateThanksAskReview =>
+      'सैलून आपकी बात पढ़ेगा। चाहें तो आप सार्वजनिक रिव्यू भी दे सकते हैं।';
+
+  @override
+  String get rateLeaveReview => 'सार्वजनिक रिव्यू दें';
+
+  @override
+  String get ratingsTitle => 'रेटिंग';
+
+  @override
+  String get ratingsEmpty =>
+      'अभी कोई रेटिंग नहीं। हर विज़िट के बाद ग्राहकों से पूछा जाता है।';
+
+  @override
+  String ratingsSummary(String average, int count, int low) {
+    return 'औसत $average · $count रेटिंग · $low देखने लायक';
+  }
+
+  @override
+  String get ratingsAverage => 'औसत';
+
+  @override
+  String get ratingsCount => 'रेटिंग';
+
+  @override
+  String get ratingsLow => '3 या कम स्टार';
+
+  @override
+  String get ratingsPeriod =>
+      'पिछले 90 दिन। रेटिंग देने वाले हर ग्राहक को आपका सार्वजनिक रिव्यू लिंक दिखता है, चाहे रेटिंग कुछ भी हो।';
+
+  @override
+  String get reviewLinkTitle => 'सार्वजनिक रिव्यू लिंक';
+
+  @override
+  String get reviewLinkNote =>
+      'आमतौर पर आपका Google रिव्यू लिंक। रेटिंग के बाद हर ग्राहक को दिखेगा - खुश हो या नहीं। कोई लिंक न देना हो तो खाली छोड़ें।';
+
+  @override
+  String get reviewLinkField => 'लिंक (https://...)';
+
+  @override
+  String get reviewLinkSaved => 'रिव्यू लिंक सेव हुआ।';
+
+  @override
+  String get reviewLinkBad => 'यह https:// लिंक नहीं लगता।';
+
+  @override
+  String get reviewLinkUnset => 'सेट नहीं';
+
+  @override
+  String get rulesReferralCap => 'हर रेफ़र करने वाले के महीने के इनाम';
+
+  @override
+  String get rulesReferralCapNone => 'कोई सीमा नहीं';
+
+  @override
+  String rulesReferralCapValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count इनाम',
+      one: '1 इनाम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addOnPickService =>
+      'कम से कम एक सेवा चुनें, वरना यह ऐड-ऑन कोई बुक नहीं कर पाएगा।';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -5071,4 +5196,129 @@ class AppL10nHiLatn extends AppL10nHi {
 
   @override
   String get dashInsightsEmpty => 'Is period mein abhi kuch poora nahin hua.';
+
+  @override
+  String get addOnGoesWith => 'Kiske saath';
+
+  @override
+  String get addOnGoesWithHint =>
+      'Sirf un services ke saath dikhega jin par aap tick karein.';
+
+  @override
+  String get rateTitle => 'Aapki visit kaisi rahi?';
+
+  @override
+  String get rateBody => 'Rating dene ke liye star par tap karein.';
+
+  @override
+  String rateWith(String name) {
+    return '$name ke saath';
+  }
+
+  @override
+  String rateStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count star',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratePrivate => 'Aapki rating sirf salon tak jaati hai.';
+
+  @override
+  String get rateWhatWrong => 'Kya behtar ho sakta tha? (optional)';
+
+  @override
+  String get rateComment => 'Kuch aur kehna hai? (optional)';
+
+  @override
+  String get rateSend => 'Rating bhejein';
+
+  @override
+  String get rateFailed => 'Rating nahi bheji ja saki. Phir se koshish karein.';
+
+  @override
+  String get rateTooLate => 'Yeh visit ab rate karne ke liye bahut purani hai.';
+
+  @override
+  String get rateThanksTitle => 'Dhanyavaad';
+
+  @override
+  String get rateThanksBody => 'Salon aapki baat padhega.';
+
+  @override
+  String get rateThanksAskReview =>
+      'Salon aapki baat padhega. Chahein to aap public review bhi de sakte hain.';
+
+  @override
+  String get rateLeaveReview => 'Public review dein';
+
+  @override
+  String get ratingsTitle => 'Rating';
+
+  @override
+  String get ratingsEmpty =>
+      'Abhi koi rating nahi. Har visit ke baad customers se poochha jaata hai.';
+
+  @override
+  String ratingsSummary(String average, int count, int low) {
+    return 'Average $average · $count rating · $low dekhne laayak';
+  }
+
+  @override
+  String get ratingsAverage => 'Average';
+
+  @override
+  String get ratingsCount => 'Rating';
+
+  @override
+  String get ratingsLow => '3 ya kam star';
+
+  @override
+  String get ratingsPeriod =>
+      'Pichhle 90 din. Rating dene wale har customer ko aapka public review link dikhta hai, chahe rating kuch bhi ho.';
+
+  @override
+  String get reviewLinkTitle => 'Public review link';
+
+  @override
+  String get reviewLinkNote =>
+      'Aam taur par aapka Google review link. Rating ke baad har customer ko dikhega - khush ho ya nahi. Koi link na dena ho to khaali chhodein.';
+
+  @override
+  String get reviewLinkField => 'Link (https://...)';
+
+  @override
+  String get reviewLinkSaved => 'Review link save hua.';
+
+  @override
+  String get reviewLinkBad => 'Yeh https:// link nahi lagta.';
+
+  @override
+  String get reviewLinkUnset => 'Set nahi';
+
+  @override
+  String get rulesReferralCap => 'Har refer karne wale ke mahine ke inaam';
+
+  @override
+  String get rulesReferralCapNone => 'Koi seema nahi';
+
+  @override
+  String rulesReferralCapValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inaam',
+      one: '1 inaam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addOnPickService =>
+      'Kam se kam ek service chunein, warna yeh add-on koi book nahi kar payega.';
 }

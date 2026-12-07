@@ -1956,5 +1956,72 @@
       }
     }
   },
-  "dashInsightsEmpty": "Nothing completed in this period yet."
+  "dashInsightsEmpty": "Nothing completed in this period yet.",
+  "addOnGoesWith": "Goes with",
+  "addOnGoesWithHint": "Offered with the services you tick, and only those.",
+  "rateTitle": "How was your visit?",
+  "rateBody": "Tap a star to rate it.",
+  "rateWith": "with {name}",
+  "@rateWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rateStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@rateStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratePrivate": "Your rating goes only to the salon.",
+  "rateWhatWrong": "What could have been better? (optional)",
+  "rateComment": "Anything to add? (optional)",
+  "rateSend": "Send rating",
+  "rateFailed": "Could not send your rating. Please try again.",
+  "rateTooLate": "This visit is too old to rate now.",
+  "rateThanksTitle": "Thank you",
+  "rateThanksBody": "The salon will read what you said.",
+  "rateThanksAskReview": "The salon will read what you said. If you like, you can also leave a public review.",
+  "rateLeaveReview": "Leave a public review",
+  "ratingsTitle": "Ratings",
+  "ratingsEmpty": "No ratings yet. Customers are asked after each visit.",
+  "ratingsSummary": "{average} average · {count} ratings · {low} need a look",
+  "@ratingsSummary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingsAverage": "Average",
+  "ratingsCount": "Ratings",
+  "ratingsLow": "3 stars or fewer",
+  "ratingsPeriod": "Last 90 days. Every customer who rates is offered your public review link, whatever they gave.",
+  "reviewLinkTitle": "Public review link",
+  "reviewLinkNote": "Your Google review link, usually. It is offered to every customer after they rate - happy or not. Leave it empty to offer none.",
+  "reviewLinkField": "Link (https://...)",
+  "reviewLinkSaved": "Review link saved.",
+  "reviewLinkBad": "That does not look like an https:// link.",
+  "reviewLinkUnset": "Not set",
+  "rulesReferralCap": "Rewards per referrer a month",
+  "rulesReferralCapNone": "No limit",
+  "rulesReferralCapValue": "{count, plural, =1{1 reward} other{{count} rewards}}",
+  "@rulesReferralCapValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addOnPickService": "Tick at least one service, or no one can book this add-on."
 }

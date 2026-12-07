@@ -870,9 +870,17 @@ is *review gating*: Google's review policy forbids selectively soliciting positi
 India's standard for online consumer reviews (BIS IS 19000:2022) asks that reviews not be solicited
 selectively. A salon caught gating can have its reviews removed. So the private note to the owner is **in addition to**, never **instead of**, the public
 link.
-**AC:** [ ] rating captured post-visit · [ ] the public review link is offered to every rater,
-whatever the rating · [ ] a low rating also alerts the owner privately · [ ] never auto-posts on
+**AC:** [x] rating captured post-visit · [x] the public review link is offered to every rater,
+whatever the rating · [x] a low rating also alerts the owner privately · [x] never auto-posts on
 the customer's behalf.
+
+*Built 7 Dec 2026 (0128), on every plan - a salon's reputation is not an upsell.* The ask goes out
+once per visit (a constraint), an hour to a day after it, 10 am-9 pm salon time, as marketing (so
+only with the offers consent); everyone else sees the same question on their home screen for 14
+days. Ratings of 3 or fewer reach the owner and managers by push. Only the customer rates their own
+visit, once, within 30 days. The comment is the customer's words: erasure removes it, and the
+copy-of-my-data export includes it. Gate: `ratings_test.sql`; negative control: a review link
+offered only to happy customers.
 
 ### 10.7 Staff/barber app + commission (Tier 2)
 
@@ -1214,7 +1222,8 @@ branded offline.
 logs; push/WhatsApp delivery and **ack** rates; job queue depth and dead-letter alerts.
 
 **Rate limiting & abuse:** OTP limits (phone + IP + device); **salon-code lookup limits**;
-referral caps; wallet-adjustment audit.
+referral caps (built 0128: `reward_rule.referrer_monthly_cap`, default 10 a month, 0 = none;
+decided when the friend claims, so nothing promised is taken back); wallet-adjustment audit.
 
 **Backups & recovery:** Supabase PITR; **a documented and rehearsed restore procedure**; R2
 versioning.

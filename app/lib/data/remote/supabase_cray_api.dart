@@ -15,6 +15,7 @@ import '../../domain/dashboard/growth.dart';
 import '../../domain/join/cray_api.dart';
 import '../../domain/notifications/push_api.dart';
 import '../../domain/privacy/privacy.dart';
+import '../../domain/ratings/ratings.dart';
 import '../../domain/referral/referral.dart';
 import '../../domain/salon/salon_account.dart';
 import '../../domain/records/records.dart';
@@ -34,7 +35,7 @@ import '../../domain/wallet/wallet.dart';
 class SupabaseCrayApi
     implements CrayApi, SalonReads, SalonWrites, SalonBookings, PrivacyApi, WalletApi,
         PushApi, ReferralApi, DashboardApi, VisitApi, SalonAccountApi, CustomerApi,
-        SalonHoursApi, StaffLoginsApi, SessionApi, AppConfigApi, BannersApi, GrowthApi {
+        SalonHoursApi, StaffLoginsApi, SessionApi, AppConfigApi, BannersApi, GrowthApi, RatingApi {
   SupabaseCrayApi(this._client);
 
   final SupabaseClient _client;
@@ -285,7 +286,9 @@ class SupabaseCrayApi
     final rows = await _rows(
       () => _client
           .from('add_ons')
-          .select('id,name,price_paise,extra_duration_minutes,active')
+          // The services each add-on goes with: service_addons (0007), the same
+          // links create_booking checks (0045).
+          .select('id,name,price_paise,extra_duration_minutes,active,service_addons(service_id)')
           .order('active', ascending: false)
           .order('name'),
     );
@@ -296,6 +299,10 @@ class SupabaseCrayApi
               pricePaise: _int(r['price_paise']),
               extraDurationMinutes: _int(r['extra_duration_minutes']),
               active: r['active'] as bool? ?? true,
+              serviceIds: [
+                for (final l in (r['service_addons'] as List? ?? const []))
+                  if (_asMap(l)?['service_id'] case final String s) s,
+              ],
             ))
         .toList();
   }
@@ -635,13 +642,40 @@ class SupabaseCrayApi
     required int pricePaise,
     required int extraDurationMinutes,
     required bool active,
-  }) =>
-      _save('add_ons', id, {
-        'name': name,
-        'price_paise': pricePaise,
-        'extra_duration_minutes': extraDurationMinutes,
-        'active': active,
-      });
+    List<String>? serviceIds,
+  }) async {
+    final saved = await _save('add_ons', id, {
+      'name': name,
+      'price_paise': pricePaise,
+      'extra_duration_minutes': extraDurationMinutes,
+      'active': active,
+    });
+    // Which services it goes with, as a whole set (0128). Null leaves the
+    // links as they are.
+    if (serviceIds != null) {
+      try {
+        final body = _asMap(await _client.rpc<dynamic>('set_add_on_services', params: {
+              'p_add_on_id': saved,
+              'p_service_ids': serviceIds,
+            })) ??
+            const {};
+        if (body['ok'] != true) {
+          throw CrayApiException(
+            body['reason'] == 'salon_unavailable' ? CrayErrorKind.forbidden : CrayErrorKind.server,
+          );
+        }
+      } on PostgrestException catch (e) {
+        throw CrayApiException(
+          e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e),
+        );
+      } on CrayApiException {
+        rethrow;
+      } catch (_) {
+        throw const CrayApiException(CrayErrorKind.network);
+      }
+    }
+    return saved;
+  }
 
   @override
   Future<String> saveStaff({String? id, required String name, required bool active}) =>
@@ -1932,6 +1966,99 @@ class SupabaseCrayApi
       );
     } catch (_) {
       throw const CrayApiException(CrayErrorKind.network);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // RatingApi (0128). Private stars after a visit; the public review link is
+  // offered for every rating, never only the good ones.
+  // -------------------------------------------------------------------------
+
+  Never _ratingError(Object e) {
+    if (e is PostgrestException) {
+      throw CrayApiException(e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e));
+    }
+    throw const CrayApiException(CrayErrorKind.network);
+  }
+
+  @override
+  Future<RatingPrompt?> myRatingPrompt() async {
+    try {
+      final r = _asMap(await _client.rpc<dynamic>('my_rating_prompt'));
+      final id = r?['visit_id'] as String?;
+      if (r == null || id == null) return null;
+      return RatingPrompt(
+        visitId: id,
+        completedAt: _time(r['completed_at']),
+        services: r['services'] as String? ?? '',
+        staff: r['staff'] as String?,
+      );
+    } catch (e) {
+      _ratingError(e);
+    }
+  }
+
+  @override
+  Future<RatingResult> rateVisit(String visitId, int stars, String? comment) async {
+    try {
+      final body = _asMap(await _client.rpc<dynamic>('rate_visit', params: {
+            'p_visit_id': visitId,
+            'p_stars': stars,
+            'p_comment': comment,
+          })) ??
+          const {};
+      if (body['ok'] == true) {
+        return RatingResult(reviewUrl: body['review_url'] as String?);
+      }
+      return RatingResult(
+        refusal: switch (body['reason']) {
+          'stars' => RatingRefusal.stars,
+          'length' => RatingRefusal.length,
+          'too_late' => RatingRefusal.tooLate,
+          'already_rated' => RatingRefusal.alreadyRated,
+          _ => RatingRefusal.notFound,
+        },
+      );
+    } catch (e) {
+      _ratingError(e);
+    }
+  }
+
+  @override
+  Future<RatingSummary> ratingSummary({int days = 90}) async {
+    try {
+      final d = _asMap(await _client.rpc<dynamic>('rating_summary', params: {'p_days': days})) ??
+          const {};
+      final avg = d['average'];
+      return RatingSummary(
+        count: _int(d['count']),
+        average: avg is num ? avg.toDouble() : (avg is String ? double.tryParse(avg) : null),
+        low: _int(d['low']),
+        reviewUrl: d['review_url'] as String?,
+        recent: [
+          for (final raw in (d['recent'] as List? ?? const []))
+            if (_asMap(raw) case final r?)
+              RecentRating(
+                name: r['name'] as String? ?? '',
+                stars: _int(r['stars']),
+                comment: r['comment'] as String?,
+                at: _time(r['at']),
+              ),
+        ],
+      );
+    } catch (e) {
+      _ratingError(e);
+    }
+  }
+
+  @override
+  Future<String?> setReviewUrl(String? url) async {
+    try {
+      final body = _asMap(await _client.rpc<dynamic>('set_review_url', params: {'p_url': url})) ??
+          const {};
+      return body['ok'] == true ? null : (body['reason'] as String? ?? 'salon_unavailable');
+    } catch (e) {
+      _ratingError(e);
     }
   }
 

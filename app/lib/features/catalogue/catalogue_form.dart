@@ -12,12 +12,23 @@ class CatalogueDraft {
     required this.active,
     this.pricePaise = 0,
     this.minutes = 0,
+    this.serviceIds = const [],
   });
 
   final String name;
   final bool active;
   final int pricePaise;
   final int minutes;
+
+  /// For an add-on: the services it is offered with (service_addons).
+  final List<String> serviceIds;
+}
+
+/// A service an add-on may be tied to: id and name only.
+class ServiceChoice {
+  const ServiceChoice(this.id, this.name);
+  final String id;
+  final String name;
 }
 
 /// The add/edit sheet for a service, an add-on or a team member.
@@ -33,6 +44,7 @@ class CatalogueForm extends StatefulWidget {
     this.showPrice = true,
     this.showMinutes = true,
     this.minutesLabelIsExtra = false,
+    this.services = const [],
     super.key,
   });
 
@@ -44,6 +56,9 @@ class CatalogueForm extends StatefulWidget {
   /// Add-ons add time to a service rather than having their own duration.
   final bool minutesLabelIsExtra;
 
+  /// When not empty, the sheet offers "Goes with" chips (add-ons only).
+  final List<ServiceChoice> services;
+
   static Future<CatalogueDraft?> open(
     BuildContext context, {
     required String title,
@@ -51,6 +66,7 @@ class CatalogueForm extends StatefulWidget {
     bool showPrice = true,
     bool showMinutes = true,
     bool minutesLabelIsExtra = false,
+    List<ServiceChoice> services = const [],
   }) {
     return showModalBottomSheet<CatalogueDraft>(
       context: context,
@@ -61,6 +77,7 @@ class CatalogueForm extends StatefulWidget {
         showPrice: showPrice,
         showMinutes: showMinutes,
         minutesLabelIsExtra: minutesLabelIsExtra,
+        services: services,
       ),
     );
   }
@@ -74,6 +91,7 @@ class _CatalogueFormState extends State<CatalogueForm> {
   late final TextEditingController _price;
   late final TextEditingController _minutes;
   late bool _active;
+  late final Set<String> _serviceIds;
   String? _error;
 
   @override
@@ -87,6 +105,9 @@ class _CatalogueFormState extends State<CatalogueForm> {
       text: widget.draft.minutes == 0 ? '' : widget.draft.minutes.toString(),
     );
     _active = widget.draft.active;
+    // A service that has since been removed is dropped quietly.
+    final known = {for (final s in widget.services) s.id};
+    _serviceIds = {...widget.draft.serviceIds.where(known.contains)};
   }
 
   @override
@@ -145,8 +166,21 @@ class _CatalogueFormState extends State<CatalogueForm> {
       minutes = parsed;
     }
 
+    // An add-on linked to no service can never be booked (0045): say so here
+    // rather than let the owner find out from a customer.
+    if (widget.services.isNotEmpty && _serviceIds.isEmpty) {
+      setState(() => _error = l10n.addOnPickService);
+      return;
+    }
+
     Navigator.of(context).pop(
-      CatalogueDraft(name: name, active: _active, pricePaise: paise, minutes: minutes),
+      CatalogueDraft(
+        name: name,
+        active: _active,
+        pricePaise: paise,
+        minutes: minutes,
+        serviceIds: _serviceIds.toList(),
+      ),
     );
   }
 
@@ -195,6 +229,30 @@ class _CatalogueFormState extends State<CatalogueForm> {
                       ? l10n.fieldExtraMinutes
                       : l10n.fieldDuration,
                 ),
+              ),
+            ],
+            if (widget.services.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(l10n.addOnGoesWith, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                l10n.addOnGoesWithHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in widget.services)
+                    FilterChip(
+                      label: Text(s.name),
+                      selected: _serviceIds.contains(s.id),
+                      onSelected: (on) => setState(
+                        () => on ? _serviceIds.add(s.id) : _serviceIds.remove(s.id),
+                      ),
+                    ),
+                ],
               ),
             ],
             const SizedBox(height: 8),

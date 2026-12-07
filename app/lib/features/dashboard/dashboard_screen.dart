@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../join/join_controller.dart';
 import '../salon/salon_account.dart';
 import 'growth_widgets.dart';
+import '../ratings/rating_widgets.dart';
 
 final dashboardApiProvider = Provider<DashboardApi?>((ref) {
   final api = ref.watch(crayApiProvider);
@@ -51,6 +52,7 @@ class DashboardScreen extends ConsumerWidget {
             onRefresh: () async {
               ref.invalidate(dashboardProvider);
               ref.invalidate(dueCustomersProvider);
+              ref.invalidate(ratingSummaryProvider);
             },
             child: _Body(
               value,
@@ -125,6 +127,9 @@ class _Body extends StatelessWidget {
         // Who is due (0127): every plan. Hidden when there is nothing to load.
         const SizedBox(height: 16),
         const DueCard(),
+        // What customers said (0128): private stars, low ones to the owner.
+        const SizedBox(height: 8),
+        const RatingsCard(),
 
         const SizedBox(height: 24),
         Text(l10n.dashThisMonth, style: text.titleMedium),

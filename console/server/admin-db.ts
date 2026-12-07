@@ -674,6 +674,8 @@ export type SalonRules = {
   loyalty_rule: unknown;
   default_reminder_cycle_days: number;
   cancellation_policy: string | null;
+  /** The public review link offered to EVERY customer who rates (0128). */
+  review_url: string | null;
 };
 
 export async function listServices(salonId: string): Promise<ServiceRow[]> {
@@ -704,7 +706,7 @@ export async function getRules(salonId: string): Promise<SalonRules | null> {
   const sql = client();
   const [row] = await sql<SalonRules[]>`
     select wallet_rule, reward_rule, loyalty_rule,
-           default_reminder_cycle_days, cancellation_policy
+           default_reminder_cycle_days, cancellation_policy, review_url
       from public.salons where id = ${salonId}::uuid`;
   return row ?? null;
 }
@@ -845,6 +847,15 @@ export async function setSalonRules(
   await sql`
     select app_admin.set_salon_rules(
       ${actorAdminId}::uuid, ${salonId}::uuid, ${sql.json(rules)}::jsonb)`;
+}
+
+/**
+ * The salon's public review link (0128): https only, audited. Offered to every
+ * customer after they rate - one star or five - so there is no review gating.
+ */
+export async function setReviewUrl(actorAdminId: string, salonId: string, url: string | null) {
+  const sql = client();
+  await sql`select app_admin.set_review_url(${actorAdminId}::uuid, ${salonId}::uuid, ${url})`;
 }
 
 /** RULES 6.5 in spirit: generating a salon's public-facing artifact is attributable. */

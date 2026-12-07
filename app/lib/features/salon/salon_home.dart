@@ -36,6 +36,7 @@ import '../banners/banners_screen.dart' show BannerCarousel;
 import '../booking/kind_label.dart';
 import 'live_refresh.dart';
 import 'salon_account.dart';
+import '../ratings/rating_widgets.dart';
 
 /// Injected so the offer can be tested without a launcher, and so iOS gets the
 /// same code path with a different answer (`RULES.md` 15b).
@@ -373,6 +374,9 @@ class _SalonHomeState extends ConsumerState<SalonHome> {
                   ],
                   // Through the birthday month: what to claim at the counter.
                   if (config.on('birthday')) const _BirthdayCard(),
+                  // After a visit: private stars, then the public review
+                  // link for everyone who rates (0128, never gated).
+                  const RatingCard(),
                   if (_confirmation != null) ...[
                     Text(_confirmation!, style: text.bodySmall),
                     const SizedBox(height: 12),

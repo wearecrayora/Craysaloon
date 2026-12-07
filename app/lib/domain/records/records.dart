@@ -32,6 +32,7 @@ class AddOn {
     required this.pricePaise,
     required this.extraDurationMinutes,
     required this.active,
+    this.serviceIds = const [],
   });
 
   final String id;
@@ -39,6 +40,13 @@ class AddOn {
   final int pricePaise;
   final int extraDurationMinutes;
   final bool active;
+
+  /// The services it is offered with (service_addons, 0007). Booking accepts
+  /// it with no other service (0045), so the app offers it with no other.
+  final List<String> serviceIds;
+
+  /// Whether to offer it beside [serviceId]. Never pre-selected (RULES 9).
+  bool fits(String serviceId) => serviceIds.contains(serviceId);
 }
 
 class StaffMember {
@@ -155,6 +163,7 @@ abstract interface class SalonWrites {
     required int pricePaise,
     required int extraDurationMinutes,
     required bool active,
+    List<String>? serviceIds,
   });
 
   Future<String> saveStaff({String? id, required String name, required bool active});
