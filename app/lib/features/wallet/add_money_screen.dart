@@ -150,17 +150,23 @@ class _AddMoneyScreenState extends ConsumerState<AddMoneyScreen> {
               style: Theme.of(context).textTheme.labelLarge,
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final pack in _packs)
-                  ChoiceChip(
-                    selected: _amountPaise == pack,
-                    onSelected: (_) => _choose(pack),
-                    label: Text(rupees(pack)),
-                  ),
-              ],
+            // Four equal segments on one line: as chips they wrapped three
+            // and one on a 360dp phone (the alignment pass). None is selected
+            // while a typed amount is not one of them.
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                segments: [
+                  for (final pack in _packs)
+                    ButtonSegment(value: pack, label: Text(rupees(pack), maxLines: 1)),
+                ],
+                selected: {if (_packs.contains(_amountPaise)) _amountPaise},
+                emptySelectionAllowed: true,
+                showSelectedIcon: false,
+                onSelectionChanged: (s) {
+                  if (s.isNotEmpty) _choose(s.first);
+                },
+              ),
             ),
             const SizedBox(height: 16),
             TextField(

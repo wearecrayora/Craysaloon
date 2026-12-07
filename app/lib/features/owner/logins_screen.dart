@@ -72,7 +72,12 @@ class LoginsScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             switch (logins) {
               AsyncData(:final value) => Column(
-                children: [for (final l in value) _LoginTile(login: l)],
+                children: [
+                  for (final (i, l) in value.indexed) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    _LoginTile(login: l),
+                  ],
+                ],
               ),
               AsyncValue(hasError: true) => LoadFailed(
                 inline: true,

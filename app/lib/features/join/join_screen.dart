@@ -635,10 +635,22 @@ class _PhoneStepState extends ConsumerState<_PhoneStep> {
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.go,
       autofillHints: const [AutofillHints.telephoneNumberNational],
+      // "+91" always shows, beside the icon: as prefixText it was invisible
+      // until focus yet still took its width, so the hint floated mid-field
+      // (the alignment pass) - and seeing +91 is what stops people typing it.
       decoration: InputDecoration(
         hintText: l10n.phoneHint,
-        prefixIcon: const Icon(Icons.smartphone_outlined),
-        prefixText: '+91 ',
+        prefixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.smartphone_outlined),
+              const SizedBox(width: 8),
+              ExcludeSemantics(child: Text('+91', style: text.bodyLarge)),
+            ],
+          ),
+        ),
       ),
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,

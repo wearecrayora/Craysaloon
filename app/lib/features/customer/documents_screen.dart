@@ -37,13 +37,9 @@ class DocumentsScreen extends ConsumerWidget {
             Text(l10n.docsTitle, style: text.headlineMedium),
             const SizedBox(height: 12),
             switch (docs) {
-              AsyncData(:final value) when value.isEmpty => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SpotArt(Spot.receipts),
-                  const SizedBox(height: 12),
-                  Text(l10n.docsEmpty, style: text.bodyLarge),
-                ],
+              AsyncData(:final value) when value.isEmpty => EmptyState(
+                spot: Spot.receipts,
+                message: l10n.docsEmpty,
               ),
               AsyncData(:final value) => Column(
                 children: [

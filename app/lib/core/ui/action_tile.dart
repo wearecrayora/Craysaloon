@@ -119,17 +119,31 @@ class _Badge extends StatelessWidget {
 /// A grid of [ActionTile]s, four across - the shortest reach to every option on
 /// a phone held in one hand. Shrinks to three on a narrow screen or very large
 /// text, so a label never has to squeeze.
+///
+/// Between 300 and 340dp (most 360dp phones, after the page margins) it picks
+/// whichever of three or four leaves no tile alone on its last row: four tiles
+/// three across stranded the fourth (the alignment pass, 7 Dec 2026). A label
+/// there may take its second line, which [ActionTile] allows.
 class ActionGrid extends StatelessWidget {
   const ActionGrid({required this.tiles, super.key});
 
   final List<ActionTile> tiles;
+
+  /// How many tiles go across, for [width] and a text scale of [scale].
+  static int columnsFor(double width, double scale, int count) {
+    if (scale > 1.3 || width < 300) return 3;
+    if (width >= 340) return 4;
+    final strandsAtThree = count % 3 != 0;
+    final evenAtFour = count <= 4 || count % 4 == 0;
+    return strandsAtThree && evenAtFour ? 4 : 3;
+  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
-        final across = constraints.maxWidth < 340 || scale > 1.3 ? 3 : 4;
+        final across = columnsFor(constraints.maxWidth, scale, tiles.length);
         final width = (constraints.maxWidth - 8 * (across - 1)) / across;
         return Wrap(
           spacing: 8,

@@ -42,11 +42,8 @@ class AttentionScreen extends ConsumerWidget {
           data: (rows) {
             if (rows.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.all(16),
                 children: [
-                  const SpotArt(Spot.allClear),
-                  const SizedBox(height: 12),
-                  Text(l10n.attentionEmpty),
+                  EmptyState(spot: Spot.allClear, message: l10n.attentionEmpty),
                 ],
               );
             }

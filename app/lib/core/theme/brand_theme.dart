@@ -330,6 +330,30 @@ ThemeData brandTheme(BrandTokens t) {
         borderRadius: BorderRadius.circular(t.radiusChip),
       ),
     ),
+    // Segments read as the chips do: the chosen one in the soft container
+    // colour with its computed ink, the rest on the card surface.
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? t.primaryContainer
+              : t.glassCard,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? t.onPrimaryContainer
+              // Not the raw brand colour (the M3 default): on a pale brand it
+              // fell to 1.5:1 (the screen sweep caught it).
+              : t.textPrimary,
+        ),
+        side: WidgetStatePropertyAll(BorderSide(color: t.border)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.radiusChip)),
+        ),
+        textStyle: WidgetStatePropertyAll(body(15).copyWith(fontWeight: FontWeight.w600)),
+      ),
+    ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)

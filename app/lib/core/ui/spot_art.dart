@@ -59,3 +59,61 @@ class SpotArt extends StatelessWidget {
     );
   }
 }
+
+/// Every empty state in one shape: the art centred, the words centred under
+/// it, and the action that fills the page, if there is one, under them.
+///
+/// Before the alignment pass (7 Dec 2026) the day centred its art while the
+/// bookings, bills, customers and "needs attention" pages pinned theirs to
+/// the left with the words flush left beside an empty right half - the same
+/// moment drawn four ways.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    required this.message,
+    this.spot,
+    this.title,
+    this.action,
+    this.top = 32,
+    super.key,
+  });
+
+  final Spot? spot;
+  final String? title;
+  final String message;
+  final Widget? action;
+
+  /// Space above the art, under whatever heads the page.
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+      child: Center(
+        child: ConstrainedBox(
+          // A line a reader can follow, even on a tablet.
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (spot != null) ...[
+                SpotArt(spot!, alignment: Alignment.center),
+                const SizedBox(height: 16),
+              ],
+              if (title != null) ...[
+                Text(title!, style: text.titleLarge, textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+              ],
+              Text(message, style: text.bodyLarge, textAlign: TextAlign.center),
+              if (action != null) ...[
+                const SizedBox(height: 20),
+                action!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

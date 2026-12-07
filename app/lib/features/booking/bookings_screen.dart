@@ -209,9 +209,12 @@ class _Filters extends StatelessWidget {
       BookingFilter.cancelled => l10n.bookingsCancelled,
     };
     // One row that scrolls sideways, as the food apps' filter chips do: the
-    // list starts right under it instead of three rows down.
+    // list starts right under it instead of three rows down. It runs out to
+    // the screen's edge, not the page margin: cut at the margin, the last chip
+    // looked broken rather than scrollable (the alignment pass).
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       child: Row(
         children: [
           for (final (i, f) in BookingFilter.values.indexed) ...[
@@ -524,29 +527,18 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SpotArt(Spot.calendar),
-          const SizedBox(height: 12),
-          Text(
-            switch (filter) {
-              BookingFilter.cancelled => l10n.bookingsNoneCancelled,
-              BookingFilter.done => l10n.bookingsNoneDone,
-              _ => l10n.bookingsNone,
-            },
-            style: text.bodyLarge,
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: () => context.go('/book'),
-            icon: const Icon(Icons.event_available_outlined),
-            label: Text(l10n.homeBookNow),
-          ),
-        ],
+    return EmptyState(
+      spot: Spot.calendar,
+      top: 16,
+      message: switch (filter) {
+        BookingFilter.cancelled => l10n.bookingsNoneCancelled,
+        BookingFilter.done => l10n.bookingsNoneDone,
+        _ => l10n.bookingsNone,
+      },
+      action: FilledButton.icon(
+        onPressed: () => context.go('/book'),
+        icon: const Icon(Icons.event_available_outlined),
+        label: Text(l10n.homeBookNow),
       ),
     );
   }

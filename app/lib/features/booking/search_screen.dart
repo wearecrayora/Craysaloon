@@ -141,14 +141,8 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.all(32),
-      children: [
-        const SpotArt(Spot.search),
-        const SizedBox(height: 16),
-        Text(text, style: style.bodyLarge),
-      ],
+      children: [EmptyState(spot: Spot.search, message: text)],
     );
   }
 }

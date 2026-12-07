@@ -211,15 +211,26 @@ class _ReadOnlyPage extends StatelessWidget {
   }
 }
 
+/// Label and value on one line, the value ending on the right edge.
+///
+/// The value takes its own width, up to 60% of the row, and the label the
+/// rest: two equal halves wrapped "To the customer who invites" onto two lines
+/// beside a three-character "₹100". [_Field.stacked] puts the value under the
+/// label, for text that is long by nature - an address, an email - which a
+/// half-width column broke mid-word ("hello@studionine.ex / ample").
 class _Field extends StatelessWidget {
-  const _Field(this.label, this.value);
+  const _Field(this.label, this.value) : stacked = false;
+
+  const _Field.stacked(this.label, this.value) : stacked = true;
 
   final String label;
   final String value;
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final valueStyle = text.titleMedium?.copyWith(fontFeatures: moneyFeatures);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -227,20 +238,28 @@ class _Field extends StatelessWidget {
           bottom: BorderSide(color: Theme.of(context).dividerColor),
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(label, style: text.bodyMedium)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: text.titleMedium?.copyWith(fontFeatures: moneyFeatures),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: text.bodyMedium),
+                const SizedBox(height: 4),
+                Text(value, style: valueStyle),
+              ],
+            )
+          : LayoutBuilder(
+              builder: (context, box) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(label, style: text.bodyMedium)),
+                  const SizedBox(width: 16),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                    child: Text(value, textAlign: TextAlign.end, style: valueStyle),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -572,14 +591,14 @@ class ProfileScreen extends StatelessWidget {
                 child: SalonMark(size: 56),
               ),
             ),
-            _Field(l10n.meName, p.displayName),
+            _Field.stacked(l10n.meName, p.displayName),
             if ((p.legalName ?? '').isNotEmpty)
-              _Field(l10n.profileLegalName, p.legalName!),
+              _Field.stacked(l10n.profileLegalName, p.legalName!),
             if ((p.address ?? '').isNotEmpty)
-              _Field(l10n.profileAddress, p.address!),
-            if ((p.phone ?? '').isNotEmpty) _Field(l10n.mePhone, p.phone!),
-            if ((p.email ?? '').isNotEmpty) _Field(l10n.profileEmail, p.email!),
-            _Field(
+              _Field.stacked(l10n.profileAddress, p.address!),
+            if ((p.phone ?? '').isNotEmpty) _Field.stacked(l10n.mePhone, p.phone!),
+            if ((p.email ?? '').isNotEmpty) _Field.stacked(l10n.profileEmail, p.email!),
+            _Field.stacked(
               'GSTIN',
               p.gstNumber == null
                   ? l10n.profileNoGst
@@ -587,7 +606,7 @@ class ProfileScreen extends StatelessWidget {
                   ? p.gstNumber!
                   : '${p.gstNumber} · ${_percent(p.gstRateBp!)}',
             ),
-            if (privacy.isNotEmpty) _Field(l10n.profilePrivacyContact, privacy),
+            if (privacy.isNotEmpty) _Field.stacked(l10n.profilePrivacyContact, privacy),
           ],
         );
       },

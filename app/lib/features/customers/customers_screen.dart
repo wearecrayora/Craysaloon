@@ -105,17 +105,14 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
     if (state.customers.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.all(16),
         children: [
-          if (!state.fromCache || state.search.isNotEmpty) ...[
-            SpotArt(state.search.isEmpty ? Spot.qr : Spot.search),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            state.search.isEmpty
+          EmptyState(
+            spot: !state.fromCache || state.search.isNotEmpty
+                ? (state.search.isEmpty ? Spot.qr : Spot.search)
+                : null,
+            message: state.search.isEmpty
                 ? (state.fromCache ? l10n.cachedNeverLoaded : l10n.customersEmpty)
                 : l10n.customersNoMatch,
-            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       );

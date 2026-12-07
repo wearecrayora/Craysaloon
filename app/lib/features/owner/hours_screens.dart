@@ -498,7 +498,7 @@ class _StaffHoursScreenState extends ConsumerState<StaffHoursScreen> {
                         ),
                         if (week[d]!.working)
                           Wrap(
-                            spacing: 4,
+                            spacing: 12,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               _TimeButton(
@@ -532,7 +532,15 @@ class _TimeButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  // No side padding: the time starts on the same line as the day's name above
+  // it, not 12dp in (the alignment pass). The tap target stays 48dp tall.
   @override
-  Widget build(BuildContext context) =>
-      TextButton(onPressed: onTap, child: Text(label));
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(48, 48),
+    ),
+    child: Text(label),
+  );
 }
