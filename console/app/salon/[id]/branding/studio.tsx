@@ -79,7 +79,7 @@ export function Studio({
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: 24 }}>
+    <div className="studio-grid">
       <div>
         <LogoCard
           salonId={salonId}

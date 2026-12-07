@@ -203,7 +203,7 @@ function signinView() {
       ${problem}
       <form data-form="phone" class="fields one">
         <div class="f full"><label for="phone">Mobile number</label>
-          <div class="prefix"><span>+91</span><input id="phone" name="phone" inputmode="numeric" autocomplete="tel-national"
+          <div class="prefix"><span>+91</span><input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel-national"
                value="${esc(S.phone)}" required></div></div>
         <button class="btn accent" ${S.busy ? 'disabled' : ''}>Send code</button>
         <button class="linkbtn" type="button" data-act="back-code">Use a different salon code</button>
@@ -616,9 +616,9 @@ function teamView() {
         <p class="sub">A login is added only for a number its owner has with them: we text them a code, and they read it out to you.</p>
         ${a.problem ? `<div class="alert err">${esc(a.problem)}</div>` : ''}
         <div class="fields">
-          <div class="f"><label for="add-name">Name</label><input id="add-name" name="name" maxlength="80" value="${esc(a.name)}" required></div>
+          <div class="f"><label for="add-name">Name</label><input type="text" id="add-name" name="name" autocomplete="off" maxlength="80" value="${esc(a.name)}" required></div>
           <div class="f"><label for="add-phone">Their mobile number</label>
-            <div class="prefix"><span>+91</span><input id="add-phone" name="phone" inputmode="numeric" value="${esc(a.phone)}" required></div></div>
+            <div class="prefix"><span>+91</span><input type="tel" id="add-phone" name="phone" inputmode="numeric" autocomplete="off" value="${esc(a.phone)}" required></div></div>
           <div class="f full"><span class="lbl">Role</span><div class="seg">
             <label><input type="radio" name="role" value="staff" ${a.role !== 'manager' ? 'checked' : ''}><span>Stylist - sees the day, starts and finishes services</span></label>
             <label><input type="radio" name="role" value="manager" ${a.role === 'manager' ? 'checked' : ''}><span>Manager - runs the day, the menu and the team</span></label>

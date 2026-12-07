@@ -14,6 +14,11 @@ body.apply { background: var(--paper); }
 @media (max-width: 900px) { .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 .shell > * { min-width: 0; }
 .apply .brand span { white-space: nowrap; }
+/* A long salon name in the panel's header shortens with an ellipsis; it used
+   to run under "Sign out", which then wrapped onto two lines over it. */
+.apply .top .brand { min-width: 0; }
+.apply .top .brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.apply .top .help { flex-shrink: 0; white-space: nowrap; margin-left: auto; }
 @media (max-width: 600px) {
   .shell { padding: 12px 14px 64px; }
   .apply .top .help { font-size: 13px; }
@@ -21,7 +26,9 @@ body.apply { background: var(--paper); }
   .saved { min-width: 0; margin-left: 10px; }
   .saved span { display: none; }
 }
-@media (max-width: 380px) { .apply .top .help { display: none; } }
+/* The email link gives way on a very narrow phone; "Sign out" never does. */
+@media (max-width: 380px) { .apply .top .help:not(:has(button)) { display: none; } }
+@media (max-width: 420px) { .code-box { font-size: 22px; padding: 14px 18px; letter-spacing: .04em; } }
 
 /* --- tracker --- */
 .tracker { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 22px 18px; }
@@ -131,16 +138,24 @@ input::placeholder { color: #a2a6b3; }
 .chip:hover { border-color: var(--ink); color: var(--ink); }
 .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .hours { display: grid; gap: 8px; }
-.day { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 14px; }
+.day { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 14px; }
 .day .times { display: flex; gap: 10px; align-items: center; }
-.day .times input { min-height: 44px; max-width: 150px; }
+.day .times input { min-height: 44px; max-width: 150px; flex: 1 1 0; min-width: 0; }
 .day.closed .times { color: var(--ink-3); font-weight: 600; font-size: 14px; }
 .switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
-.switch input { appearance: none; width: 40px; height: 24px; border-radius: 999px; background: var(--rule-2); position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+.switch input { flex-shrink: 0; appearance: none; width: 40px; height: 24px; border-radius: 999px; background: var(--rule-2); position: relative; cursor: pointer; transition: background .15s; margin: 0; }
 .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 .switch input:checked { background: var(--accent); }
 .switch input:checked::after { transform: translateX(16px); }
-@media (max-width: 560px) { .day { grid-template-columns: 1fr; } .day .times input { max-width: none; } }
+.day > * { min-width: 0; }
+@media (max-width: 560px) { .day { grid-template-columns: minmax(0, 1fr); } .day .times input { max-width: none; padding-left: 10px; padding-right: 8px; } }
+/* A 360dp phone: the clock glyph gives its room to the time ("10:00 A" was cut).
+   Tapping the field still opens the phone's own time picker. */
+@media (max-width: 380px) {
+  .day { padding: 10px; }
+  .day .times { gap: 6px; }
+  .day .times input::-webkit-calendar-picker-indicator { display: none; }
+}
 
 /* services */
 .menu-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
@@ -234,7 +249,7 @@ input::placeholder { color: #a2a6b3; }
 .done-card { text-align: center; padding: 48px 32px; }
 .done-art { display: block; width: 120px; height: 120px; margin: -12px auto 14px; filter: drop-shadow(0 14px 18px rgba(8, 20, 44, .16)); }
 .done-card .tick { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; margin: 0 auto 22px; font-size: 34px; }
-.code-box { display: inline-block; margin: 18px 0 8px; padding: 16px 26px; border-radius: 16px; background: var(--ink); color: #fff; font: 800 28px/1 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.code-box { display: inline-block; white-space: nowrap; max-width: 100%; margin: 18px 0 8px; padding: 16px 26px; border-radius: 16px; background: var(--ink); color: #fff; font: 800 28px/1 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 .next { text-align: left; max-width: 520px; margin: 28px auto 0; display: grid; gap: 12px; padding: 0; counter-reset: n; }
 .next li { list-style: none; counter-increment: n; display: grid; grid-template-columns: 32px 1fr; gap: 12px; color: var(--ink-2); }
 .next li::before { content: counter(n); width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; display: grid; place-items: center; font-size: 13px; }
