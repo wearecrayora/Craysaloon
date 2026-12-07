@@ -3,6 +3,7 @@ import 'package:craysalon/domain/join/cray_api.dart';
 import 'package:craysalon/domain/salon/staff_logins.dart';
 import 'package:craysalon/features/owner/logins_screen.dart';
 import 'package:craysalon/l10n/app_localizations.dart';
+import 'package:craysalon/core/ui/code_boxes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,7 +82,11 @@ void main() {
   }
 
   Future<void> typeCode(WidgetTester tester, String code) async {
-    await tester.enterText(find.widgetWithText(TextField, 'Their code'), code);
+    // The boxes are drawn; the one real field lies over them.
+    await tester.enterText(
+      find.descendant(of: find.byType(CodeBoxes), matching: find.byType(TextField)),
+      code,
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

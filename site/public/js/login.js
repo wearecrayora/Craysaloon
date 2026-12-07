@@ -9,6 +9,7 @@
 
 import { CONSOLE_URL, SUPPORT_EMAIL, TURNSTILE_SITE_KEY } from './config.js';
 import { api, getSession, setSession, esc, digits, cleanPhone, prettyPhone } from './session.js';
+import { codeBoxes } from './otp.js';
 
 const $ = (s) => document.querySelector(s);
 const MOBILE = /^[6-9][0-9]{9}$/;
@@ -67,7 +68,7 @@ function render() {
     body = `<h1>Enter the code</h1>
       <p class="sub">We sent a 6-digit code to <b>${esc(prettyPhone(S.phone))}</b>. <button class="linkbtn" type="button" data-change>Change number</button></p>
       <div class="otp-row">
-        ${field('otp', 'Code', `<div class="otp"><input type="text" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(S.code)}"></div>`, S.errors.otp)}
+        ${field('otp', 'Code', codeBoxes({ id: 'otp', label: '6-digit code', value: S.code }), S.errors.otp)}
         <button class="btn accent" type="button" data-verify ${S.busy ? 'disabled' : ''}>${S.busy ? '<span class="spin"></span> Checking' : 'Verify'}</button>
       </div>
       <p class="hint">Didn’t get it? <button class="linkbtn" type="button" id="resend" data-resend ${left ? 'disabled' : ''}>${left ? `Resend in ${left}s` : 'Send a new code'}</button></p>`;

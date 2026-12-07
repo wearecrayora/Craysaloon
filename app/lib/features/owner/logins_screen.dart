@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ui/load_failed.dart';
@@ -13,6 +12,7 @@ import '../../domain/join/cray_api.dart';
 import '../../domain/salon/staff_logins.dart';
 import '../../l10n/app_localizations.dart';
 import '../join/join_controller.dart';
+import '../../core/ui/code_boxes.dart';
 
 /// The owner's controls for who can sign in (0106). Null when the signed-in
 /// API offers none - a test, or a build without it - and the screen says less.
@@ -333,17 +333,12 @@ class _AddLoginSheetState extends State<_AddLoginSheet> {
               style: text.bodyMedium,
             ),
             const SizedBox(height: 12),
-            TextField(
+            CodeBoxes(
               controller: _code,
+              label: l10n.loginsCode,
               enabled: !_busy,
               autofocus: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(8),
-              ],
-              decoration: InputDecoration(labelText: l10n.loginsCode),
-              onSubmitted: (_) => _confirm(),
+              onComplete: (_) => _confirm(),
             ),
             const SizedBox(height: 8),
             Row(

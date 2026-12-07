@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,7 @@ import '../../core/platform/otp_autofill.dart';
 import '../../core/theme/cray_glass.dart';
 import '../../core/theme/motion.dart';
 import '../../core/ui/celebrate.dart';
+import '../../core/ui/code_boxes.dart';
 import '../../core/ui/glass.dart';
 import '../../core/ui/salon_mark.dart';
 import '../../core/ui/success_check.dart';
@@ -360,7 +360,8 @@ class _CodeStepState extends ConsumerState<_CodeStep> {
   Future<void> _scan() async {
     final code = await QrScanSheet.open(context);
     if (code == null || !mounted) return;
-    _controller.text = code.value;
+    // The boxes hold the six characters; the "CRAY-" is printed beside them.
+    _controller.text = code.value.replaceFirst('CRAY-', '');
     await ref.read(joinControllerProvider.notifier).submitCode(code.value);
   }
 
@@ -414,18 +415,16 @@ class _CodeStepState extends ConsumerState<_CodeStep> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              // One box per character, as the code is printed on the poster;
+              // uppercase as they type, and a pasted "CRAY-AB2C3D" just works.
+              CodeBoxes(
                 controller: _controller,
-                textCapitalization: TextCapitalization.characters,
-                textInputAction: TextInputAction.go,
-                decoration: InputDecoration(
-                  hintText: l10n.joinCodeHint,
-                  prefixIcon: const Icon(Icons.storefront_outlined),
-                ),
-                // Uppercase as they type: the code is printed in uppercase, and
-                // a lowercase echo makes people think they typed it wrong.
-                inputFormatters: [_Upper()],
-                onSubmitted: notifier.submitCode,
+                kind: CodeKind.joinCode,
+                prefix: 'CRAY-',
+                label: l10n.joinCodeHint,
+                error: state.problem == JoinProblem.codeNotFound,
+                enabled: !state.busy,
+                onComplete: notifier.submitCode,
               ),
               _Guide(l10n.joinCodeGuide),
               _Problem(state.problem),
@@ -1005,8 +1004,9 @@ class _OtpStepState extends ConsumerState<_OtpStep> {
           ],
         ),
         const SizedBox(height: 16),
-        _OtpBoxes(
+        CodeBoxes(
           controller: _controller,
+          autofocus: true,
           error: state.problem == JoinProblem.wrongCode,
           label: l10n.otpTitle,
           onChanged: (_) => setState(() => _filledFromSms = false),
@@ -1031,144 +1031,6 @@ class _OtpStepState extends ConsumerState<_OtpStep> {
   static String _masked(String phone) {
     if (phone.length < 4) return phone;
     return '•••••• ${phone.substring(phone.length - 4)}';
-  }
-}
-
-/// Six boxes, one digit each - the code as people see it in the SMS. One real
-/// text field sits over them, invisible, so typing, pasting, the keyboard's
-/// own code suggestion (iOS) and a screen reader all work as on any field;
-/// the boxes only draw what it holds. When the sixth digit lands, it is sent.
-class _OtpBoxes extends StatefulWidget {
-  const _OtpBoxes({
-    required this.controller,
-    required this.onComplete,
-    required this.onChanged,
-    required this.label,
-    this.error = false,
-  });
-
-  final TextEditingController controller;
-  final ValueChanged<String> onComplete;
-  final ValueChanged<String> onChanged;
-  final String label;
-  final bool error;
-
-  static const length = 6;
-
-  @override
-  State<_OtpBoxes> createState() => _OtpBoxesState();
-}
-
-class _OtpBoxesState extends State<_OtpBoxes> {
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_redraw);
-    _focus.addListener(_redraw);
-  }
-
-  void _redraw() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_redraw);
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final g = CrayGlass.of(context);
-    final value = widget.controller.text;
-    final digit = text.headlineSmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const gap = 8.0;
-        final box = math.min(
-          56.0,
-          (constraints.maxWidth - gap * (_OtpBoxes.length - 1)) / _OtpBoxes.length,
-        );
-        final height = math.max(56.0, MediaQuery.textScalerOf(context).scale(32) + 16);
-        return SizedBox(
-          height: height,
-          child: Stack(
-            children: [
-              Row(
-                children: [
-                  for (var i = 0; i < _OtpBoxes.length; i++) ...[
-                    if (i > 0) const SizedBox(width: gap),
-                    AnimatedContainer(
-                      duration: Motion.of(context, Motion.micro),
-                      width: box,
-                      height: height,
-                      alignment: Alignment.center,
-                      // Each digit sits in a recessed well.
-                      decoration: BoxDecoration(
-                        color: g.sunken,
-                        borderRadius: BorderRadius.circular(g.radius),
-                        border: Border.all(
-                          color: widget.error
-                              ? scheme.error
-                              : _focus.hasFocus && i == value.length
-                              ? g.ink
-                              : i < value.length
-                              ? scheme.outline
-                              : g.line,
-                          width: _focus.hasFocus && i == value.length ? 2 : 1,
-                        ),
-                      ),
-                      child: Text(i < value.length ? value[i] : '', style: digit),
-                    ),
-                  ],
-                ],
-              ),
-              Positioned.fill(
-                child: Semantics(
-                  label: widget.label,
-                  child: Opacity(
-                    opacity: 0,
-                    alwaysIncludeSemantics: true,
-                    child: TextField(
-                      controller: widget.controller,
-                      focusNode: _focus,
-                      autofocus: true,
-                      showCursor: false,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      // iOS offers the code from Messages on the keyboard; some
-                      // Android keyboards do the same.
-                      autofillHints: const [AutofillHints.oneTimeCode],
-                      decoration: const InputDecoration.collapsed(hintText: null),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(_OtpBoxes.length),
-                      ],
-                      onChanged: (v) {
-                        widget.onChanged(v);
-                        if (v.length == _OtpBoxes.length) {
-                          HapticFeedback.selectionClick();
-                          widget.onComplete(v);
-                        }
-                      },
-                      onSubmitted: widget.onComplete,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 }
 
@@ -1216,15 +1078,6 @@ class _DoneStep extends ConsumerWidget {
     );
   }
 }
-
-class _Upper extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue old,
-    TextEditingValue value,
-  ) => value.copyWith(text: value.text.toUpperCase());
-}
-
 
 /// "How old are you?" - 18 or older, or under 18 with a parent or guardian who
 /// gives their name and agrees (0110).

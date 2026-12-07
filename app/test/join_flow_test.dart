@@ -99,8 +99,14 @@ void main() {
     // Below the scan card and the staff link - scrolled to, as a thumb would.
     await scrollTo(tester, find.byType(TextField));
     await tester.enterText(find.byType(TextField), code);
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
+    // The sixth character submits by itself, as a person would see it; only a
+    // short code needs the button.
+    final body = code.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '').replaceFirst('CRAY', '');
+    if (body.length < 6) {
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
   }
 
   testWidgets('salon code first: the salon is named before any phone number', (tester) async {

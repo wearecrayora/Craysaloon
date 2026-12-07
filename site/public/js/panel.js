@@ -11,6 +11,7 @@
 
 import { PUBLISHABLE_KEY } from './config.js';
 import { esc, cleanPhone, prettyPhone } from './session.js';
+import { codeBoxes } from './otp.js';
 
 const BASE = 'https://khabztodwqamgywsfeel.supabase.co';
 const LS = 'cray-panel-v1';
@@ -191,8 +192,8 @@ function signinView() {
       ${flash}${problem}
       <form data-form="code" class="fields one">
         <div class="f full"><label for="code">Salon code</label>
-          <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                 placeholder="CRAY-XXXXXX" value="${esc(S.code)}" required></div>
+          ${codeBoxes({ id: 'code', kind: 'code', prefix: 'CRAY-', label: 'Salon code, the six characters after CRAY-', value: S.code })}
+          <p class="hint">Six letters and numbers. You can paste the whole code.</p></div>
         <button class="btn accent" ${S.busy ? 'disabled' : ''}>Continue</button>
       </form>`;
   } else if (step === 'phone') {
@@ -214,8 +215,8 @@ function signinView() {
       <p class="sub">Sent by SMS to ${esc(prettyPhone(S.phone))}.</p>
       ${problem}
       <form data-form="otp" class="fields one">
-        <div class="f full otp"><label for="otp">Code</label>
-          <input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+        <div class="f full"><label for="otp">Code</label>
+          ${codeBoxes({ id: 'otp', label: '6-digit code' })}</div>
         <button class="btn accent" ${S.busy ? 'disabled' : ''}>Sign in</button>
         <p class="hint" id="countdown">${left > 0 ? `Expires in ${left}s` : `<button class="linkbtn" type="button" data-act="resend">Send a new code</button>`}</p>
         <button class="linkbtn" type="button" data-act="back-phone">Change number</button>
@@ -544,8 +545,8 @@ function teamView() {
         <h2>Enter ${esc(a.name)}'s code</h2>
         <p class="sub">We sent a code to ••••${esc(a.phone.slice(-4))}. Ask ${esc(a.name)} to read it out, and type it here.</p>
         ${a.problem ? `<div class="alert err">${esc(a.problem)}</div>` : ''}
-        <div class="f otp"><label for="add-code">Their code</label>
-          <input id="add-code" name="code" inputmode="numeric" maxlength="8" autocomplete="off" required></div>
+        <div class="f"><label for="add-code">Their code</label>
+          ${codeBoxes({ id: 'add-code', name: 'code', label: 'Their 6-digit code', autocomplete: 'off' })}</div>
         <div class="nav-row"><button class="btn accent" ${a.busy ? 'disabled' : ''}>Verify</button>
           <button class="linkbtn" type="button" data-act="add-resend">Send a new code</button>
           <button class="linkbtn" type="button" data-act="add-cancel">Cancel</button></div>

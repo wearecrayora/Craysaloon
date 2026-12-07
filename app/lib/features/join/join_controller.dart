@@ -184,6 +184,9 @@ class JoinController extends Notifier<JoinState> {
   /// U2. The code is normalised locally only to catch a typo early; the server
   /// decides what exists.
   Future<void> submitCode(String raw, {String? referral}) async {
+    // The sixth box submits by itself; a tap on Continue in the same moment
+    // must not spend a second lookup (they are rate-limited per device).
+    if (state.busy) return;
     final code = JoinCode.tryParse(raw);
     if (code == null) {
       state = state.copyWith(problem: JoinProblem.codeNotFound);

@@ -9,7 +9,7 @@
 //     confirmed the payment with Razorpay. There is no client-side way to it.
 
 import { SUPPORT_EMAIL } from './config.js';
-import { PLANS, presetsFor, STATES, GST_STATE, gstinValid, emailSuggestion, BRAND_COLOURS, DAYS } from './data.js';
+import { PLANS, presetsFor, presetGroups, STATES, GST_STATE, gstinValid, emailSuggestion, BRAND_COLOURS, DAYS } from './data.js';
 import { api, requireLogin, setSession, clearSession } from './session.js';
 import { createGateway } from './gateway.js';
 
@@ -419,11 +419,23 @@ function viewHours() {
 // --- 5. menu --------------------------------------------------------------
 function viewMenu() {
   const chosen = new Set(S.d.services.map((s) => s.name.toLowerCase()));
-  const presets = presetsFor(S.d.salon.kind);
+  const groups = presetGroups(S.d.salon.kind);
+  const pop = presetsFor(S.d.salon.kind).filter((p) => p.pop && !chosen.has(p.name.toLowerCase()));
+  const chip = (p) => `<button class="chip ${chosen.has(p.name.toLowerCase()) ? 'on' : ''}" type="button" data-quick="${p.i}" data-find="${esc(p.name.toLowerCase())}" aria-pressed="${chosen.has(p.name.toLowerCase())}">${esc(p.name)}<small>₹${p.price.toLocaleString('en-IN')}</small></button>`;
   return `<h1>Services &amp; team</h1>
-  <p class="sub">Tap the services you offer and adjust the prices. Customers book from this menu, and you can change it any time in the app.</p>
-  <div class="quick">${presets.map((p, i) =>
-    `<button class="chip ${chosen.has(p.name.toLowerCase()) ? 'on' : ''}" type="button" data-quick="${i}">${esc(p.name)}</button>`).join('')}</div>
+  <p class="sub">Tap the services you offer, then adjust the prices. Customers book from this menu, and you can change it any time in the app.</p>
+  <div class="menu-tools">
+    ${pop.length ? `<button class="btn small" type="button" data-popular>+ Add the ${pop.length} popular ones</button>` : '<span class="menu-count">Popular ones added</span>'}
+    <input type="search" id="svcfind" placeholder="Find a service…" aria-label="Find a service" autocomplete="off">
+    <span class="menu-count" aria-live="polite">${S.d.services.length} chosen</span>
+  </div>
+  <div class="catalogue" id="catalogue">${groups.map(([cat, items], gi) => {
+    const n = items.filter((p) => chosen.has(p.name.toLowerCase())).length;
+    return `<details class="cat" ${gi < 2 || n ? 'open' : ''}>
+      <summary><span>${esc(cat)}</span>${n ? `<b>${n}</b>` : ''}</summary>
+      <div class="quick">${items.map(chip).join('')}</div>
+    </details>`;
+  }).join('')}</div>
   ${S.errors.services ? `<div class="alert err" data-err>${esc(S.errors.services)}</div>` : ''}
   ${S.d.services.length ? `<div class="svc-head"><span>Service</span><span>Price</span><span>Minutes</span><span></span></div>` : ''}
   <div id="svcs">${S.d.services.map((s, i) => `
@@ -795,13 +807,27 @@ document.addEventListener('click', async (ev) => {
     S.d.hours.forEach((h) => { if (h.open) { h.starts = mon.starts; h.ends = mon.ends; } });
     scheduleSave(); render(); return;
   }
+  if ('popular' in ds) {
+    const have = new Set(S.d.services.map((x) => x.name.toLowerCase()));
+    presetsFor(S.d.salon.kind).filter((p) => p.pop && !have.has(p.name.toLowerCase()))
+      .forEach((p) => S.d.services.push({ name: p.name, category: p.category, price: String(p.price), mins: String(p.mins), repeat: p.repeat }));
+    if (S.errors.services) S.errors = validate(S.step);
+    scheduleSave(); render(); return;
+  }
   if ('quick' in ds) {
     const p = presetsFor(S.d.salon.kind)[Number(ds.quick)];
     const i = S.d.services.findIndex((s) => s.name.toLowerCase() === p.name.toLowerCase());
     if (i >= 0) S.d.services.splice(i, 1);
     else S.d.services.push({ name: p.name, category: p.category, price: String(p.price), mins: String(p.mins), repeat: p.repeat });
     if (S.errors.services) S.errors = validate(S.step);
-    scheduleSave(); render(); return;
+    // Keep the search and the scroll: the owner is mid-way through a list.
+    const q = $('#svcfind')?.value || '';
+    const top = $('#catalogue')?.scrollTop || 0;
+    scheduleSave(); render();
+    const f = $('#svcfind');
+    if (f && q) { f.value = q; f.dispatchEvent(new Event('input', { bubbles: true })); }
+    const c = $('#catalogue'); if (c) c.scrollTop = top;
+    return;
   }
   if ('addsvc' in ds) {
     S.d.services.push({ name: '', category: '', price: '', mins: '30', repeat: null });
@@ -838,6 +864,19 @@ document.addEventListener('input', (ev) => {
       if (hint) hint.innerHTML = sug ? `<span class="suggest">Did you mean <button type="button" data-fixemail="${esc(sug)}">${esc(sug)}</button>?</span>` : 'Receipts and updates about your salon go here.';
     }
     if (ds.bind === 'salon.display_name' && STEPS[S.step].key === 'look') render();
+    return;
+  }
+  if (t.id === 'svcfind') {
+    const q = t.value.trim().toLowerCase();
+    $$('#catalogue .cat').forEach((cat) => {
+      let shown = 0;
+      cat.querySelectorAll('[data-find]').forEach((c) => {
+        const hit = !q || c.dataset.find.includes(q);
+        c.hidden = !hit; if (hit) shown++;
+      });
+      cat.hidden = shown === 0;
+      if (q && shown) cat.open = true;
+    });
     return;
   }
   if ('svc' in ds) {

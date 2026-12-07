@@ -70,8 +70,8 @@ void main() {
     await tester.scrollUntilVisible(find.byType(TextField), 120,
         scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
+    // The sixth character submits the code by itself.
     await tester.enterText(find.byType(TextField), 'CRAY-AAAQQQ');
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text("You're joining Salon Alpha"), findsOneWidget);
 
