@@ -332,25 +332,54 @@ function stopTicker() { if (ticker) clearInterval(ticker); ticker = null; }
 // The panel
 // ---------------------------------------------------------------------------
 
+// Icons are inline and stroke-only, drawn in the text colour: never the
+// brand's, never a status colour.
+const ICON = {
+  today: '<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+  due: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  bookings: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  customers: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  insights: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  ratings: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  team: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
 const TABS = [
-  { key: 'today', label: 'Today' },
-  { key: 'due', label: 'Due for a visit' },
-  { key: 'bookings', label: 'Bookings' },
-  { key: 'customers', label: 'Customers' },
-  { key: 'insights', label: 'What earns', feature: 'insights' },
-  { key: 'team', label: 'Team', owner: true },
+  { key: 'today', label: 'Today', short: 'Today', dock: true },
+  { key: 'due', label: 'Due for a visit', short: 'Due', dock: true },
+  { key: 'bookings', label: 'Bookings', short: 'Bookings', dock: true },
+  { key: 'customers', label: 'Customers', short: 'Customers', dock: true },
+  { key: 'insights', label: 'What earns', short: 'What earns', feature: 'insights' },
+  { key: 'ratings', label: 'Ratings', short: 'Ratings' },
+  { key: 'team', label: 'Team', short: 'Team', owner: true },
 ];
 const tabVisible = (t) => (!t.owner || S.role === 'owner') && (!t.feature || (S.features || []).includes(t.feature));
 
 function shell(inner) {
+  const tabs = TABS.filter(tabVisible);
+  const docked = tabs.filter((t) => t.dock);
+  const rest = tabs.filter((t) => !t.dock);
+  const inRest = rest.some((t) => t.key === S.view);
   return `<div class="pn">
     <nav class="pn-tabs" aria-label="Panel">
-      ${TABS.filter(tabVisible).map((t) => `<button type="button" data-tab="${t.key}"
+      ${tabs.map((t) => `<button type="button" data-tab="${t.key}"
         ${S.view === t.key ? 'aria-current="page" class="on"' : ''}>${t.label}</button>`).join('')}
     </nav>
     ${S.error ? `<div class="alert err">${esc(S.error)}</div>` : ''}
     ${inner}
-  </div>`;
+  </div>
+  <nav class="pn-dock" aria-label="Panel">
+    ${docked.map((t) => `<button type="button" data-tab="${t.key}" ${S.view === t.key ? 'aria-current="page" class="on"' : ''}>
+      ${icon(t.key)}<span>${t.short}</span></button>`).join('')}
+    ${rest.length ? `<button type="button" data-act="dock-more" aria-expanded="${S.moreOpen ? 'true' : 'false'}" aria-controls="pn-more" ${inRest ? 'class="on"' : ''}>
+      ${icon('more')}<span>More</span></button>` : ''}
+  </nav>
+  ${S.moreOpen ? `<div class="pn-sheet-back" data-act="dock-close"></div>
+  <div class="pn-sheet" id="pn-more" role="dialog" aria-label="More">
+    ${rest.map((t) => `<button type="button" data-tab="${t.key}" ${S.view === t.key ? 'aria-current="page" class="on"' : ''}>${icon(t.key)}<span>${t.label}</span></button>`).join('')}
+  </div>` : ''}`;
 }
 
 const skeleton = '<div class="pn-skel" aria-label="Loading"><i></i><i></i><i></i></div>';
@@ -496,6 +525,36 @@ function dueView() {
   `);
 }
 
+function ratingsView() {
+  const r = S.ratings;
+  const stars = (n) => `<span class="stars" aria-label="${n} of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+  const owner = S.role === 'owner';
+  return shell(`
+    <h1 class="pn-h">Ratings <small>last 90 days</small></h1>
+    <p class="hint">Customers are asked after each visit. A rating of 3 or less also comes to you straight away, so you can put it right. Everyone who rates is offered your public review link - whatever they gave. Asking only happy customers is against Google's rules.</p>
+    ${r ? `
+      <div class="pn-stats">
+        ${stat('Average', r.average != null ? Number(r.average).toFixed(1) : '-')}
+        ${stat('Ratings', count(r.count))}
+        ${stat('3 stars or fewer', count(r.low), 'Worth a call')}
+      </div>
+      <h2 class="pn-h2">Public review link</h2>
+      ${owner ? `<form data-form="review-url" class="pn-bar">
+          <input type="url" name="url" inputmode="url" placeholder="https://g.page/r/…" value="${esc(r.review_url || '')}" aria-label="Public review link">
+          <button class="btn" ${S.savingUrl ? 'disabled' : ''}>Save</button>
+        </form>
+        ${S.urlProblem ? `<div class="alert err">${esc(S.urlProblem)}</div>` : r.saved ? '<div class="alert ok" role="status">Review link saved.</div>' : ''}
+        <p class="hint">Usually your Google review link: on Google Maps, open your business, then Share → "Ask for reviews". Leave it empty to offer none.</p>`
+      : `<p>${r.review_url ? `<a href="${esc(r.review_url)}" target="_blank" rel="noopener">${esc(r.review_url)}</a>` : 'Not set. The owner sets it here.'}</p>`}
+      <h2 class="pn-h2">Recent</h2>
+      ${(r.recent || []).length ? `<ul class="pn-list">${r.recent.map((x) => `
+        <li class="pn-row${x.stars <= 3 ? ' low' : ''}"><div class="pn-main"><b>${esc(x.name || '-')}</b>${x.comment ? `<span>${esc(x.comment)}</span>` : ''}</div>
+          <div class="pn-side">${stars(Number(x.stars) || 0)}<small class="hint">${x.at ? dayLabel(x.at) : ''}</small></div></li>`).join('')}</ul>`
+      : '<p class="pn-empty">No ratings yet.</p>'}`
+    : skeleton}
+  `);
+}
+
 function insightsView() {
   const i = S.insights;
   const table = (title, head, rows) => rows.length ? `<h2 class="pn-h2">${title}</h2>
@@ -632,6 +691,9 @@ async function loadView() {
     } else if (S.view === 'insights') {
       S.insights = null; render();
       S.insights = await rpc('owner_insights', { p_days: S.days });
+    } else if (S.view === 'ratings') {
+      S.ratings = null; render();
+      S.ratings = await rpc('rating_summary', { p_days: 90 });
     }
     // What the plan carries decides which tabs show; the server refuses the
     // rest whatever is shown (0125).
@@ -659,7 +721,7 @@ function render() {
     : '<a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>';
   if (!signedIn) { main.innerHTML = signinView(); return; }
   main.innerHTML = ({ today: todayView, due: dueView, bookings: bookingsView, customers: customersView,
-    insights: insightsView, team: teamView }[S.view] || todayView)();
+    insights: insightsView, ratings: ratingsView, team: teamView }[S.view] || todayView)();
 }
 
 document.addEventListener('submit', async (ev) => {
@@ -685,6 +747,17 @@ document.addEventListener('submit', async (ev) => {
     return addSend();
   }
   if (kind === 'add-verify') return addVerify(v('code').replace(/\D+/g, ''));
+  if (kind === 'review-url') {
+    const url = v('url').trim();
+    if (url && !/^https:\/\/[^\s<>"]+$/.test(url)) { S.urlProblem = 'That does not look like an https:// link.'; return render(); }
+    S.savingUrl = true; S.urlProblem = ''; render();
+    try {
+      const r = await rpc('set_review_url', { p_url: url || null });
+      if (!r?.ok) S.urlProblem = r?.reason === 'bad_url' ? 'That does not look like an https:// link.' : 'That could not be saved. Please try again.';
+      else S.ratings = { ...S.ratings, review_url: r.review_url, saved: true };
+    } catch (e) { S.savingUrl = false; return fail(e); }
+    S.savingUrl = false; return render();
+  }
 });
 
 async function addSend() {
@@ -748,10 +821,12 @@ async function exportCustomers() {
 }
 
 document.addEventListener('click', async (ev) => {
+  if (ev.target.closest('[data-act="dock-close"]')) { S.moreOpen = false; return render(); }
   const b = ev.target.closest('button');
   if (!b) return;
   const act = b.dataset.act;
-  if (b.dataset.tab) { S.view = b.dataset.tab; render(); return loadView(); }
+  if (b.dataset.tab) { S.view = b.dataset.tab; S.moreOpen = false; render(); scrollTo(0, 0); return loadView(); }
+  if (act === 'dock-more') { S.moreOpen = !S.moreOpen; return render(); }
   if (act === 'signout') return signOut();
   if (act === 'back-code') { S.step = 'code'; S.problem = ''; return render(); }
   if (act === 'back-phone') { S.step = 'phone'; S.problem = ''; stopTicker(); return render(); }
@@ -809,3 +884,8 @@ document.addEventListener('change', async (ev) => {
 
 render();
 if (SESSION) loadView();
+
+// The More sheet closes on Escape, as any sheet does.
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && S.moreOpen) { S.moreOpen = false; render(); }
+});

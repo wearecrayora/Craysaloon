@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MobileNav } from './mobile-nav';
 
 /**
  * The console's frame (Claude Design K1-K16): a sidebar in three groups -
@@ -67,28 +68,45 @@ export function ConsoleShell({
     </div>
   );
 
+  // On a phone: the places an operator goes most, under the thumb.
+  const dock = [
+    { key: 'salons', href: '/', label: 'Salons', icon: <Icon name="store" size={20} /> },
+    { key: 'signups', href: '/signups', label: 'Leads', icon: <Icon name="list" size={20} /> },
+    ...(salon
+      ? [{ key: 'overview', href: `/salon/${salon.id}`, label: 'This salon', icon: <Icon name="check" size={20} /> }]
+      : []),
+    { key: 'provision', href: '/provision', label: 'New salon', icon: <Icon name="plus" size={20} /> },
+  ];
+
   return (
     <div className="shell">
-      <aside className="side" aria-label="Console">
-        <div className="brand">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="brand-logo" src="/icon-64.png" alt="" width={32} height={32} />
-          <span>
-            <strong>Crayora</strong>
-            <small>Salon console</small>
-          </span>
-        </div>
-        <nav>
-          {group('Salons', SALONS)}
-          {salon && group(salon.display_name, salonItems(salon.id))}
-          {group('Platform', PLATFORM)}
-        </nav>
-        <div className="who" title="Every action here is recorded against this name">
-          <strong>{admin.name}</strong>
-          <small>{admin.email}</small>
-        </div>
-      </aside>
-      <main className="content">{children}</main>
+      <MobileNav dock={dock} active={active}>
+        <aside className="side" id="console-side" aria-label="Console">
+          <div className="brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="brand-logo" src="/icon-64.png" alt="" width={32} height={32} />
+            <span>
+              <strong>Crayora</strong>
+              <small>Salon console</small>
+            </span>
+          </div>
+          <nav>
+            {/* Inside a salon, its own pages come first: that is the work. */}
+            {salon && group(salon.display_name, salonItems(salon.id))}
+            {group('Salons', SALONS)}
+            {group('Platform', PLATFORM)}
+          </nav>
+          <div className="who" title="Every action here is recorded against this name">
+            <strong>{admin.name}</strong>
+            <small>{admin.email}</small>
+          </div>
+        </aside>
+      </MobileNav>
+      <main className="content">
+        {/* On a phone, which salon this is stays in view above every page. */}
+        {salon && <div className="ctx">{salon.display_name}</div>}
+        {children}
+      </main>
     </div>
   );
 }
@@ -113,11 +131,11 @@ const ICONS = {
   users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7.5M22 21v-1a6 6 0 00-4-5.7',
 };
 
-function Icon({ name }: { name: keyof typeof ICONS }) {
+function Icon({ name, size = 16 }: { name: keyof typeof ICONS; size?: number }) {
   return (
     <svg
-      width="16"
-      height="16"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

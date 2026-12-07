@@ -78,3 +78,47 @@
 .pn-toast { width: min(var(--wrap), 100% - 32px); margin: 16px auto 0; }
 
 .fields.one { grid-template-columns: 1fr; }
+
+/* Ratings (0128). Stars in the text colour: a rating is not a warning. */
+.stars { letter-spacing: 1px; color: var(--ink); white-space: nowrap; }
+.stars i { font-style: normal; color: var(--rule-2); }
+.pn-row.low { border-left: 3px solid var(--warn); }
+
+/* The mobile dock: four places and More, under the thumb. Wide screens keep
+   the tabs along the top. */
+.pn-dock, .pn-sheet, .pn-sheet-back { display: none; }
+@media (max-width: 720px) {
+  .pn { margin-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .pn-tabs { display: none; }
+  .pn-dock {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: rgba(255, 255, 255, .96); backdrop-filter: saturate(1.4) blur(12px);
+    border-top: 1px solid var(--rule); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .pn-dock button, .pn-sheet button {
+    appearance: none; background: none; border: 0; font: inherit; cursor: pointer; color: var(--ink-3);
+  }
+  .pn-dock button {
+    display: grid; justify-items: center; gap: 2px; min-height: 56px; padding: 6px 2px; border-radius: 12px;
+    font-size: 11.5px; font-weight: 700; line-height: 1.2;
+  }
+  .pn-dock button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pn-dock button.on { color: var(--ink); }
+  .pn-dock button.on svg { background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; box-sizing: content-box; }
+  .pn-sheet-back { display: block; position: fixed; inset: 0; background: rgba(8, 20, 44, .32); z-index: 31; }
+  .pn-sheet {
+    display: grid; gap: 4px; position: fixed; left: 8px; right: 8px; z-index: 32;
+    bottom: calc(76px + env(safe-area-inset-bottom)); background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); padding: 8px;
+  }
+  .pn-sheet button {
+    display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 14px; border-radius: 12px;
+    color: var(--ink); font-weight: 700; text-align: left;
+  }
+  .pn-sheet button.on { background: var(--accent-soft); }
+  .pn-h { font-size: 26px; }
+  .pn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pn-stat { padding: 12px 14px; }
+  .pn-stat b { font-size: 22px; }
+}
