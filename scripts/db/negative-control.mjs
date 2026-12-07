@@ -782,6 +782,41 @@ const CONSENT_CALLER_CANARY = `
 `;
 const CONSENT_CALLER_MUST_FAIL = [/the catalogue decides/];
 
+// 0137: the erase that DPDP needs must never become the one that deletes a
+// customer. Two ways it quietly goes wrong: the paid-application guard drops
+// out (an owner, or the schedule, erases a record behind an invoice), and the
+// erase forgets the Razorpay key it put in Vault (the row goes, the secret
+// stays, naming nobody). The retention gate must notice both.
+const RETENTION_TEST = 'supabase/tests/privacy/application_retention_test.sql';
+const RETENTION_PAID_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('app.application_erase(uuid)'::regprocedure);
+    v_new text;
+  begin
+    -- The whole guard: status, payment id and salon are three locks on one door.
+    v_new := regexp_replace(v_def, $o$if v_app[.]status in [(]'paid', 'provisioned'[)].*?is not null then$o$, 'if false then');
+    if v_new = v_def then raise exception 'retention canary: the paid guard moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const RETENTION_PAID_MUST_FAIL = [/the erase itself refuses it/];
+
+const RETENTION_VAULT_CANARY = `
+  do $canary$
+  declare
+    v_def text := pg_get_functiondef('app.application_erase(uuid)'::regprocedure);
+    v_new text;
+  begin
+    v_new := replace(v_def, 'delete from vault.secrets where id = v_app.gateway_vault_id;', 'null;');
+    if v_new = v_def then raise exception 'retention canary: the Vault delete moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+const RETENTION_VAULT_MUST_FAIL = [/gone from Vault/];
+
 class Rollback extends Error {
   constructor(lines) {
     super('rollback');
@@ -1084,6 +1119,18 @@ try {
       CLIENT_TEST,
       CONSENT_CALLER_CANARY,
       CONSENT_CALLER_MUST_FAIL,
+    ),
+    await check(
+      'retention / an erase that would delete a paid application',
+      RETENTION_TEST,
+      RETENTION_PAID_CANARY,
+      RETENTION_PAID_MUST_FAIL,
+    ),
+    await check(
+      'retention / an erase that leaves the Razorpay key in Vault',
+      RETENTION_TEST,
+      RETENTION_VAULT_CANARY,
+      RETENTION_VAULT_MUST_FAIL,
     ),
   ];
 

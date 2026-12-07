@@ -26,7 +26,7 @@ const STEPS = [
   { key: 'review', label: 'Review & agree' },
   { key: 'pay', label: 'Payment' },
 ];
-const TERMS_VERSION = '2026-12-06';
+const TERMS_VERSION = '2026-12-07';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -590,6 +590,8 @@ function viewReview() {
     ${field({ id: 'pphone', label: 'Mobile', input: `<input type="tel" id="pphone" inputmode="numeric" maxlength="10" data-bind="privacy.phone" value="${esc(p.phone)}">` })}
   </div>`}
 
+  <p class="hint" style="margin-top:26px">How we use your own details, how long we keep them and your rights:
+    <a href="/privacy" target="_blank" rel="noopener">privacy notice for salon owners</a>.</p>
   <div class="agree">
     <label class="check ${S.errors['consent.terms'] ? 'bad' : ''}"><input type="checkbox" data-consent="terms" ${S.d.consent.terms ? 'checked' : ''}>
       <span>I agree to the <a href="/salon-terms" target="_blank" rel="noopener">Cray Salon subscription terms</a>. <span class="star">*</span></span></label>

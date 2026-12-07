@@ -100,7 +100,7 @@
 <main>
 
 <h1>Privacy at Cray Salon</h1>
-<p class="meta">Effective 14 October 2026. This page covers the Cray&nbsp;Salon app and the service
+<p class="meta">Effective 7 December 2026. This page covers the Cray&nbsp;Salon app and the service
    behind it. <a href="/privacy-hi" lang="hi" hreflang="hi">हिन्दी में पढ़ें</a></p>
 
 <p class="lede">Cray Salon is used by one salon at a time. When you scan a salon&rsquo;s QR code and
@@ -205,6 +205,20 @@
           or UPI details; Razorpay does.</td>
     </tr>
     <tr>
+      <td><strong>Your email address</strong></td>
+      <td>So your salon can email you your receipts and invoices. Used for nothing else: no offers
+          are sent by email.</td>
+      <td><strong>Yes.</strong> Optional. Add it yourself under <strong>Me</strong>, or ask the salon
+          to add it for you; remove it any time.</td>
+    </tr>
+    <tr>
+      <td><strong>Notes the salon keeps about you</strong></td>
+      <td>What helps the salon serve you: the services you usually take, a call-back you asked for.
+          Written by the owner or a manager; no other salon can see them.</td>
+      <td>No, while you have an account. You can ask the salon to show you or correct them, and they
+          are erased with your account.</td>
+    </tr>
+    <tr>
       <td><strong>Your phone&rsquo;s notification token</strong></td>
       <td>So the app can tell you about a booking or a bill without an SMS.</td>
       <td><strong>Yes.</strong> Turn notifications off for the app and it stops being used; it is
@@ -284,8 +298,14 @@
    agreeing to offers is never agreeing to WhatsApp.</p>
 
 <p>Your salon reaches you through <strong>app notifications</strong>. SMS is used only for
-   your login code. Messages by WhatsApp or SMS are switched off at present; if that changes, this
-   page will say so first, and WhatsApp will still need your separate agreement.</p>
+   your login code. Automatic messages by WhatsApp or SMS are switched off at present; if that
+   changes, this page will say so first, and WhatsApp will still need your separate agreement.</p>
+
+<p>Someone at your salon may also <strong>WhatsApp you from the salon&rsquo;s own phone</strong>,
+   one person at a time: a thank-you, your wallet balance, a birthday wish. An offer is sent this way
+   only if you said yes to offers. These messages go from the salon&rsquo;s phone, not through Cray
+   Salon, and Crayora does not see them. If you gave an email address, your receipts and invoices
+   are also emailed to you.</p>
 
 <h2 id="rights">Your rights, and how to use them</h2>
 
@@ -358,6 +378,10 @@
           salon stops using Cray Salon.</td>
     </tr>
     <tr>
+      <td><strong>Your email address and the salon&rsquo;s notes</strong></td>
+      <td>Until you (or the salon) remove them, or the account is erased.</td>
+    </tr>
+    <tr>
       <td><strong>Notification tokens</strong></td>
       <td>Until the app is removed, notifications are switched off, or the account is erased.</td>
     </tr>
@@ -386,9 +410,11 @@
   <thead><tr><th>Who</th><th>What they do</th><th>Where</th></tr></thead>
   <tbody>
     <tr><td><strong>Supabase</strong></td><td>The database and the servers the app talks to</td><td>India (Mumbai)</td></tr>
-    <tr><td><strong>Cloudflare</strong></td><td>Files (salon logos, photos, invoices), this website, and the Crayora console</td><td>Asia-Pacific; this page is served from the nearest Cloudflare location</td></tr>
+    <tr><td><strong>Cloudflare</strong></td><td>Files (salon logos, photos, invoices), this website, the Crayora console, and the emails that carry your receipts</td><td>Asia-Pacific; this page is served from the nearest Cloudflare location</td></tr>
     <tr><td><strong>Razorpay</strong></td><td>Payments, into your salon&rsquo;s own account</td><td>India</td></tr>
-    <tr><td><strong>Message Central</strong></td><td>Sends your login code by SMS</td><td>India</td></tr>
+    <tr><td><strong>2Factor</strong></td><td>Sends your login code by SMS</td><td>India</td></tr>
+    <tr><td><strong>Message Central</strong></td><td>Would send your salon&rsquo;s reminders by SMS or WhatsApp &mdash; not used at present</td><td>India</td></tr>
+    <tr><td><strong>Google (Gmail)</strong></td><td>Sends emails only if Cloudflare&rsquo;s email service is unavailable</td><td>Outside India</td></tr>
     <tr><td><strong>Meta (WhatsApp)</strong></td><td>Would deliver WhatsApp messages &mdash; not used at present, and only ever if you agree</td><td>Outside India</td></tr>
     <tr><td><strong>Google (Firebase)</strong></td><td>Delivers app notifications to your phone</td><td>Outside India</td></tr>
     <tr><td><strong>Sentry</strong></td><td>Crash reports when the app fails</td><td>Outside India</td></tr>

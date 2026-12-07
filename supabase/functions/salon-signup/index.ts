@@ -12,6 +12,7 @@
 //   POST { action: 'load',     application_id, token }
 //   POST { action: 'profile',  application_id, token, name, city }
 //   POST { action: 'logout',   application_id, token }
+//   POST { action: 'delete',   application_id, token }           (unpaid only; 0137)
 //   POST { action: 'save',     application_id, token, plan, data }
 //   POST { action: 'gateway_save', application_id, token, provider,
 //          key_id, key_secret, webhook_secret }                  (checked with Razorpay first)
@@ -284,6 +285,16 @@ async function handle(req: Request, body: Body): Promise<Response> {
 
   if (action === 'logout') {
     await db.rpc('signup_logout', { p_id: id, p_token_hash: th });
+    return json(200, { ok: true });
+  }
+
+  // The owner deletes their unfinished application, and with it the Razorpay
+  // key, bank account and emails (0137, DPDP s.12). Never once it is paid:
+  // that is a salon behind an invoice, and leaving goes through Crayora.
+  if (action === 'delete') {
+    const { data, error } = await db.rpc('signup_delete', { p_id: id, p_token_hash: th });
+    if (error) return json(500, { error: 'internal' });
+    if (!data?.ok) return json(data?.reason === 'not_found' ? 401 : 409, { error: data?.reason ?? 'invalid' });
     return json(200, { ok: true });
   }
 

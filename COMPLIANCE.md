@@ -247,7 +247,8 @@ Fiduciary** (it is Crayora's customer relationship), not the salon. What is buil
 - `robots.txt` keeps `/start` out of search; the page sets a strict CSP; no analytics or cookies.
 
 Gaps: the website has no privacy notice of its own for owner data (it links the join site's
-customer policy), and abandoned draft applications are not yet purged on a schedule.
+customer policy), and abandoned draft applications are not yet purged on a schedule. **Both closed
+7 Dec 2026 (0137), below.**
 
 **0124 (6 Dec 2026).** The website now also stores the owner's **city** at sign-up and keeps their
 application as an account. What changed for data protection:
@@ -266,7 +267,7 @@ application as an account. What changed for data protection:
 - Emails to Crayora contain the owner's phone (to call the lead); they go only to active operators.
 - Login tokens expire after 30 days idle; logging in elsewhere logs the old browser out.
 
-Gap unchanged: abandoned applications are still not purged on a schedule.
+Gap unchanged: abandoned applications are still not purged on a schedule. *(Closed 7 Dec 2026, 0137.)*
 
 **0131-0136 (7 Dec 2026): client records, documents by email, the owner's reach-out.** New
 personal data, and how each piece is held:
@@ -282,18 +283,49 @@ personal data, and how each piece is held:
   salon is the Fiduciary for these as for the rest of its customer data.
 - **WhatsApp from the owner**: click-to-chat on the owner's own phone, one customer at a time, and
   only within the customer's current consent - an offer needs promotional consent, decided by the
-  catalogue, not by the caller (RULES 11.6b, 0134; negative control). We record that a message was
+  catalogue, not by the caller (RULES 11.6d, 0134; negative control). We record that a message was
   opened, never its delivery or reading. Nothing is billed and nothing is sent in bulk.
 - **The salon's bank account** (business data; for a proprietor it is also personal): encrypted,
   shown as the last four digits; the full number only to a super admin, with a recorded reason. The
   Re 1 check goes through **RazorpayX**, which therefore receives the account number, IFSC and
-  holder name - add RazorpayX to the sub-processor list in the data-processing terms when it is
-  switched on.
+  holder name. *Listed as a sub-processor in the data-processing terms from version `2026-12-07`.*
 - **Tax IDs** (GSTIN, PAN, TAN, Udyam), only from a registered business, format-checked, and
   printed on the documents the law requires them on.
 - **Cloudflare Email Sending** now carries Crayora's own mail (from `hello@craysalon.app`), with
-  Gmail kept only as the fallback: add Cloudflare as the email sub-processor in the next version of
-  the data-processing terms.
+  Gmail kept only as the fallback. *Listed in the data-processing terms from version `2026-12-07`,
+  and in both privacy notices.*
+
+**0137 (7 Dec 2026): the consent and policy audit.** Every policy, terms page and tick-box was
+checked against the system as it now runs - the owner wizard, the website, the customer app.
+
+- **The owner's own notice** (`craysalon.app/privacy`, `/privacy-hi`; RULES 11.7c). Crayora is the
+  Fiduciary for the applicant's details: what is collected (number, name, email, city, salon details,
+  tax IDs, privacy contact, bank account, Razorpay keys, payments), why, the emails, the website (no
+  analytics or cookies; login in browser storage; 180-day logs), seven sub-processors, retention, the
+  rights and how to use them, breach, age, the Board. Linked at `/login` (which used to say "by
+  continuing you agree to be contacted" - consent by continuing, now a notice), beside the wizard's
+  two agreement boxes, on the account page and in every footer.
+- **Erasure and retention of applications** (RULES 11.9b). `public.signup_delete` lets the owner
+  delete an unpaid application from `/account` at once; `app.purge_abandoned_applications`, daily as
+  `cray-retention`, erases one idle for 90 days and clears OTP challenges older than a day. One
+  `app.application_erase` takes the row, its Vault key, its bank account (whose FK is `SET NULL`
+  and whose CHECK would otherwise have made the delete fail), its emails and its codes. Paid or
+  provisioned: never. Gate `privacy/application_retention_test.sql` (18) with two negative controls.
+- **Salon terms `2026-12-07`**: RazorpayX and Cloudflare Email added as sub-processors, Gmail as
+  fallback only; s.7 adds the salon's duty for its own WhatsApp messages, for customer emails, and
+  for notes (nothing about health or children). The wizard records the new version.
+- **The customer policy was out of date** (RULES 11.7b broken twice): it named Message Central as the
+  login-code sender (2Factor since 0122) and said nothing of the optional receipt email, the
+  salon's notes or the owner's WhatsApp (0131-0136). Fixed in English and Hindi, effective
+  7 Dec 2026; the app's notice now lists the email among the optional items, in all three languages.
+- **Checked and found in place**: the wizard's two required agreements (terms, data processing), each
+  recorded with the version and re-checked by the server before payment (`signup_missing`); the
+  privacy-contact step; the app's itemised notice that must be read to the end, the agreement to it
+  and the Terms of Service, the age question with nothing pre-selected, the guardian confirmation,
+  offers unticked, WhatsApp only after offers; Your data; the unsubscribe link.
+- **Still open**: the RULES 11.9b schedule must be applied to the hosted project
+  (`node scripts/db/run.mjs file scripts/db/schedule.sql`) - until then the owner's own delete works
+  and the 90-day purge does not run.
 
 ## 5. What changed today
 
@@ -343,7 +375,7 @@ WhatsApp are unaffected — and push is the preferred channel anyway (RULES 12).
 | 3 | **Breach runbook** | **Written** (`RUNBOOK-BREACH.md`): three clocks, containment by what leaked, who says what to whom, named owner. **Rehearsed 15 Oct 2026** (tabletop, real read-only queries; `docs/drills/2026-10-15-breach-tabletop.md`). It found a step needing raw SQL (fixed, 0115) and no notice drafts (fixed). **Open:** the contacts and the Board's channel, the owner's to fill | Contacts owed |
 | 4 | ~~**Grievance contact per salon**~~ | **Done** (0053/0055 + console). The *app* half — showing it — is part of item 1 | Done |
 | 5 | ~~Nomination (s.14)~~ | **Done (0112).** Your data -> Someone to act for you: the customer names, changes or removes a nominee; the salon can read it; it is in the copy of their data and erased with their identity. Gate: `nominee_test.sql` + control | Done |
-| 6 | ~~Children's-details rule~~ | **Done.** No date of birth is ever asked (only 18+ / under 18, 0110); photos consent is refused for a minor from every path (0112). No screen writes free-text notes, so the notes half applies only if one is ever built | Done |
+| 6 | ~~Children's-details rule~~ | **Done.** No date of birth is ever asked (only 18+ / under 18, 0110); photos consent is refused for a minor from every path (0112). Free-text notes now exist (salon panel, 0131): the panel tells the owner beside the box to write nothing about health or children, and the salon terms (`2026-12-07`, s.7) make that the salon's duty. Not enforceable by code; the §3.3 flag stands | Done |
 | 7 | ~~R2 bucket pinned to India/APAC at creation~~ | **Done.** Both buckets (`craysalon-assets`, `craysalon-brand`) report location APAC (checked 14 Oct 2026) | Done |
 | 7b | Fill the privacy policy's placeholders, and have a lawyer read it | A published policy naming nobody is evidence the obligation was noticed and skipped | Before first real salon |
 | 7c | ~~Hindi translation of the policy~~ | **Done** - and of every public page (14 Oct 2026). Hinglish readers get the English pages, as the app decides | Done |

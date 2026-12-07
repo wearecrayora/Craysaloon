@@ -424,7 +424,7 @@ class AppL10nHi extends AppL10n {
 
   @override
   String get noticeItemOptional =>
-      'जन्मदिन और फ़ोटो वैकल्पिक हैं, अलग से पूछे जाते हैं, और आपकी हाँ के बिना बंद रहते हैं।';
+      'ईमेल (रसीदों के लिए), जन्मदिन और फ़ोटो वैकल्पिक हैं: तभी रखे जाते हैं जब आप जोड़ें या हाँ कहें, और कभी भी हटाए जा सकते हैं।';
 
   @override
   String noticeFiduciary(String salonName) {
@@ -3094,7 +3094,7 @@ class AppL10nHiLatn extends AppL10nHi {
 
   @override
   String get noticeItemOptional =>
-      'Birthday aur photos optional hain, alag se pooche jaate hain, aur aapki haan ke bina band rehte hain.';
+      'Email (receipts ke liye), birthday aur photos optional hain: tabhi rakhe jaate hain jab aap jodein ya haan kahein, aur kabhi bhi hataaye ja sakte hain.';
 
   @override
   String noticeFiduciary(String salonName) {

@@ -543,12 +543,6 @@ Withdrawal must be as easy as consent. "Latest wins" is ordered by `occurred_at`
 changes in one transaction share a timestamp, and the wrong tiebreak resolves to *still consented*
 (0052).
 
-11.6b **What the owner may send a customer is decided by consent and the catalogue, never by the
-caller.** An offer needs current promotional consent; a service message needs service or
-promotional consent. Whether a template is promotional is the catalogue's flag (0134): no panel,
-REST client or parameter can relabel the birthday offer as a service message. The client-records
-gate has a negative control for exactly that.
-
 11.6a **Consent without notice is not consent.** Before or with the request, the customer is told -
 in their own language, one of `en` / `hi` / `hi_Latn` - **what** is collected, **why**, **who** the
 Data Fiduciary is (the salon, not Crayora), **how to withdraw**, **how to complain**, and to whom.
@@ -560,6 +554,12 @@ a customer, and the database refuses one that tries. Consent someone else gave i
 11.6c **`service_communication` is the service**, not marketing: booking confirmations, receipts and
 the reminder they asked for. It is not offered as a toggle; the way out is erasure. Everything else
 is opt-in and starts **off**.
+
+11.6d **What the owner may send a customer is decided by consent and the catalogue, never by the
+caller.** An offer needs current promotional consent; a service message needs service or
+promotional consent. Whether a template is promotional is the catalogue's flag (0134): no panel,
+REST client or parameter can relabel the birthday offer as a service message. The client-records
+gate has a negative control for exactly that.
 
 11.7 **The salon is the Data Fiduciary; Crayora is the Data Processor.** The app shows a
 **per-salon** grievance contact, not just a Crayora one.
@@ -576,6 +576,12 @@ checkable against a migration, a gate or an Edge Function. **If the software cha
 changes in the same commit** - a policy that describes a system we no longer run is worse evidence
 than no policy at all.
 
+11.7c **The owner's own details have their own notice.** For what the website collects from an
+applicant or owner, **Crayora is the Data Fiduciary**, and `site/public/privacy.html` (+ `-hi`,
+served at `craysalon.app/privacy`) says what, why, who handles it, for how long and how to use each
+right. It is linked where the number is asked for (`/login`), beside the two agreement boxes in the
+wizard, from the account page and from every footer. 11.7b applies to it word for word.
+
 11.8 Erasure is **anonymisation**: clear name and birthday, replace phone with its salted hash,
 detach `auth_user_id`, hard-delete photos from R2, **retain** financial rows against the anonymous
 id.
@@ -589,6 +595,12 @@ statutory period. Offer an export first, and require outstanding credit to be se
 by a CA**, and that confirmation is owed before the first real salon). The published privacy policy
 states this number to customers, so the retention job, this rule and that page move together or not
 at all.
+
+11.9b **An unpaid website application is erased, not kept.** The owner deletes it from their account
+page, or the daily schedule does after **90 days** with no activity (0137, `cray-retention`). The
+erase takes the row, its Vault key, its bank account, its emails and its OTP challenges together.
+**A paid or provisioned application is never erased through this path** - that is a salon behind an
+invoice, and it leaves by offboarding (11.9). The retention gate has a negative control for each half.
 
 11.10 **A breach has two clocks, and both start when we become AWARE.**
 **6 hours** to CERT-In for a listed cyber incident, and **72 hours** to the Data Protection Board

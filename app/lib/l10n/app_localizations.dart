@@ -791,7 +791,7 @@ abstract class AppL10n {
   /// No description provided for @noticeItemOptional.
   ///
   /// In en, this message translates to:
-  /// **'Your birthday and photos are optional, asked for separately, and off unless you say yes.'**
+  /// **'Your email (for receipts), birthday and photos are optional: kept only if you add them or say yes, and removable any time.'**
   String get noticeItemOptional;
 
   /// No description provided for @noticeFiduciary.

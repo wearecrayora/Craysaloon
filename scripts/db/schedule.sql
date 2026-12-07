@@ -22,7 +22,7 @@ create extension if not exists pg_cron;
 -- Unschedule first so this file is idempotent and the cadence can be changed by
 -- editing one line rather than by remembering what is already there.
 select cron.unschedule(jobid)
-  from cron.job where jobname in ('cray-automations', 'cray-nightly', 'cray-cron-history');
+  from cron.job where jobname in ('cray-automations', 'cray-nightly', 'cray-cron-history', 'cray-retention');
 
 -- Every minute (ARCHITECTURE 12.3: the escalation sweep runs every minute, and
 -- a booking confirmation's window is five). Bonus expiry and the expiry warning
@@ -54,6 +54,16 @@ select cron.schedule(
   'cray-cron-history',
   '30 19 * * *',
   $$delete from cron.job_run_details where end_time < now() - interval '7 days'$$
+);
+
+-- Retention (0137): website applications nobody has touched for 90 days and
+-- never paid for, with their Vault key, bank account and emails; and signup
+-- codes older than a day. Crayora is the Fiduciary for the owner's own data,
+-- and DPDP s.8(7) says it goes when its purpose has. 19:45 UTC = 01:15 IST.
+select cron.schedule(
+  'cray-retention',
+  '45 19 * * *',
+  $$select app.purge_abandoned_applications()$$
 );
 
 select jobname, schedule, active from cron.job order by jobname;

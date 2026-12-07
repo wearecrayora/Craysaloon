@@ -427,7 +427,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get noticeItemOptional =>
-      'Your birthday and photos are optional, asked for separately, and off unless you say yes.';
+      'Your email (for receipts), birthday and photos are optional: kept only if you add them or say yes, and removable any time.';
 
   @override
   String noticeFiduciary(String salonName) {

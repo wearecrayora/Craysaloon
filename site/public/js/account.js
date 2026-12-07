@@ -154,7 +154,56 @@ function render() {
         <p class="hint">${D.emails_off ? 'Reminder emails are off.' : 'If you leave the application unfinished, we send at most three reminder emails.'}</p>
       </section>
     </div>
+    <section class="card-step" id="data-sec">
+      <h2>Your data</h2>
+      ${dataView()}
+    </section>
     <p class="hint" style="text-align:center;margin-top:28px">Questions? Write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`;
+}
+
+// DPDP s.12 (0137): before payment, the owner erases their own application
+// from here - as easily as they filled it in. After payment the salon exists
+// behind an invoice, so erasure goes through Crayora and keeps the books.
+let delState = 'idle'; // idle | ask | busy | error
+function dataView() {
+  const unpaid = !['paid', 'provisioned'].includes(D.status);
+  const notice = `<p class="hint">How we use your details, how long we keep them and your rights: <a href="/privacy">privacy notice</a>.</p>`;
+  if (!unpaid) {
+    return `<p>To get a copy of your details, correct them, or close your account and erase them, write to
+      <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> from your email on file. We keep invoices and payment records as the law requires.</p>${notice}`;
+  }
+  if (delState === 'ask' || delState === 'busy' || delState === 'error') {
+    return `<div class="alert err" role="alert">
+        <p style="margin:0 0 10px"><b>Delete your application?</b> Your details, salon information, logo, bank account and payment keys
+        are erased now. This cannot be undone. You can always apply again.</p>
+        ${delState === 'error' ? '<p style="margin:0 0 10px">That didn’t work. Please try again.</p>' : ''}
+        <button class="btn small" type="button" data-del-yes ${delState === 'busy' ? 'disabled' : ''}>${delState === 'busy' ? 'Deleting…' : 'Yes, delete everything'}</button>
+        <button class="linkbtn" type="button" data-del-no style="margin-left:12px">Keep it</button>
+      </div>${notice}`;
+  }
+  return `<p>Changed your mind? You can delete your application and everything in it. If you leave it untouched for 90 days, we delete it for you.</p>
+    <button class="linkbtn" type="button" data-del-ask>Delete my application</button>${notice}`;
+}
+
+function renderData() {
+  const el = document.querySelector('#data-sec');
+  if (el) el.innerHTML = `<h2>Your data</h2>${dataView()}`;
+}
+
+async function deleteApplication() {
+  delState = 'busy';
+  renderData();
+  const r = await api('delete', withApp(session));
+  if (r.ok) {
+    clearSession();
+    $('#dash').innerHTML = `<div class="dash-head"><h1>Deleted</h1>
+      <p class="sub">Your application and everything in it has been erased. Thank you for considering Cray Salon.</p></div>
+      <a class="btn ghost" href="/">Back to the home page</a>`;
+    return;
+  }
+  delState = 'error';
+  renderData();
+  if (r.status === 409) load();
 }
 
 function renderGateway() {
@@ -180,6 +229,9 @@ document.addEventListener('click', async (ev) => {
   if (!t) return;
   if ('logout' in t.dataset) { logout(); return; }
   if ('retry' in t.dataset) { load(); return; }
+  if ('delAsk' in t.dataset) { delState = 'ask'; renderData(); return; }
+  if ('delNo' in t.dataset) { delState = 'idle'; renderData(); return; }
+  if ('delYes' in t.dataset) { await deleteApplication(); return; }
   if (bank.click(t)) return;
   await gateway.click(t, renderGateway);
 });

@@ -863,6 +863,7 @@ function drawerView() {
     ${!reach.promotional && (reach.service) ? '<p class="hint">They said no to offers, so only service messages are shown.</p>' : ''}
 
     <h3 class="pn-h3">Notes and follow-ups</h3>
+    <p class="hint" style="margin:-4px 0 8px">Only what helps you serve them. Nothing about their health, and nothing about children. They can ask to see these.</p>
     <form data-form="note" class="pn-note">
       <textarea name="body" rows="2" maxlength="1000" placeholder="E.g. Wants a keratin quote. Call on Friday." aria-label="Note">${esc(k.note)}</textarea>
       <div class="pn-bar">

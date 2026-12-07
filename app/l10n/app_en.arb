@@ -381,7 +381,7 @@
   "@noticeItemPhone": {},
   "noticeItemVisits": "Your name and your visits, so your history, balance and points stay right.",
   "@noticeItemVisits": {},
-  "noticeItemOptional": "Your birthday and photos are optional, asked for separately, and off unless you say yes.",
+  "noticeItemOptional": "Your email (for receipts), birthday and photos are optional: kept only if you add them or say yes, and removable any time.",
   "@noticeItemOptional": {},
   "noticeFiduciary": "{salonName} decides what it keeps and why. Crayora makes the app and stores it for them.",
   "@noticeFiduciary": {
