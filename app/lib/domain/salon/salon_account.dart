@@ -12,6 +12,8 @@ class SalonBilling {
     this.graceEndsAt,
     this.plan,
     this.monthlyPricePaise,
+    this.billingCycle = 'monthly',
+    this.renewalPaise,
   });
 
   static const open = SalonBilling(state: 'unbilled', readOnly: false);
@@ -28,6 +30,12 @@ class SalonBilling {
   /// business, and the server does not send it to one (0087).
   final String? plan;
   final int? monthlyPricePaise;
+
+  /// 0138: 'monthly' or 'yearly', and what the next period costs for it.
+  final String billingCycle;
+  final int? renewalPaise;
+
+  bool get yearly => billingCycle == 'yearly';
 
   bool get lapsed => state == 'grace' || state == 'suspended' || state == 'purge_due';
 }

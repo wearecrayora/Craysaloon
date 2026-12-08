@@ -1188,6 +1188,8 @@ class SupabaseCrayApi
         graceEndsAt: _time(row['grace_ends_at']),
         plan: row['plan'] as String?,
         monthlyPricePaise: (row['monthly_price_paise'] as num?)?.toInt(),
+        billingCycle: row['billing_cycle'] as String? ?? 'monthly',
+        renewalPaise: (row['renewal_paise'] as num?)?.toInt(),
       );
     } on PostgrestException catch (e) {
       throw CrayApiException(e.code == '42501' ? CrayErrorKind.forbidden : _postgrestKind(e));

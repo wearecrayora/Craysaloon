@@ -15,6 +15,7 @@ const SALONS: Item[] = [
   { key: 'salons', href: '/', label: 'Salons', icon: 'store' },
   { key: 'clients', href: '/clients', label: 'Clients & payments', icon: 'briefcase' },
   { key: 'signups', href: '/signups', label: 'Leads & signups', icon: 'list' },
+  { key: 'coupons', href: '/coupons', label: 'Coupons', icon: 'tag' },
   { key: 'provision', href: '/provision', label: 'New salon', icon: 'plus' },
 ];
 
@@ -122,6 +123,7 @@ const ICONS = {
   rupee: 'M7 4h10M7 9h10M7 4c4.5 0 6 2 6 5s-2 5-6 5l7 6',
   cog: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   plus: 'M12 5v14M5 12h14',
+  tag: 'M3 12V3h9l9 9-9 9-9-9zM7.5 7.5h.01',
   palette:
     'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 005-5c0-4.4-4-7.8-9-7.8zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01',
   scissors: 'M6 6a3 3 0 100 .01M6 18a3 3 0 100 .01M8.5 7.5L20 18M8.5 16.5L20 6',

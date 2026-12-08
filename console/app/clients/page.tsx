@@ -53,7 +53,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   });
 
   const live = all.filter((c) => c.status === 'active');
-  const mrr = live.reduce((n, c) => n + Number(c.monthly_price_paise ?? 0), 0);
+  // A yearly salon counts at a twelfth of what it pays a year (0138), as platform_metrics does.
+  const mrr = live.reduce(
+    (n, c) => n + (c.billing_cycle === 'yearly' ? Math.round(Number(c.renewal_paise ?? 0) / 12) : Number(c.monthly_price_paise ?? 0)),
+    0,
+  );
   const dueWeek = all.filter((c) => {
     const d = inDays(c.renews_at);
     return c.billing === 'active' && d !== null && d >= 0 && d <= 7;
@@ -142,7 +146,9 @@ function ClientLine({ c, level, next }: { c: ClientRow; level: 'red' | 'yellow' 
       <td>
         {c.plan ?? '—'}
         <br />
-        <small className="hint">{formatPaise(c.monthly_price_paise)}/month</small>
+        <small className="hint">
+          {c.billing_cycle === 'yearly' ? `${formatPaise(c.renewal_paise)}/year` : `${formatPaise(c.monthly_price_paise)}/month`}
+        </small>
       </td>
       <td>
         {fmt(c.renews_at)}

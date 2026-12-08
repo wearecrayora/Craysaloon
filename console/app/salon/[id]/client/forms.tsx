@@ -72,7 +72,7 @@ export function DoneButton({ salonId, noteId }: { salonId: string; noteId: strin
   );
 }
 
-export function LinkForm({ salonId, monthlyPaise, facts, phone }: { salonId: string; monthlyPaise: number; facts: WaFacts; phone: string | null }) {
+export function LinkForm({ salonId, amountPaise, months, facts, phone }: { salonId: string; amountPaise: number; months: number; facts: WaFacts; phone: string | null }) {
   const [s, act, busy] = useActionState(createLinkAction, empty);
   return (
     <form action={act} className="card">
@@ -84,11 +84,11 @@ export function LinkForm({ salonId, monthlyPaise, facts, phone }: { salonId: str
       <div className="row">
         <div>
           <label htmlFor="l-amount">Amount (₹)</label>
-          <input id="l-amount" name="amount" inputMode="decimal" defaultValue={monthlyPaise ? String(monthlyPaise / 100) : ''} />
+          <input id="l-amount" name="amount" inputMode="decimal" defaultValue={amountPaise ? String(amountPaise / 100) : ''} />
         </div>
         <div>
           <label htmlFor="l-months">Months it covers</label>
-          <input id="l-months" name="months" type="number" min={1} max={24} defaultValue={1} />
+          <input id="l-months" name="months" type="number" min={1} max={24} defaultValue={months} />
         </div>
         <div>
           <label htmlFor="l-days">Link works for (days)</label>

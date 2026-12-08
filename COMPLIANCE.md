@@ -330,6 +330,15 @@ checked against the system as it now runs - the owner wizard, the website, the c
   (`node scripts/db/run.mjs file scripts/db/schedule.sql`) - until then the owner's own delete works
   and the 90-day purge does not run.
 
+**0138 (8 Dec 2026): yearly billing and coupons - dark-pattern check.** Monthly is pre-selected on
+the home page, in the wizard and in the console; yearly is shown with its full 12-month price and
+the rupee saving, never only a per-month figure. The payment step shows the list price, the yearly
+discount, the code's discount and the total before Razorpay opens. A free trial says plainly that
+it takes Re 1 now and that the plan price is due when it ends; the salon terms (`2026-12-08.2`, s.3)
+say the same, and that a started year is not refunded once live (the full first payment is refunded
+if we cannot set the salon live). A coupon limited to one mobile stores only its hash and last four
+digits. No new personal data, processor or purpose.
+
 ## 5. What changed today
 
 Built and gated this session (migrations 0051–0052, `privacy/data_rights_test.sql`, 22 assertions):

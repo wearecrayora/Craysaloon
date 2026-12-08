@@ -25,6 +25,9 @@ export type ClientRow = {
   owner_email: string | null;
   plan: string | null;
   monthly_price_paise: number | string | null;
+  /** 0138 */
+  billing_cycle?: 'monthly' | 'yearly' | null;
+  renewal_paise?: number | string | null;
   billing: 'unbilled' | 'active' | 'grace' | 'suspended' | 'purge_due' | string;
   renews_at: string | null;
   paid_total_paise: number | string;

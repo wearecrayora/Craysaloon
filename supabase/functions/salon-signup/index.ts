@@ -17,7 +17,10 @@
 //   POST { action: 'gateway_save', application_id, token, provider,
 //          key_id, key_secret, webhook_secret }                  (checked with Razorpay first)
 //   POST { action: 'gateway_interest', application_id, token, provider }
-//   POST { action: 'checkout', application_id, token }           -> Razorpay order
+//   POST { action: 'quote',    application_id, token, cycle?, coupon? }
+//                                                                -> the price, no order (0138)
+//   POST { action: 'checkout', application_id, token, cycle?, coupon? }
+//                                                                -> Razorpay order
 //   POST { action: 'confirm',  application_id, token,
 //          razorpay_order_id?, razorpay_payment_id?, razorpay_signature? }
 //
@@ -429,14 +432,49 @@ async function handle(req: Request, body: Body): Promise<Response> {
     return json(200, data);
   }
 
-  if (action === 'checkout') {
-    const { data: co, error } = await db.rpc('signup_checkout', { p_id: id, p_token_hash: th });
+  // 0138 (ADR-45): monthly or yearly, and a code the owner typed. Both are
+  // priced by the database - never by this function, never by the browser.
+  const cycle = str(body.cycle) === 'yearly' ? 'yearly' : 'monthly';
+  const coupon = str(body.coupon).trim().slice(0, 40) || null;
+
+  if (action === 'quote' || action === 'checkout') {
+    const { data: co, error } = await db.rpc('signup_checkout', {
+      p_id: id,
+      p_token_hash: th,
+      p_cycle: cycle,
+      p_coupon: coupon,
+    });
     if (error) return json(500, { error: 'internal' });
     if (!co?.ok) {
       if (co?.reason === 'incomplete') return json(422, { error: 'incomplete', missing: co.missing });
       if (co?.reason === 'already_paid') return json(409, { error: 'already_paid' });
+      if (co?.reason === 'coupon') {
+        return json(422, {
+          error: 'coupon',
+          coupon_error: co.coupon_error,
+          plans: co.plans ?? null,
+          cycles: co.cycles ?? null,
+        });
+      }
+      if (co?.reason === 'bad_cycle' || co?.reason === 'no_plan') return json(400, { error: co.reason });
       return json(401, { error: 'not_found' });
     }
+
+    const price = {
+      plan: co.plan,
+      plan_name: co.plan_name,
+      cycle: co.cycle,
+      months: co.months,
+      monthly_price_paise: Number(co.monthly_price_paise),
+      full_price_paise: Number(co.full_price_paise),
+      list_price_paise: Number(co.list_price_paise),
+      discount_paise: Number(co.discount_paise),
+      amount_paise: Number(co.amount_paise),
+      trial_days: co.trial_days ?? null,
+      bonus_days: co.bonus_days ?? null,
+      coupon: co.coupon ?? null,
+    };
+    if (action === 'quote') return json(200, price);
     const rzp = crayoraRazorpay();
     if (!rzp) {
       await alert('signup_no_razorpay_account');
@@ -448,7 +486,13 @@ async function handle(req: Request, body: Body): Promise<Response> {
       const made = await createOrder(rzp, {
         amountPaise: Number(co.amount_paise),
         receipt: id,
-        notes: { application_id: id, plan: co.plan, kind: 'cray_salon_subscription' },
+        notes: {
+          application_id: id,
+          plan: co.plan,
+          cycle: co.cycle,
+          coupon: co.coupon?.code ?? '',
+          kind: 'cray_salon_subscription',
+        },
       });
       if (!made.ok) {
         await alert('signup_order_failed', { reason: made.reason });
@@ -460,17 +504,22 @@ async function handle(req: Request, body: Body): Promise<Response> {
         p_token_hash: th,
         p_order_id: orderId,
         p_amount_paise: Number(co.amount_paise),
+        p_cycle: cycle,
+        p_coupon: coupon,
       });
-      if (recErr || !rec?.ok) return json(500, { error: 'internal' });
+      if (recErr || !rec?.ok) {
+        // The code ran out between the quote and the order (another salon
+        // took the last use): say so, so the page can ask again.
+        if (rec?.reason === 'coupon') return json(422, { error: 'coupon', coupon_error: rec.coupon_error });
+        return json(500, { error: 'internal' });
+      }
     }
 
     return json(200, {
+      ...price,
       key_id: rzp.keyId,
       order_id: orderId,
-      amount_paise: Number(co.amount_paise),
       currency: 'INR',
-      plan: co.plan,
-      plan_name: co.plan_name,
       prefill: { name: co.owner_name, email: co.owner_email, contact: co.owner_phone },
       salon_name: co.salon_name,
     });

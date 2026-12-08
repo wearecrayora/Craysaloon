@@ -166,3 +166,23 @@ test('a renewal reminder carries the payment link when there is one', () => {
   assert.match(render('owner_renewal_due', erp).html, /https:\/\/rzp\.io\/i\/abc/);
   assert.match(render('owner_renewal_due', { ...erp, pay_url: null }).text, /send you a payment link/);
 });
+
+test('0138: the review email says yearly, and names the code and what it gave', () => {
+  const r = render('admin_review', {
+    ...p,
+    cycle: 'yearly',
+    amount_paise: 5399400,
+    coupon_code: 'HALF-ONCE',
+    coupon: { kind: 'percent', percent_bp: 5000 },
+    paid_until: '2027-12-08T10:00:00Z',
+  });
+  assert.match(r.html, /Yearly/);
+  assert.match(r.html, /HALF-ONCE - 50% off/);
+  assert.match(r.html, /paid for a year/);
+});
+
+test('0138: a trial is called a trial, and a yearly renewal is a year', () => {
+  assert.match(render('owner_received', { ...p, trial_days: 14, coupon_code: 'TRIAL14' }).html, /a 14-day trial/);
+  assert.match(render('owner_renewal_due', { ...p, renews_at: '2027-12-08', amount_paise: 10798900, cycle: 'yearly' }).text, /₹1,07,989 a year/);
+  assert.match(render('owner_renewal_due', { ...p, renews_at: '2027-12-08', amount_paise: 999900 }).text, /₹9,999 a month/);
+});

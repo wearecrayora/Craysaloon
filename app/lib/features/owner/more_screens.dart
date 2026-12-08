@@ -558,7 +558,9 @@ class BillingScreen extends ConsumerWidget {
       children: [
         if (billing.plan != null) _Field(l10n.billingPlan, billing.plan!),
         _Field(l10n.billingStatus, state),
-        if (billing.monthlyPricePaise != null)
+        if (billing.yearly && billing.renewalPaise != null)
+          _Field(l10n.billingYearly, rupees(billing.renewalPaise!))
+        else if (billing.monthlyPricePaise != null)
           _Field(l10n.billingMonthly, rupees(billing.monthlyPricePaise!)),
         if (billing.renewsAt != null)
           _Field(

@@ -52,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     salonName: p.display_name,
     joinCode: p.join_code,
     plan: p.plan,
-    amountPaise: p.monthly_price_paise,
+    amountPaise: p.renewal_paise ?? p.monthly_price_paise,
     renewsAt: p.renews_at,
     payUrl: openLink?.short_url ?? null,
     invoiceNumber: lastInvoice?.number ?? null,
@@ -89,7 +89,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
       <div className="kpis">
         <div className="kpi"><small>Plan</small><strong>{p.plan ?? '—'}</strong></div>
-        <div className="kpi"><small>Monthly</small><strong>{formatPaise(p.monthly_price_paise)}</strong></div>
+        {p.billing_cycle === 'yearly' ? (
+          <div className="kpi"><small>Yearly</small><strong>{formatPaise(p.renewal_paise)}</strong></div>
+        ) : (
+          <div className="kpi"><small>Monthly</small><strong>{formatPaise(p.monthly_price_paise)}</strong></div>
+        )}
         <div className="kpi"><small>Paid until</small><strong>{fmt(p.renews_at)}</strong></div>
         <div className="kpi"><small>Paid to Crayora</small><strong>{formatPaise(collected)}</strong></div>
         <div className="kpi"><small>Their customers</small><strong>{d.counts.customers}</strong></div>
@@ -130,7 +134,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </div>
 
       <h2>Renewal payment links</h2>
-      <LinkForm salonId={id} monthlyPaise={Number(p.monthly_price_paise ?? 0)} facts={facts} phone={d.owner.phone} />
+      <LinkForm salonId={id} amountPaise={Number(p.renewal_paise ?? p.monthly_price_paise ?? 0)} months={p.billing_cycle === 'yearly' ? 12 : 1} facts={facts} phone={d.owner.phone} />
       {d.links.length > 0 && (
         <div className="card" style={{ overflowX: 'auto' }}>
           <table>

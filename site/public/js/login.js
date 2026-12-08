@@ -24,6 +24,11 @@ function nextUrl() {
   if (plan && /^(starter|growth|pro)$/.test(plan) && n.startsWith('/start') && !n.includes('plan=')) {
     n += (n.includes('?') ? '&' : '?') + `plan=${plan}`;
   }
+  // 0138: monthly or yearly, as chosen on the pricing page.
+  const cycle = q.get('cycle');
+  if ((cycle === 'yearly' || cycle === 'monthly') && n.startsWith('/start') && !n.includes('cycle=')) {
+    n += (n.includes('?') ? '&' : '?') + `cycle=${cycle}`;
+  }
   return n;
 }
 

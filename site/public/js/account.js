@@ -10,6 +10,14 @@ import { createGateway } from './gateway.js';
 import { createBank } from './bank.js';
 
 const $ = (s) => document.querySelector(s);
+// 0138: the cycle of the order made, else the one chosen in the wizard.
+const cycleOf = (d) => (d.amount_paise ? d.billing_cycle : d.data?.billing?.cycle) === 'yearly' ? 'yearly' : 'monthly';
+const yearlyOf = (monthly) => Math.round(monthly * 12 * 0.9);
+// What the first payment buys, in words: "first month", "first year", "14-day trial".
+function boughtWords(d) {
+  if (d.trial_days) return `${d.trial_days}-day trial`;
+  return cycleOf(d) === 'yearly' ? 'first year' : 'first month';
+}
 const session = requireLogin('/account');
 
 const MILESTONES = [
@@ -80,10 +88,10 @@ function next() {
     return { title: 'Continue your application', text: missing.length ? `Still to fill in: ${esc(missing.slice(0, 5).join(', '))}${missing.length > 5 ? '…' : ''}.` : 'Pick up where you left off.', cta: 'Continue', href: '/start' };
   }
   if (s === 'ready') {
-    return { title: 'Everything is filled in', text: 'Review your details and pay the first month. Your salon is created the moment the payment is confirmed.', cta: 'Review and pay', href: '/start' };
+    return { title: 'Everything is filled in', text: 'Review your details and pay. A coupon code goes in on the payment step. Your salon is created the moment the payment is confirmed.', cta: 'Review and pay', href: '/start' };
   }
   if (s === 'checkout') {
-    return { title: 'Only the payment is left', text: `Pay ${rupees((D.amount_paise || PLANS[D.plan]?.price * 100) / 100)} for your first month. If you already paid, open it and tap “I’ve paid. Check again”.`, cta: 'Go to payment', href: '/start' };
+    return { title: 'Only the payment is left', text: `Pay ${rupees((D.amount_paise || PLANS[D.plan]?.price * 100) / 100)} for your ${boughtWords(D)}${D.coupon_code ? ` (code ${esc(D.coupon_code)})` : ''}. If you already paid, open it and tap “I’ve paid. Check again”.`, cta: 'Go to payment', href: '/start' };
   }
   if (s === 'paid') {
     return { title: 'Payment received', text: `We’re finishing setting up your salon and will call you on ${esc(prettyPhone(D.owner_phone))}. You don’t need to pay again.` };
@@ -144,8 +152,10 @@ function render() {
     <div class="dash-grid">
       <section class="card-step">
         <h2>Plan</h2>
-        <p><b>${esc(plan?.name || D.plan)}</b> · <span class="num">${rupees(plan?.price)}</span> a month · no setup fee</p>
-        ${paid ? `<p class="hint">First month paid${D.paid_at ? ` on ${new Date(D.paid_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}.</p>`
+        <p><b>${esc(plan?.name || D.plan)}</b> · ${cycleOf(D) === 'yearly'
+          ? `<span class="num">${rupees(yearlyOf(plan?.price || 0))}</span> a year (10% off)`
+          : `<span class="num">${rupees(plan?.price)}</span> a month`} · no setup fee</p>
+        ${paid ? `<p class="hint">${boughtWords(D).replace(/^./, (c) => c.toUpperCase())} paid${D.paid_at ? ` on ${new Date(D.paid_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}${D.coupon_code ? ` with code ${esc(D.coupon_code)}` : ''}${D.bonus_days ? `, plus ${D.bonus_days} extra days` : ''}.${D.paid_until ? ` Paid until ${new Date(D.paid_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''}</p>`
           : `<a class="linkbtn" href="/start?step=plan">Change plan</a>`}
       </section>
       <section class="card-step">

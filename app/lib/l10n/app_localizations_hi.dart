@@ -1453,6 +1453,9 @@ class AppL10nHi extends AppL10n {
   String get billingMonthly => 'मासिक';
 
   @override
+  String get billingYearly => 'वार्षिक';
+
+  @override
   String get billingPaidUntil => 'कब तक भुगतान है';
 
   @override
@@ -4126,6 +4129,9 @@ class AppL10nHiLatn extends AppL10nHi {
 
   @override
   String get billingMonthly => 'Monthly';
+
+  @override
+  String get billingYearly => 'Yearly';
 
   @override
   String get billingPaidUntil => 'Kab tak paid hai';

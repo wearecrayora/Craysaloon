@@ -610,6 +610,48 @@ const SIGNUP_CANARY = `
 
 const SIGNUP_MUST_FAIL = [/nor a payment of a different amount/];
 
+// 0138 (ADR-45): coupons. Two ways a code quietly gives away more than it
+// says: a quote that stops counting uses, so a one-time code works for every
+// salon; and a quote without the Re 1 floor, so a 100% or trial code makes an
+// order of nothing - and a salon that no payment created (RULES 6.1). The
+// coupons gate must notice both.
+const COUPONS_TEST = 'supabase/tests/billing/coupons_test.sql';
+const COUPON_LIMIT_CANARY = `
+  do $canary$
+  declare
+    v_def text;
+    v_new text;
+  begin
+    select pg_get_functiondef(p.oid) into strict v_def
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'app' and p.proname = 'signup_quote';
+    v_new := replace(v_def, 'if v_used >= c.max_redemptions then', 'if false then');
+    if v_new = v_def then raise exception 'coupon canary: the use limit moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+
+const COUPON_LIMIT_MUST_FAIL = [/a one-time code held by one order cannot be used by another/];
+
+const COUPON_FLOOR_CANARY = `
+  do $canary$
+  declare
+    v_def text;
+    v_new text;
+  begin
+    select pg_get_functiondef(p.oid) into strict v_def
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'app' and p.proname = 'signup_quote';
+    v_new := replace(v_def, 'v_amount := greatest(v_list - v_disc, 100);', 'v_amount := v_list - v_disc;');
+    if v_new = v_def then raise exception 'coupon canary: the Re 1 floor moved'; end if;
+    execute v_new;
+  end;
+  $canary$;
+`;
+
+const COUPON_FLOOR_MUST_FAIL = [/a 100% code still costs Re 1/];
+
 // 0124, RULES 8.12 as amended: the applicant may enter the salon's Razorpay
 // keys only until it is live. A save that forgets to look at the salon's status
 // would let the website rewrite a live salon's payment keys.
@@ -1131,6 +1173,18 @@ try {
       RETENTION_TEST,
       RETENTION_VAULT_CANARY,
       RETENTION_VAULT_MUST_FAIL,
+    ),
+    await check(
+      'coupons / a one-time code that any number of salons can use',
+      COUPONS_TEST,
+      COUPON_LIMIT_CANARY,
+      COUPON_LIMIT_MUST_FAIL,
+    ),
+    await check(
+      'coupons / a 100% code that makes an order of nothing',
+      COUPONS_TEST,
+      COUPON_FLOOR_CANARY,
+      COUPON_FLOOR_MUST_FAIL,
     ),
   ];
 

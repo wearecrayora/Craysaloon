@@ -108,6 +108,9 @@ select is(
         -- Read-only and STABLE: the console's client list (0131). Every note,
         -- bank change, reveal and payment link on a client audits.
         'client_list',
+        -- Read-only and STABLE: the console's coupon list (0138). Creating a
+        -- code and switching one off are what audit.
+        'coupon_list',
         -- Infrastructure: it changes grants, not tenant data, and is called
         -- from migrations rather than from the console (0020).
         'close_privileges'

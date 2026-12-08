@@ -110,7 +110,7 @@
 <!-- ============================== FACTS ============================== -->
 <section class="facts">
   <div class="wrap">
-    <div class="fact reveal"><b class="num">₹0</b><span>Setup fee. Sirf monthly plan.</span></div>
+    <div class="fact reveal"><b class="num">₹0</b><span>Setup fee. Monthly ya saal bhar ka plan.</span></div>
     <div class="fact reveal" style="--d:.06s"><b class="num">10 min</b><span>Online apply karne mein lagte hain.</span></div>
     <div class="fact reveal" style="--d:.12s"><b class="num">1 din</b><span>Mein aapka salon live, aam taur par.</span></div>
     <div class="fact reveal" style="--d:.18s"><b class="num">3</b><span>Bhashayein: English, हिन्दी, Hinglish.</span></div>
@@ -298,7 +298,7 @@
       <li class="reveal" style="--d:.1s"><h3>Wallet ka pakka hisaab</h3><p>Har rupaye ki entry, kabhi mitti nahi. Diya hua paisa kabhi expire nahi hota, bonus ki expiry aap tay karte hain.</p></li>
       <li class="reveal"><h3>Har customer ki bhasha</h3><p>English, हिन्दी aur Hinglish. Customer jo chune, message usi mein.</p></li>
       <li class="reveal" style="--d:.05s"><h3>Data safe, kanoon ke hisaab se</h3><p>Har salon ka data alag. Customer ki marzi ke bina offer nahi. DPDP ke hisaab se bana.</p></li>
-      <li class="reveal" style="--d:.1s"><h3>Koi setup fee nahi</h3><p>Sirf monthly plan. Pehla mahina apply karte waqt, online.</p></li>
+      <li class="reveal" style="--d:.1s"><h3>Koi setup fee nahi</h3><p>Monthly ya yearly plan, yearly par 10% kam. Pehla mahina (ya saal) apply karte waqt, online.</p></li>
     </ol>
   </div>
 </section>
@@ -323,16 +323,26 @@
   <div class="wrap">
     <div class="intro reveal">
       <p class="eyebrow">Pricing</p>
-      <h2>Seedhe monthly plan. Koi setup fee nahi.</h2>
-      <p>Pehla mahina apply karte waqt. Plan badalna ho ya band karna ho, agla mahina shuru hone se pehle bata dijiye.</p>
+      <h2>Seedha plan. Koi setup fee nahi.</h2>
+      <p>Mahine ka plan lijiye, ya saal bhar ka ek saath aur 10% bachaiye. Pehla payment apply karte waqt. Plan badalna ho ya band karna ho, agla period shuru hone se pehle bata dijiye.</p>
     </div>
+
+    <fieldset class="cycle-toggle reveal">
+      <legend class="sr-only">Billing</legend>
+      <input type="radio" name="cycle" id="cyc-m" value="monthly" checked>
+      <label for="cyc-m">Monthly</label>
+      <input type="radio" name="cycle" id="cyc-y" value="yearly">
+      <label for="cyc-y">Yearly <span class="off">10% kam</span></label>
+    </fieldset>
 
     <div class="plans">
       <article class="plan">
         <h3>Starter</h3>
         <p class="for">Chhote salon ke liye, jo apne regulars ko app par laana chahte hain.</p>
-        <div class="price num">₹4,999 <small>/ month</small></div>
-        <p class="billing">Monthly · koi setup fee nahi</p>
+        <div class="price num m">₹4,999 <small>/ month</small></div>
+        <div class="price num y">₹53,989 <small>/ saal</small></div>
+        <p class="billing m">Monthly · koi setup fee nahi</p>
+        <p class="billing y">Saal bhar ek saath · ₹4,499/month jaisa<br><span class="save">₹5,999 ki bachat</span></p>
         <ul>
           <li>Aapke logo aur colours wala app</li>
           <li>Booking aur khaali slot</li>
@@ -347,14 +357,17 @@
           <li class="no">Refer &amp; earn</li>
           <li class="no">Retention dashboard</li>
         </ul>
-        <a class="btn ghost block" href="/login?next=start&amp;plan=starter">Starter chunein</a>
+        <a class="m btn ghost block" href="/login?next=start&amp;plan=starter">Starter chunein</a>
+        <a class="y btn ghost block" href="/login?next=start&amp;plan=starter&amp;cycle=yearly">Starter chunein (yearly)</a>
       </article>
 
       <article class="plan">
         <h3>Growth</h3>
         <p class="for">Busy salon ke liye, jo har visit par zyada bechna chahte hain.</p>
-        <div class="price num">₹8,999 <small>/ month</small></div>
-        <p class="billing">Monthly · koi setup fee nahi</p>
+        <div class="price num m">₹8,999 <small>/ month</small></div>
+        <div class="price num y">₹97,189 <small>/ saal</small></div>
+        <p class="billing m">Monthly · koi setup fee nahi</p>
+        <p class="billing y">Saal bhar ek saath · ₹8,099/month jaisa<br><span class="save">₹10,799 ki bachat</span></p>
         <ul>
           <li>Starter ka sab kuch</li>
           <li><strong>5</strong> staff logins</li>
@@ -368,15 +381,18 @@
           <li class="no">Sab customers ko announcement</li>
           <li class="no">Priority support</li>
         </ul>
-        <a class="btn ghost block" href="/login?next=start&amp;plan=growth">Growth chunein</a>
+        <a class="m btn ghost block" href="/login?next=start&amp;plan=growth">Growth chunein</a>
+        <a class="y btn ghost block" href="/login?next=start&amp;plan=growth&amp;cycle=yearly">Growth chunein (yearly)</a>
       </article>
 
       <article class="plan pro">
         <span class="badge">Sabse faydemand</span>
         <h3>Pro</h3>
         <p class="for">Cray Salon ka sab kuch, badhne wale salon ke liye.</p>
-        <div class="price num">₹9,999 <small>/ month</small></div>
-        <p class="billing">Monthly · koi setup fee nahi<br><span class="save">Growth se sirf ₹1,000 zyada</span></p>
+        <div class="price num m">₹9,999 <small>/ month</small></div>
+        <div class="price num y">₹1,07,989 <small>/ saal</small></div>
+        <p class="billing m">Monthly · koi setup fee nahi<br><span class="save">Growth se sirf ₹1,000 zyada</span></p>
+        <p class="billing y">Saal bhar ek saath · ₹8,999/month jaisa<br><span class="save">₹11,999 ki bachat</span></p>
         <ul>
           <li>Growth ka sab kuch</li>
           <li><strong>Unlimited</strong> staff logins</li>
@@ -387,7 +403,8 @@
           <li>Priority WhatsApp aur phone support</li>
           <li>Naye features aate hi shaamil</li>
         </ul>
-        <a class="btn accent block" href="/login?next=start&amp;plan=pro">Pro chunein <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="m btn accent block" href="/login?next=start&amp;plan=pro">Pro chunein <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="y btn accent block" href="/login?next=start&amp;plan=pro&amp;cycle=yearly">Pro chunein (yearly) <span class="arrow" aria-hidden="true">→</span></a>
       </article>
     </div>
 
@@ -438,13 +455,14 @@
       <p class="faq-help">Kuch aur poochna hai? <a href="mailto:hello@craysalon.app">hello@craysalon.app</a> par likhiye.</p>
     </div>
     <div>
-      <details><summary>Kya koi setup fee hai?</summary><p>Nahi. Sirf monthly plan. Pehla mahina apply karte waqt online dete hain, aur payment confirm hote hi aapka salon ban jaata hai.</p></details>
+      <details><summary>Kya koi setup fee hai?</summary><p>Nahi. Plan monthly ho ya yearly, setup fee kabhi nahi. Pehla mahina (yearly mein pura saal, 10% kam) apply karte waqt online dete hain, aur payment confirm hote hi aapka salon ban jaata hai.</p></details>
       <details><summary>Customer ka paisa kahan jaata hai?</summary><p>Seedha aapke salon ke apne Razorpay account mein, aur wahan se aapke bank mein. Crayora use kabhi nahi rakhta. Wallet ka credit sirf aapke salon par chalta hai.</p></details>
       <details><summary>Payment ke baad kya hota hai?</summary><p>Aapka salon turant apne salon code ke saath ban jaata hai. Hamari team details check karti hai, Razorpay jodti hai aur salon live karti hai, aam taur par ek working day mein. Phir aap app install karke salon code daalte hain aur apne verified number se login karte hain.</p></details>
       <details><summary>Shuru karne ke liye kya chahiye?</summary><p>Aapka mobile number, services aur unke rate, aur salon ki timing. Logo ho to achha, zaroori nahi. Online payment ke liye salon ke naam ka Razorpay account chahiye, use banane mein hum madad karte hain.</p></details>
       <details><summary>Kya customer ko kuch download karna padega?</summary><p>Haan, Cray Salon app. Pehle Android, iPhone jald. Aapka QR scan karte hi app aapke salon ka ban jaata hai, aapke naam aur colours ke saath.</p></details>
       <details><summary>Kya main customers ko WhatsApp kar sakta hoon?</summary><p>Haan, salon panel se. Message customer ki bhasha mein pehle se likha milta hai, aur aapke apne WhatsApp se jaata hai. Offer sirf unhe jaata hai jinhone haan kaha hai.</p></details>
-      <details><summary>Kya baad mein plan badal sakte hain?</summary><p>Haan. Hume likhiye, naya plan agle mahine se shuru hoga.</p></details>
+      <details><summary>Kya baad mein plan badal sakte hain?</summary><p>Haan. Hume likhiye, naya plan (ya monthly se yearly) agle billing period se shuru hoga.</p></details>
+      <details><summary>Coupon code kahan daalein?</summary><p>Apply karne ke aakhri step par, payment se theek pehle. Code se discount, free trial ya extra din mil sakte hain; total wahin dikh jaata hai.</p></details>
       <details><summary>Kya yeh Hindi mein chalta hai?</summary><p>Haan. Customer app English, हिन्दी ya Hinglish mein chala sakte hain, aur messages bhi usi bhasha mein jaate hain.</p></details>
       <details><summary>Customers ka data safe hai?</summary><p>Har salon ka data baaki sab salons se alag rehta hai. Customer khud chunta hai ki kis cheez ke liye haan kahe, kabhi bhi apna faisla badal sakta hai, aur apna data delete karne ko keh sakta hai.</p></details>
     </div>

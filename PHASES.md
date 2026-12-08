@@ -632,6 +632,11 @@ ADR-42), and owners can apply and pay on the new website (`site/`, 0123, ADR-43;
 month. Plan feature limits are sold but **not yet enforced in the app**, and renewals are still
 recorded by hand in the console.
 
+**8 Dec 2026 — off-plan change:** yearly billing (10% off 12 months; monthly stays the default)
+and coupon codes on the website's payment step - discount, extra days or a Re 1 free trial; plan,
+cycle, date, use and one-owner limits; created by a super-admin on the console's `/coupons` (0138,
+ADR-46, RULES 6.4d; gate `billing/coupons_test.sql`, 64 assertions, with two negative controls).
+
 **6 Dec 2026 — off-plan change:** owner accounts on the website (one login page, `/account`
 dashboard), lead and review emails to Crayora, at most three abandoned-application reminders, a
 Razorpay-keys step locked at go-live, "Leads & signups" in the console (0124, ADR-44, RULES 6.4c and

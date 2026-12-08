@@ -49,7 +49,7 @@ Three decisions override every older line in this document that disagrees with t
 |---|---|---|
 | **OTP** | The salon's own Message Central account; Crayora's a fault fallback; trial, grace and block | **Crayora's one 2Factor account sends and verifies every salon's OTP** (ARCHITECTURE ADR-42, migration 0122). No per-salon OTP setup, no trial, no grace, no block |
 | **Acquisition** | Sales-led: Crayora provisions every salon in the console | **Owners apply and pay on the website** (`site/`, ADR-43, 0123): an eight-step form with a tracker, the first month paid by Razorpay to Crayora, the salon created in `setup` only after the server confirms the payment. **Crayora still switches every salon on.** The console path remains for salons set up by hand |
-| **Pricing** | Setup fee ₹10,000–₹20,000 + Starter ₹399 / Growth ₹799 / Pro ₹1,499 | **No setup fee. Monthly: Starter ₹4,999 · Growth ₹8,999 · Pro ₹9,999** (`public.plans`). Growth is priced so Pro is the obvious choice |
+| **Pricing** | Setup fee ₹10,000–₹20,000 + Starter ₹399 / Growth ₹799 / Pro ₹1,499 | **No setup fee. Monthly: Starter ₹4,999 · Growth ₹8,999 · Pro ₹9,999** (`public.plans`), **or yearly at 12 months less 10%** (₹53,989 · ₹97,189 · ₹1,07,989; monthly is the default). **Coupon codes** for the first payment (0138). Growth is priced so Pro is the obvious choice |
 
 Plan contents (sold on the website; enforcement in the app is not built yet):
 
@@ -1174,7 +1174,7 @@ own bank account** — Crayora never holds customer funds. Consequences:
 | Component | Detail |
 |---|---|
 | **Setup fee** | *(Removed 5 Dec 2026 - v4.8. Kept below for the record.)* **₹10,000–₹20,000 one-time, collected manually** — cash or bank transfer, outside the system. The console records amount, date and reference, and the operator then **switches the salon on by hand** (§6.2) |
-| **Subscription** | **Starter ₹4,999/mo · Growth ₹8,999/mo · Pro ₹9,999/mo** (v4.8). The first month is paid on the website through Razorpay, on **Crayora's own** account - this is Crayora's revenue, not customer money, so ADR-31's settlement boundary is untouched. Later months are recorded in the console |
+| **Subscription** | **Starter ₹4,999/mo · Growth ₹8,999/mo · Pro ₹9,999/mo** (v4.8). The first month is paid on the website through Razorpay, on **Crayora's own** account - this is Crayora's revenue, not customer money, so ADR-31's settlement boundary is untouched. Later months are recorded in the console · **Yearly (8 Dec 2026, 0138):** 12 months less 10%, never pre-selected; renewals at the cycle's full price · **Coupons:** created by a super-admin on the console; percent or rupees off, extra days, or a free trial; limits by plan, cycle, dates, total uses (or one-time) and one owner's mobile; once per owner; first payment only; **never below Re 1** (a trial takes Re 1, which creates the salon). *Acceptance:* a code is entered on the website's payment step and the total shown before Razorpay opens is what is charged; a one-time code cannot be used by two orders; a 100% code charges Re 1 |
 | **OTP** | **A Crayora cost** since v4.8: every OTP goes through Crayora's 2Factor account, priced into the subscription |
 | **Messaging** | **Not a Crayora cost.** Push is free and platform-level; WhatsApp and SMS are billed to the salon by the salon's own Message Central and Meta accounts (§12.1) |
 | **White-label APK** | Deferred (§10.11); built manually and quoted separately if a salon asks |

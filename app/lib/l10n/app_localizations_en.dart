@@ -1460,6 +1460,9 @@ class AppL10nEn extends AppL10n {
   String get billingMonthly => 'Monthly';
 
   @override
+  String get billingYearly => 'Yearly';
+
+  @override
   String get billingPaidUntil => 'Paid until';
 
   @override

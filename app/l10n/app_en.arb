@@ -1307,6 +1307,8 @@
   "@billingStatus": {},
   "billingMonthly": "Monthly",
   "@billingMonthly": {},
+  "billingYearly": "Yearly",
+  "@billingYearly": {},
   "billingPaidUntil": "Paid until",
   "@billingPaidUntil": {},
   "profileFooter": "Your logo, colours and fonts are set with Crayora. Ask your Crayora contact to change them.",

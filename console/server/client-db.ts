@@ -59,6 +59,9 @@ export type ClientProfile = {
   application_id: string | null;
   plan: string | null;
   monthly_price_paise: string | null;
+  /** 0138: monthly or yearly, and what the next period costs for it. */
+  billing_cycle: 'monthly' | 'yearly' | null;
+  renewal_paise: string | null;
   renews_at: string | null;
   billing: string;
 };
@@ -169,7 +172,8 @@ export async function getClient(salonId: string): Promise<ClientDetail | null> {
     select s.id, s.display_name, s.legal_name, s.status::text, s.join_code, s.address, s.phone, s.email,
            s.gst_number, s.pan_number, s.tan_number, s.udyam_number, s.created_at, s.activated_at,
            (select a.id from public.salon_applications a where a.provisioned_salon_id = s.id) as application_id,
-           sub.plan, sub.monthly_price_paise::text, sub.renews_at, app.billing_state(s.id) as billing
+           sub.plan, sub.monthly_price_paise::text, sub.billing_cycle,
+           app.renewal_paise(s.id)::text as renewal_paise, sub.renews_at, app.billing_state(s.id) as billing
       from public.salons s left join public.subscriptions sub on sub.salon_id = s.id
      where s.id = ${salonId}::uuid`;
   if (!profile) return null;

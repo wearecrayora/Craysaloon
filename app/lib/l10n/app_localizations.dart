@@ -2516,6 +2516,12 @@ abstract class AppL10n {
   /// **'Monthly'**
   String get billingMonthly;
 
+  /// No description provided for @billingYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get billingYearly;
+
   /// No description provided for @billingPaidUntil.
   ///
   /// In en, this message translates to:

@@ -265,7 +265,7 @@ no orphaned code.
 no payment event, no timer, no side effect of saving a form. **A paid website application creates
 the salon in `setup`, never `active`** (ADR-43).
 
-6.4 **There is no setup fee** (5 Dec 2026). The subscription is monthly: Starter ₹4,999, Growth
+6.4 **There is no setup fee** (5 Dec 2026). The subscription is monthly or yearly (6.4d): Starter ₹4,999, Growth
 ₹8,999, Pro ₹9,999 (`public.plans`, 0123). A salon cannot be activated until **a first payment is
 recorded** (`app.first_payment_made`, 0122): a Razorpay payment from the website (`source
 'razorpay'`, no `recorded_by`), or an offline one recorded in the console (`source 'offline'`, with
@@ -276,6 +276,20 @@ leads nowhere. **Except** by a super-admin's "Activate anyway"
 (`app_admin.activate_salon_anyway`, 0116/0122/0129): still a human act (§6.3), a reason is required,
 and the audit row lists every check it skipped (first payment, privacy contact, branding, menu,
 team).
+
+6.4d **Yearly billing and coupons** (0138, ADR-46). A subscription is **monthly or yearly**
+(`subscriptions.billing_cycle`). Yearly is 12 months less the plan's `yearly_discount_bp` (10%),
+rounded to the rupee by `app.cycle_price_paise`, and `app.renewal_paise` is the only source of a
+renewal's price. **Monthly is the default everywhere; yearly is never pre-selected**, and the full
+12-month price and the saving are shown before payment. A **coupon** (`public.coupons`, created and
+switched only by a super-admin in the console, audited) gives a percent or rupee discount, extra
+days, or a free trial, on the **first payment only**; it may be limited to plans, a cycle, dates, a
+number of uses, or one owner's mobile (hash + last four), and **each mobile may use a code once**.
+The price is quoted by the server (`app.signup_quote`); the browser only names the code. A code is
+**reserved** by the order and **redeemed** only when the payment is confirmed; a reservation counts
+against the limit for an hour, then lapses. **Nothing ever costs less than Re 1**: a 100% code or a
+trial still takes a Re 1 Razorpay payment, which is what creates the salon (RULES 6.1 is
+unchanged - no payment, no salon). Ten wrong codes in an hour lock the application's coupon box.
 
 6.4b **Website applications** (0123, ADR-43). The owner verifies their mobile by OTP first; the
 application is then reachable only with a 32-byte token whose SHA-256 is stored, never the token.

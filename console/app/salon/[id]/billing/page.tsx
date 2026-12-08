@@ -92,7 +92,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <th style={{ textAlign: 'left' }}>Plan</th>
                 <td>{billing.subscription.plan}</td>
                 <th style={{ textAlign: 'left' }}>Agreed price</th>
-                <td>{formatPaise(billing.subscription.monthly_price_paise)} / month</td>
+                <td>
+                  {formatPaise(billing.subscription.monthly_price_paise)} / month
+                  {billing.subscription.billing_cycle === 'yearly' && (
+                    <div className="hint" style={{ margin: 0 }}>
+                      Yearly: {formatPaise(billing.subscription.renewal_paise)} per 12 months
+                    </div>
+                  )}
+                </td>
               </tr>
               <tr>
                 <th style={{ textAlign: 'left' }}>Billing started</th>
@@ -176,7 +183,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <td>{fmt(p.paid_on)}</td>
                     <td>{formatPaise(p.amount_paise)}</td>
                     <td>
-                      {p.months} month{p.months === 1 ? '' : 's'}: {fmt(p.period_start)} –{' '}
+                      {p.months === 0 ? 'Trial' : `${p.months} month${Math.abs(p.months) === 1 ? '' : 's'}`}:{' '}
+                      {fmt(p.period_start)} –{' '}
                       {fmt(p.period_end)}
                     </td>
                     <td className="code">

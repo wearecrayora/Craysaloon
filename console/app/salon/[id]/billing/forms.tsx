@@ -129,6 +129,14 @@ export function BillingForms({
             />
           </div>
           <div>
+            <label htmlFor="cycle">Billing</label>
+            <input type="hidden" name="cycleWas" value={s.billing_cycle ?? 'monthly'} />
+            <select id="cycle" name="cycle" defaultValue={s.billing_cycle ?? 'monthly'}>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly (12 months, plan&rsquo;s yearly discount)</option>
+            </select>
+          </div>
+          <div>
             <label htmlFor="starts">Billing starts on</label>
             <input
               id="starts"
@@ -166,13 +174,26 @@ export function BillingForms({
                   id="pay-amount"
                   name="amount"
                   inputMode="decimal"
-                  defaultValue={s.monthly_price_paise ? String(s.monthly_price_paise / 100) : ''}
+                  defaultValue={
+                    s.renewal_paise
+                      ? String(s.renewal_paise / 100)
+                      : s.monthly_price_paise
+                        ? String(s.monthly_price_paise / 100)
+                        : ''
+                  }
                   required
                 />
               </div>
               <div>
                 <label htmlFor="pay-months">Months it covers</label>
-                <input id="pay-months" name="months" type="number" min={1} max={24} defaultValue={1} />
+                <input
+                  id="pay-months"
+                  name="months"
+                  type="number"
+                  min={1}
+                  max={24}
+                  defaultValue={s.billing_cycle === 'yearly' ? 12 : 1}
+                />
               </div>
               <div>
                 <label htmlFor="pay-ref">Reference (required)</label>

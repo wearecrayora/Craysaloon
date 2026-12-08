@@ -403,6 +403,7 @@
   "billingPlan": "Plan",
   "billingStatus": "Status",
   "billingMonthly": "Monthly",
+  "billingYearly": "Yearly",
   "billingPaidUntil": "Kab tak paid hai",
   "profileFooter": "Aapka logo, rang aur fonts Crayora ke saath set hote hain. Badalne ke liye apne Crayora contact se kahein.",
   "profileLegalName": "Legal naam",

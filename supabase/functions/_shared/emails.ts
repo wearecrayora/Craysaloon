@@ -40,6 +40,34 @@ const esc = (v: unknown) =>
 const first = (name: unknown) => s(name).trim().split(/\s+/)[0] || 'there';
 const plan = (code: unknown) => PLAN[s(code)] ?? s(code);
 
+// 0138: monthly or yearly, and what a coupon gave.
+const cycleWord = (c: unknown) => (s(c) === 'yearly' ? 'Yearly' : 'Monthly');
+const per = (c: unknown) => (s(c) === 'yearly' ? 'a year' : 'a month');
+
+/** What the first payment bought: "a 14-day trial", "a year", "the first month" (+ bonus days). */
+function boughtText(p: Record<string, unknown>): string {
+  const bonus = Number(p.bonus_days) > 0 ? ` and ${Number(p.bonus_days)} bonus days` : '';
+  if (Number(p.trial_days) > 0) return `a ${Number(p.trial_days)}-day trial`;
+  return (s(p.cycle) === 'yearly' ? 'a year' : 'the first month') + bonus;
+}
+
+/** "50% off", "₹1,000 off", "14-day trial", "30 bonus days". */
+function couponText(p: Record<string, unknown>): string {
+  const c = (p.coupon ?? {}) as Record<string, unknown>;
+  switch (s(c.kind)) {
+    case 'percent':
+      return `${Number(c.percent_bp) / 100}% off`;
+    case 'amount':
+      return `${rupees(c.amount_off_paise)} off`;
+    case 'trial':
+      return `${Number(c.trial_days)}-day trial`;
+    case 'bonus_days':
+      return `${Number(c.bonus_days)} bonus days`;
+    default:
+      return Number(p.discount_paise) > 0 ? `${rupees(p.discount_paise)} off` : '';
+  }
+}
+
 /** ₹4,999 - Indian grouping, no paise when there are none. */
 export function rupees(paise: unknown): string {
   const n = Number(paise);
@@ -234,6 +262,7 @@ export function render(kind: string, p: P, links: Links = DEFAULT_LINKS): Render
       };
     }
     case 'admin_review': {
+      const bought = boughtText(p);
       const keys =
         p.keys === 'live' ? 'Added (live keys)' : p.keys === 'test' ? 'Added (TEST keys - not for go-live)' : 'Not added yet';
       const rows: [string, string][] = [
@@ -242,7 +271,9 @@ export function render(kind: string, p: P, links: Links = DEFAULT_LINKS): Render
         ['Mobile', phoneLinks(p.owner_phone)],
         ['Email', esc(p.owner_email)],
         ['City', esc(p.city)],
-        ['Plan', `${esc(plan(p.plan))} · ${esc(rupees(p.amount_paise))} paid`],
+        ['Plan', `${esc(plan(p.plan))} · ${esc(cycleWord(p.cycle))} · ${esc(rupees(p.amount_paise))} paid`],
+        ...(p.coupon_code ? [['Coupon', esc(`${s(p.coupon_code)} - ${couponText(p)}`)] as [string, string]] : []),
+        ['Paid until', esc(dateIn(p.paid_until))],
         ['Salon code', esc(p.join_code)],
         ['Razorpay keys', esc(keys)],
       ];
@@ -252,7 +283,7 @@ export function render(kind: string, p: P, links: Links = DEFAULT_LINKS): Render
         html: page({
           heading: `${s(p.salon_name)} is waiting for you`,
           lines: [
-            'The owner has paid the first month. Their salon is created in <b>setup</b>: dark until you switch it on.',
+            `The owner has paid for ${esc(bought)}. Their salon is created in <b>setup</b>: dark until you switch it on.`,
             'Verify their details, test their Razorpay keys, check the branding, then activate.',
           ],
           extra: facts(rows),
@@ -292,7 +323,7 @@ export function render(kind: string, p: P, links: Links = DEFAULT_LINKS): Render
     case 'owner_received': {
       const lines = [
         `Hi ${esc(first(p.owner_name))},`,
-        `We have your payment of <b>${esc(rupees(p.amount_paise))}</b> for the ${esc(plan(p.plan))} plan, and <b>${esc(p.salon_name)}</b> is created. Your salon code is <b>${esc(p.join_code)}</b>.`,
+        `We have your payment of <b>${esc(rupees(p.amount_paise))}</b> for the ${esc(plan(p.plan))} plan (${esc(boughtText(p))}${p.coupon_code ? `, with code ${esc(p.coupon_code)}` : ''}), and <b>${esc(p.salon_name)}</b> is created. Your salon code is <b>${esc(p.join_code)}</b>.`,
         'Our team now checks your details and switches your salon on, usually within one working day. We will email you the moment it is live.',
       ];
       if (!p.keys_added) {
@@ -463,12 +494,12 @@ export function render(kind: string, p: P, links: Links = DEFAULT_LINKS): Render
         subject: soon
           ? `Tomorrow: ${s(p.salon_name)}'s subscription renews`
           : `${s(p.salon_name)}'s subscription renews on ${when}`,
-        text: `Hi ${first(p.owner_name)},\n\nYour ${plan(p.plan)} plan is paid until ${when}. The renewal is ${rupees(p.amount_paise)} a month.${p.pay_url ? `\n\nPay here: ${s(p.pay_url)}` : '\n\nWe will send you a payment link. You can also reply to this email.'}\n\nIf it is not renewed, the app becomes read-only on ${when}.`,
+        text: `Hi ${first(p.owner_name)},\n\nYour ${plan(p.plan)} plan is paid until ${when}. The renewal is ${rupees(p.amount_paise)} ${per(p.cycle)}.${p.pay_url ? `\n\nPay here: ${s(p.pay_url)}` : '\n\nWe will send you a payment link. You can also reply to this email.'}\n\nIf it is not renewed, the app becomes read-only on ${when}.`,
         html: page({
           heading: soon ? 'Your subscription renews tomorrow' : `Your subscription renews on ${when}`,
           lines: [
             `Hi ${esc(first(p.owner_name))},`,
-            `Your <b>${esc(plan(p.plan))}</b> plan for ${esc(p.salon_name)} is paid until <b>${esc(when)}</b>. The renewal is <b>${esc(rupees(p.amount_paise))}</b> a month.`,
+            `Your <b>${esc(plan(p.plan))}</b> plan for ${esc(p.salon_name)} is paid until <b>${esc(when)}</b>. The renewal is <b>${esc(rupees(p.amount_paise))}</b> ${per(p.cycle)}.`,
             `If it is not renewed by then, the app becomes read-only: nothing is lost, but new bookings and bills pause.`,
             p.pay_url ? '' : 'We will send you a payment link. You can also reply to this email.',
           ].filter(Boolean),

@@ -26,7 +26,7 @@ const STEPS = [
   { key: 'review', label: 'Review & agree' },
   { key: 'pay', label: 'Payment' },
 ];
-const TERMS_VERSION = '2026-12-08';
+const TERMS_VERSION = '2026-12-08.2';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -42,10 +42,34 @@ const UDYAM = /^UDYAM-[A-Z]{2}-[0-9]{2}-[0-9]{7}$/;
 
 const everyDay = () => DAYS.map((_, day) => ({ day, open: true, starts: '10:00', ends: '20:00' }));
 
+// 0138 (ADR-45): a year is twelve months at 10% off, rounded to the rupee -
+// the same sum the server makes, which is the one that is charged.
+const YEARLY_OFF = 0.1;
+const yearly = (monthly) => Math.round(monthly * 12 * (1 - YEARLY_OFF));
+const priceOf = (code, cycle) => (cycle === 'yearly' ? yearly(PLANS[code].price) : PLANS[code].price);
+const perWord = (cycle) => (cycle === 'yearly' ? 'year' : 'month');
+
+const COUPON_ERRORS = {
+  not_found: 'We don’t recognise that code. Check it and try again.',
+  expired: 'That code has expired.',
+  not_started: 'That code isn’t active yet.',
+  wrong_plan: 'That code isn’t for this plan.',
+  wrong_cycle: 'That code isn’t for this billing period.',
+  not_for_you: 'That code was made for a different mobile number.',
+  already_used: 'This number has already used that code.',
+  used_up: 'That code has been fully used.',
+  too_many: 'Too many codes tried. Please wait an hour and try again.',
+};
+
 const S = {
   step: 0,
   max: 0,
   plan: 'pro',
+  // Monthly unless the owner chooses yearly: a longer term is never pre-picked.
+  cycle: 'monthly',
+  coupon: '',         // the code applied to this checkout
+  couponInput: '',
+  couponErr: '',
   app: null,          // { id, token } - the account's session (0124)
   status: 'draft',
   phone: '',
@@ -81,7 +105,7 @@ const S = {
 const withApp = () => ({ application_id: S.app.id, token: S.app.token });
 
 function remember() {
-  setSession({ plan: S.plan });
+  setSession({ plan: S.plan, cycle: S.cycle });
 }
 
 const gateway = createGateway({ onSaved: () => refreshGateway() });
@@ -118,6 +142,8 @@ function payload() {
     duration_minutes: String(digits(s.mins) || ''), repeat_days: s.repeat ? String(s.repeat) : '',
   }));
   delete d.brand.suggested;
+  // What the owner chose to be billed: kept with the form, priced by the server.
+  d.billing = { cycle: S.cycle };
   return d;
 }
 
@@ -315,7 +341,7 @@ function renderTracker() {
       return `<li class="${cls}"><button type="button" data-go="${i}" ${reachable ? '' : 'disabled'} ${i === S.step ? 'aria-current="step"' : ''}>
         <span class="n">${cls === 'done' ? '✓' : i + 1}</span>${esc(s.label)}</button></li>`;
     }).join('')}</ol>
-    <div class="plan-pill">Plan: <b>${esc(p.name)}</b> · <span class="num">${rupees(p.price)}</span>/month<br>No setup fee</div>`;
+    <div class="plan-pill">Plan: <b>${esc(p.name)}</b> · <span class="num">${rupees(priceOf(S.plan, S.cycle))}</span>/${perWord(S.cycle)}<br>${S.cycle === 'yearly' ? 'Billed yearly, 10% off · ' : ''}No setup fee</div>`;
   // On a phone the steps are one scrolling row: keep the current one in view.
   const cur = $('#tracker li.cur');
   const row = $('#tracker ol');
@@ -348,17 +374,24 @@ function render() {
 
 // --- 1. plan --------------------------------------------------------------
 function viewPlan() {
+  const y = S.cycle === 'yearly';
   return `<h1>Choose your plan</h1>
-  <p class="sub">Pay monthly, with no setup fee. You can change plan later.</p>
+  <p class="sub">No setup fee. Pay monthly, or pay for a year and get 10% off. You can change plan later.</p>
+  <div class="seg cycle-pick" role="radiogroup" aria-label="Billing">
+    <label><input type="radio" name="cycle" value="monthly" data-cycle ${y ? '' : 'checked'}><span>Monthly</span></label>
+    <label><input type="radio" name="cycle" value="yearly" data-cycle ${y ? 'checked' : ''}><span>Yearly · 10% off</span></label>
+  </div>
   <div class="plan-pick" role="radiogroup" aria-label="Plan">
     ${Object.entries(PLANS).map(([code, p]) => `
       <label>${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
         <input type="radio" name="plan" value="${code}" data-plan ${S.plan === code ? 'checked' : ''}>
         <b>${p.name}</b>
-        <div class="pp num">${rupees(p.price)} <small>/ month</small></div>
+        <div class="pp num">${rupees(priceOf(code, S.cycle))} <small>/ ${perWord(S.cycle)}</small></div>
+        ${y ? `<div class="save num">${rupees(p.price * 12)} for 12 months · you save ${rupees(p.price * 12 - yearly(p.price))}</div>` : ''}
         <ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       </label>`).join('')}
   </div>
+  ${y ? '<p class="hint" style="margin-top:14px">Paid once for the year. It renews yearly at the same discount, and you can move to monthly before it renews.</p>' : ''}
   <p class="hint" style="margin-top:16px"><a href="/#pricing" target="_blank" rel="noopener">Compare every feature</a></p>`;
 }
 
@@ -571,7 +604,7 @@ function viewReview() {
   return `<h1>Review &amp; agree</h1>
   <p class="sub">Check everything once. You can still change your menu, hours and team in the app later.</p>
   <div class="review">
-    ${block('Plan', `${esc(PLANS[S.plan].name)} · <span class="num">${rupees(PLANS[S.plan].price)}</span> a month`, 0)}
+    ${block('Plan', `${esc(PLANS[S.plan].name)} · <span class="num">${rupees(priceOf(S.plan, S.cycle))}</span> a ${perWord(S.cycle)}${S.cycle === 'yearly' ? ' (10% off 12 months)' : ''}`, 0)}
     ${block('Owner', `${esc(d.owner.name)} · +91 ${esc(S.phone)} · ${esc(d.owner.email)}`, 1)}
     ${block('Salon', `${esc(d.salon.display_name)}${d.salon.legal_name !== d.salon.display_name ? ` (${esc(d.salon.legal_name)})` : ''}<br>${esc([d.salon.address.line1, d.salon.address.line2, d.salon.address.city, d.salon.address.state, d.salon.address.pincode].filter(Boolean).join(', '))}${d.salon.gst_number ? `<br>GSTIN ${esc(d.salon.gst_number)}` : ''}${d.salon.pan_number ? `<br>PAN ${esc(d.salon.pan_number)}` : ''}${d.salon.udyam_number ? `<br>Udyam ${esc(d.salon.udyam_number)}` : ''}${d.salon.tan_number ? `<br>TAN ${esc(d.salon.tan_number)}` : ''}`, 2)}
     ${block('Hours', esc(hoursLine), 3)}
@@ -603,16 +636,50 @@ function viewReview() {
 }
 
 // --- 8. pay ---------------------------------------------------------------
+// Every figure here is the server's (0138): the page shows the quote, never
+// its own sum, because the order Razorpay charges is made from the quote.
 function viewPay() {
   const p = PLANS[S.plan];
   const c = S.checkout;
-  const amount = c ? c.amount_paise / 100 : p.price;
+  const y = S.cycle === 'yearly';
+  const amount = c ? c.amount_paise / 100 : priceOf(S.plan, S.cycle);
+  const trial = c?.trial_days;
+  const bonus = c?.bonus_days;
+  const what = trial ? `${trial}-day free trial` : y ? 'one year' : 'first month';
+  const rows = [];
+  if (c && y) {
+    rows.push([`${esc(p.name)} plan, 12 months at ${rupees(c.monthly_price_paise / 100)}`, rupees(c.full_price_paise / 100)]);
+    rows.push(['Yearly discount (10%)', `− ${rupees((c.full_price_paise - c.list_price_paise) / 100)}`]);
+  } else {
+    rows.push([`${esc(p.name)} plan, ${y ? 'one year' : 'first month'}`, rupees((c ? c.list_price_paise : amount * 100) / 100)]);
+  }
+  if (c?.coupon) {
+    const off = c.discount_paise > 0 ? `− ${rupees(c.discount_paise / 100)}` : 'Included';
+    rows.push([`Code <b>${esc(c.coupon.code)}</b>${trial ? `: ${trial} days free` : bonus ? `: ${bonus} extra days` : ''}`, off]);
+  }
+  rows.push(['Setup fee', '₹0']);
+  const after = trial
+    ? `<p class="hint" style="margin-top:12px">Your trial runs for ${trial} days. You pay ₹1 today so we can check your payment method; it is not refunded and not taken again. After the trial, your plan is ${rupees(priceOf(S.plan, S.cycle))} a ${perWord(S.cycle)}, and we send you a payment link before it ends. Nothing is charged automatically.</p>`
+    : bonus
+      ? `<p class="hint" style="margin-top:12px">Your ${y ? 'year' : 'first month'} is extended by ${bonus} days at no cost.</p>`
+      : '';
+  const applied = !!S.coupon;
   return `<h1>Payment</h1>
-  <p class="sub">Pay for your first month. Your salon is created the moment the payment is confirmed.</p>
+  <p class="sub">Pay for your ${esc(what)}. Your salon is created the moment the payment is confirmed.</p>
   <div class="summary">
-    <div class="r"><span>${esc(p.name)} plan, first month</span><span class="num">${rupees(amount)}</span></div>
-    <div class="r"><span>Setup fee</span><span class="num">₹0</span></div>
+    ${rows.map(([k, v]) => `<div class="r"><span>${k}</span><span class="num">${v}</span></div>`).join('')}
     <div class="r"><span>Total today</span><span class="num">${rupees(amount)}</span></div>
+  </div>
+  ${after}
+  <div class="coupon ${S.couponErr ? 'bad' : ''}">
+    ${applied
+      ? `<p class="ok-line">✓ Code <b>${esc(S.coupon)}</b> applied. <button class="linkbtn" type="button" data-coupon-remove ${S.busy ? 'disabled' : ''}>Remove</button></p>`
+      : `<label for="coupon" class="lbl">Have a code?</label>
+        <div class="coupon-row">
+          <input type="text" id="coupon" data-coupon value="${esc(S.couponInput)}" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code">
+          <button class="btn ghost small" type="button" data-coupon-apply ${S.busy ? 'disabled' : ''}>Apply</button>
+        </div>`}
+    ${S.couponErr ? `<div class="err" role="alert">${esc(S.couponErr)}</div>` : ''}
   </div>
   <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
     <button class="btn accent" type="button" data-pay ${!c || S.busy ? 'disabled' : ''}>
@@ -672,6 +739,7 @@ async function resume({ keepOwner = false } = {}) {
     if (Array.isArray(d.hours) && d.hours.length) S.d.hours = d.hours;
     if (Array.isArray(d.stylists)) S.d.stylists = d.stylists;
     if (Array.isArray(d.languages)) S.d.languages = d.languages;
+    if (d.billing?.cycle === 'yearly' || d.billing?.cycle === 'monthly') S.cycle = d.billing.cycle;
     // A draft from before the toggle (0132) with a GSTIN in it was registered.
     if (d.salon && d.salon.registered === undefined && d.salon.gst_number) S.d.salon.registered = true;
   }
@@ -722,10 +790,16 @@ async function prepareCheckout() {
   S.checkout = null;
   if (!S.app) return toLogin();
   await saveNow();
-  const r = await api('checkout', withApp());
+  const r = await api('checkout', { ...withApp(), cycle: S.cycle, coupon: S.coupon || undefined });
   if (r.ok) {
     S.checkout = r.body;
     S.status = 'payment_pending';
+  } else if (r.status === 422 && r.body.error === 'coupon') {
+    // The code stopped working between Apply and the order (its last use was
+    // taken): say so, and price the order without it.
+    S.couponErr = COUPON_ERRORS[r.body.coupon_error] || COUPON_ERRORS.not_found;
+    S.coupon = '';
+    return prepareCheckout();
   } else if (r.status === 422) {
     const missing = r.body.missing || [];
     const to = Math.min(...missing.map(stepForMissing), STEPS.findIndex((x) => x.key === 'review'));
@@ -741,6 +815,35 @@ async function prepareCheckout() {
     flash('err', 'Payments are unavailable right now. Please try again in a few minutes.');
   }
   render();
+}
+
+/** Checks a code with the server first; only a code that prices makes a new order. */
+async function applyCoupon() {
+  const code = S.couponInput.trim().toUpperCase();
+  S.couponErr = '';
+  if (!code) { S.couponErr = 'Enter a code first.'; render(); return; }
+  S.busy = true; render();
+  const r = await api('quote', { ...withApp(), cycle: S.cycle, coupon: code });
+  S.busy = false;
+  if (!r.ok) {
+    S.couponErr = r.body?.error === 'coupon'
+      ? (COUPON_ERRORS[r.body.coupon_error] || COUPON_ERRORS.not_found)
+      : 'We couldn’t check that code just now. Please try again.';
+    render();
+    $('#coupon')?.focus();
+    return;
+  }
+  S.coupon = code;
+  S.couponInput = '';
+  render();
+  await prepareCheckout();
+}
+
+async function removeCoupon() {
+  S.coupon = '';
+  S.couponErr = '';
+  render();
+  await prepareCheckout();
 }
 
 function loadRazorpay() {
@@ -763,7 +866,7 @@ async function pay() {
     amount: c.amount_paise,
     currency: c.currency,
     name: 'Cray Salon',
-    description: `${c.plan_name} plan, first month · ${c.salon_name || ''}`.trim(),
+    description: `${c.plan_name} plan, ${c.trial_days ? `${c.trial_days}-day trial` : c.cycle === 'yearly' ? 'one year' : 'first month'}${c.coupon ? ` (code ${c.coupon.code})` : ''} · ${c.salon_name || ''}`.trim(),
     image: location.origin + '/img/icon-192.png',
     prefill: c.prefill,
     notes: { application_id: S.app.id },
@@ -893,6 +996,8 @@ document.addEventListener('click', async (ev) => {
   if ('rmtag' in ds) { S.d.stylists.splice(Number(ds.rmtag), 1); scheduleSave(); render(); $('#tagin')?.focus(); return; }
   if ('colour' in ds) { S.d.brand.colour = ds.colour; scheduleSave(); render(); return; }
   if ('nologo' in ds) { S.d.brand.logo = null; S.d.brand.suggested = null; scheduleSave(); render(); return; }
+  if ('couponApply' in ds) { applyCoupon(); return; }
+  if ('couponRemove' in ds) { removeCoupon(); return; }
   if ('pay' in ds) { pay(); return; }
   if ('checkagain' in ds) { confirmPayment(); return; }
 });
@@ -902,6 +1007,7 @@ document.addEventListener('input', (ev) => {
   if (gateway.input(t)) return;
   if (bank.input(t)) return;
   const ds = t.dataset;
+  if ('coupon' in ds) { S.couponInput = t.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (S.couponErr) { S.couponErr = ''; } return; }
   if ('bind' in ds) {
     let v = t.value;
     if (ds.bind === 'salon.phone' || ds.bind === 'privacy.phone') v = digits(v).slice(0, 10);
@@ -964,6 +1070,11 @@ document.addEventListener('change', (ev) => {
     if (S.checkout && S.checkout.plan !== S.plan) S.checkout = null;
     return;
   }
+  if ('cycle' in ds) {
+    S.cycle = t.value === 'yearly' ? 'yearly' : 'monthly';
+    S.checkout = null; remember(); scheduleSave(); render();
+    return;
+  }
   if ('sameLegal' in ds) { S.d.salon.same_legal = t.checked; scheduleSave(); render(); if (!t.checked) $('#lname')?.focus(); return; }
   if ('kind' in ds) { S.d.salon.kind = t.value; scheduleSave(); return; }
   if ('open' in ds) { S.d.hours.find((h) => h.day === Number(ds.open)).open = t.checked; scheduleSave(); render(); return; }
@@ -993,6 +1104,7 @@ document.addEventListener('keydown', (ev) => {
   if (t.id === 'tagin' && ev.key === 'Backspace' && !t.value && S.d.stylists.length) {
     S.d.stylists.pop(); scheduleSave(); render(); $('#tagin')?.focus(); return;
   }
+  if (t.id === 'coupon' && ev.key === 'Enter') { ev.preventDefault(); applyCoupon(); return; }
   // Enter moves forward, as on paper: except where Enter means something else.
   if (ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'radio' && !t.closest('.svc') && !('gw' in t.dataset) && !('bank' in t.dataset)) {
     ev.preventDefault();
@@ -1022,7 +1134,9 @@ document.addEventListener('drop', (ev) => {
   S.app = session.app;
   S.phone = session.phone || '';
   if (session.plan && PLANS[session.plan]) S.plan = session.plan;
+  if (session.cycle === 'yearly') S.cycle = 'yearly';
   if (q.get('plan') && PLANS[q.get('plan')]) { S.plan = q.get('plan'); S.planFromUrl = true; }
+  if (q.get('cycle') === 'yearly' || q.get('cycle') === 'monthly') S.cycle = q.get('cycle');
 
   $('#step').innerHTML = '<p class="hint"><span class="spin"></span> Loading your application…</p>';
   const ok = await resume();
@@ -1032,6 +1146,7 @@ document.addEventListener('drop', (ev) => {
   }
   if (!S.done) {
     if (S.planFromUrl) { S.plan = q.get('plan'); remember(); }
+    if (q.get('cycle')) { S.cycle = q.get('cycle') === 'yearly' ? 'yearly' : 'monthly'; remember(); }
     const first = firstInvalid();
     S.max = Math.max(first, S.d.services.length ? 1 : 0);
     // Never chosen a plan, and not arriving from a plan button: start there.

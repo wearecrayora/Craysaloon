@@ -41,6 +41,10 @@ import {
   setOperatorPhone,
   extendSubscription,
   setBilling,
+  setBillingCycle,
+  createCoupon,
+  setCouponActive,
+  type CouponKind,
   setFeatureFlag,
   setSalonGst,
   setIntegrationSecret,
@@ -321,11 +325,19 @@ export async function setBillingAction(_prev: ActionState, form: FormData): Prom
   const startsOn = String(form.get('startsOn') ?? '').trim() || null;
   const reason = String(form.get('reason') ?? '').trim() || null;
 
+  const cycle = String(form.get('cycle') ?? '');
+  const cycleWas = String(form.get('cycleWas') ?? '');
+
   if (!PLANS.includes(plan)) return { error: 'Choose a plan.' };
   if (price === null) return { error: 'The monthly price is not a rupee amount.' };
+  if (cycle && cycle !== 'monthly' && cycle !== 'yearly') return { error: 'Choose monthly or yearly.' };
 
   try {
     await setBilling(admin.id, salonId, plan, price, startsOn, reason);
+    // 0138: the cycle is its own audited change, made only when it moved.
+    if (cycle && cycle !== cycleWas) {
+      await setBillingCycle(admin.id, salonId, cycle as 'monthly' | 'yearly', reason);
+    }
     revalidatePath(`/salon/${salonId}/billing`);
     return { ok: 'Billing saved.' };
   } catch (e) {
@@ -1500,6 +1512,70 @@ export async function setOperatorPhoneAction(_prev: ActionState, form: FormData)
     await setOperatorPhone(admin.id, raw);
     revalidatePath('/operators');
     return { ok: raw ? 'Saved. Logging in on the website with this number now brings you here.' : 'Removed.' };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Coupons (0138). The database checks every range again and allows only a
+// super-admin; this is so the operator reads a sentence, not an exception.
+// ---------------------------------------------------------------------------
+
+const COUPON_KINDS: CouponKind[] = ['percent', 'amount', 'trial', 'bonus_days'];
+
+export async function couponCreateAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  if (!admin.isSuper) return { error: 'Only a super-admin can create a coupon.' };
+
+  const code = String(form.get('code') ?? '').trim().toUpperCase();
+  const kind = String(form.get('kind') ?? '') as CouponKind;
+  const value = String(form.get('value') ?? '').trim().replace(/,/g, '');
+  const once = form.get('once') === 'on';
+  const uses = String(form.get('maxRedemptions') ?? '').trim();
+  const from = String(form.get('validFrom') ?? '').trim();
+  const until = String(form.get('validUntil') ?? '').trim();
+
+  if (!/^[A-Z0-9][A-Z0-9-]{2,31}$/u.test(code)) {
+    return { error: 'A code is 3 to 32 letters, digits or dashes, e.g. DIWALI25.' };
+  }
+  if (!COUPON_KINDS.includes(kind)) return { error: 'Choose what the coupon gives.' };
+  if (!/^\d+(\.\d{1,2})?$/u.test(value) || Number(value) <= 0) {
+    return { error: 'Enter how much the coupon gives, as a number.' };
+  }
+  if (uses && !/^\d+$/u.test(uses)) return { error: 'The number of uses is a whole number.' };
+
+  try {
+    const r = await createCoupon(admin.id, {
+      code,
+      kind,
+      value,
+      plans: form.getAll('plans').map(String),
+      cycles: form.getAll('cycles').map(String),
+      // Dates are India's: a code "until 31 Dec" works through the end of that day.
+      valid_from: from ? `${from}T00:00:00+05:30` : null,
+      valid_until: until ? `${until}T23:59:59+05:30` : null,
+      max_redemptions: once ? '1' : uses || null,
+      phone: String(form.get('phone') ?? '').trim() || null,
+      note: String(form.get('note') ?? '').trim() || null,
+    });
+    revalidatePath('/coupons');
+    return { ok: `Coupon ${r?.code ?? code} created.` };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
+export async function couponActiveAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  if (!admin.isSuper) return { error: 'Only a super-admin can switch a coupon.' };
+  const id = String(form.get('couponId') ?? '');
+  const active = form.get('active') === 'true';
+  const reason = String(form.get('reason') ?? '').trim() || null;
+  try {
+    await setCouponActive(admin.id, id, active, reason);
+    revalidatePath('/coupons');
+    return { ok: active ? 'Switched on.' : 'Switched off. No new order can use it.' };
   } catch (e) {
     return { error: message(e) };
   }

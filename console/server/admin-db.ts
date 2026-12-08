@@ -285,6 +285,10 @@ export type BillingOverview = {
   subscription: {
     plan: 'starter' | 'growth' | 'pro';
     monthly_price_paise: number;
+    /** 0138: monthly, or yearly at 12 months less the plan's yearly discount. */
+    billing_cycle: 'monthly' | 'yearly';
+    /** What the next period costs, for the cycle. */
+    renewal_paise: number;
     billing_starts_on: string | null;
     setup_fee_status: 'unpaid' | 'paid' | 'waived';
     setup_fee_paise: number;
@@ -341,6 +345,18 @@ export async function setBilling(
   await sql`
     select app_admin.set_billing(${actorAdminId}::uuid, ${salonId}::uuid, ${plan},
       ${monthlyPricePaise}::bigint, ${billingStartsOn}::date, ${reason})`;
+}
+
+/** Monthly or yearly (0138). Audited; it changes what the next renewal costs, not the paid-until date. */
+export async function setBillingCycle(
+  actorAdminId: string,
+  salonId: string,
+  cycle: 'monthly' | 'yearly',
+  reason: string | null,
+) {
+  const sql = client();
+  await sql`
+    select app_admin.set_billing_cycle(${actorAdminId}::uuid, ${salonId}::uuid, ${cycle}, ${reason})`;
 }
 
 /** Collected offline, like the setup fee. Moves renews_at on from where it was. */
@@ -1560,4 +1576,74 @@ export async function retrySignupProvision(actorAdminId: string, applicationId: 
     select app_admin.retry_signup_provision(${actorAdminId}::uuid, ${applicationId}::uuid) as out`;
   if (!row) throw new Error('retry_signup_provision returned no row');
   return row.out;
+}
+
+// ---------------------------------------------------------------------------
+// Coupons (0138): codes the owner types on the website's payment step.
+// Read by any operator; created and switched by a super-admin only.
+// ---------------------------------------------------------------------------
+
+export type CouponKind = 'percent' | 'amount' | 'trial' | 'bonus_days';
+
+export type Coupon = {
+  id: string;
+  code: string;
+  kind: CouponKind;
+  percent_bp: number | null;
+  amount_off_paise: number | null;
+  trial_days: number | null;
+  bonus_days: number | null;
+  plans: string[] | null;
+  cycles: string[] | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  max_redemptions: number | null;
+  phone_last4: string | null;
+  note: string | null;
+  active: boolean;
+  created_at: string;
+  created_by: string | null;
+  redeemed: number;
+  held: number;
+  discount_given_paise: number;
+  used_by: { salon: string | null; salon_id: string | null; at: string; amount_paise: number }[];
+};
+
+export async function listCoupons(actorAdminId: string): Promise<Coupon[]> {
+  const sql = client();
+  const [row] = await sql<{ r: Coupon[] }[]>`
+    select app_admin.coupon_list(${actorAdminId}::uuid) as r`;
+  return row?.r ?? [];
+}
+
+export type CouponInput = {
+  code: string;
+  kind: CouponKind;
+  value: string;
+  plans: string[];
+  cycles: string[];
+  valid_from: string | null;
+  valid_until: string | null;
+  max_redemptions: string | null;
+  phone: string | null;
+  note: string | null;
+};
+
+export async function createCoupon(actorAdminId: string, input: CouponInput) {
+  const sql = client();
+  const [row] = await sql<{ r: { ok: boolean; id: string; code: string } }[]>`
+    select app_admin.coupon_create(${actorAdminId}::uuid, ${sql.json(input)}::jsonb) as r`;
+  return row?.r;
+}
+
+export async function setCouponActive(
+  actorAdminId: string,
+  couponId: string,
+  active: boolean,
+  reason: string | null,
+) {
+  const sql = client();
+  await sql`
+    select app_admin.coupon_set_active(${actorAdminId}::uuid, ${couponId}::uuid, ${active}::boolean,
+      ${reason})`;
 }
