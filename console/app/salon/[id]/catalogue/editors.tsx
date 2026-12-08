@@ -172,7 +172,7 @@ export function AddOns({ salonId, rows }: { salonId: string; rows: AddOnRow[] })
   return (
     <Section
       title="Add-ons"
-      hint="Offered alongside a service. They are never pre-selected anywhere in the app — an add-on the customer did not choose is a charge they did not agree to."
+      hint="Offered alongside a service. They are never pre-selected anywhere in the app. An add-on the customer did not choose is a charge they did not agree to."
     >
       <Feedback state={state} />
 
@@ -415,14 +415,14 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
 
         <div className="notice">
           <strong>The bonus is a slab, not a one-off.</strong> “₹500 → +₹50” means a ₹2,000
-          top-up earns ₹200 — the customer gets one bonus for every whole threshold they reach.
+          top-up earns ₹200: the customer gets one bonus for every whole threshold they reach.
           Below the minimum there is no bonus at all, and the Add Money screen says so before
           anyone pays rather than after.
         </div>
 
         <div className="row">
           <div>
-            <label htmlFor="referrer">Referral reward — the referrer (₹)</label>
+            <label htmlFor="referrer">Referral reward for the referrer (₹)</label>
             <input
               id="referrer"
               name="rewardReferrerRupees"
@@ -434,7 +434,7 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
             />
           </div>
           <div>
-            <label htmlFor="referred">Referral reward — their friend (₹)</label>
+            <label htmlFor="referred">Referral reward for their friend (₹)</label>
             <input
               id="referred"
               name="rewardReferredRupees"
@@ -473,21 +473,21 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
               pattern="https://.*"
               defaultValue={rules?.review_url ?? ''}
             />
-            <p className="hint">Offered to every customer after they rate — one star or five. Never only to
+            <p className="hint">Offered to every customer after they rate, one star or five. Never only to
             the happy ones.</p>
           </div>
         </div>
 
         <div className="notice">
           <strong>A referral reward is paid only after the friend&rsquo;s first completed,
-          paid visit</strong> — not when they sign up, and not when they book. Both people are
+          paid visit</strong>, not when they sign up, and not when they book. Both people are
           credited at the same moment. The amounts are fixed onto the referral when the code is
           claimed, so changing them here never alters what somebody was already promised.
         </div>
 
         <div className="notice">
           <strong>Bonus expiry is not set here.</strong> It belongs to the owner, in the app, and
-          is captured onto each lot at the moment it is issued — so changing it later can never
+          is captured onto each lot at the moment it is issued, so changing it later can never
           reach back and expire credit a customer was already given. Paid credit never expires at
           all; there is no field for it anywhere. The database refuses a rules payload that so
           much as mentions expiry.

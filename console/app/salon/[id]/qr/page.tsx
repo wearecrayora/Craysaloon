@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
 
       <ConsoleShell admin={admin} salon={salon} active="qr">
-        <h1>QR pack — {salon.display_name}</h1>
+        <h1>QR pack · {salon.display_name}</h1>
         <p className="hint">
           Three printable pieces in one PDF: a counter card (A5), a mirror sticker (100 mm), and a
           reception poster (A4). Every QR is checked to decode to this salon’s join link, and the
@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {salon.status !== 'active' && (
           <div className="notice">
             This salon is in <strong>{salon.status}</strong>. Its code will not resolve until it is
-            activated, so a pack printed now is safe to hand over early — scanning it does nothing
+            activated, so a pack printed now is safe to hand over early: scanning it does nothing
             yet.
           </div>
         )}

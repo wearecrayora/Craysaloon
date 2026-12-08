@@ -257,7 +257,7 @@ export function BindingDesk({
             <h2>Correct the balance</h2>
             <p className="hint" style={{ marginTop: 0 }}>
               The <strong>only</strong> way anyone can change a customer&rsquo;s balance by hand,
-              anywhere in the product - no owner, manager or stylist has one (RULES 5.2). Use it
+              anywhere in the product. No owner, manager or stylist can do this. Use it
               for a genuine system error you have verified, never as a goodwill gesture: the salon
               gives goodwill through its own offers. The ledger gets a new row with your name and
               reason; nothing is edited, and a credit here is paid-kind and never expires.

@@ -53,7 +53,7 @@ export default async function Page({
       )}
 
       <ConsoleShell admin={admin} salon={salon} active="support">
-        <h1>Support — {salon.display_name}</h1>
+        <h1>Support · {salon.display_name}</h1>
         <p className="hint">
           Customer data is visible only inside a session you start with a reason, for at most two
           hours. Numbers are masked to their last four digits; seeing a whole number is a separate

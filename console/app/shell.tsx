@@ -24,7 +24,7 @@ const salonItems = (id: string): Item[] => [
   { key: 'client', href: `/salon/${id}/client`, label: 'Client record (ERP)', icon: 'briefcase' },
   { key: 'branding', href: `/salon/${id}/branding`, label: 'Branding studio', icon: 'palette' },
   { key: 'catalogue', href: `/salon/${id}/catalogue`, label: 'Catalogue & rules', icon: 'scissors' },
-  { key: 'credentials', href: `/salon/${id}/credentials`, label: 'Credentials', icon: 'key' },
+  { key: 'credentials', href: `/salon/${id}/credentials`, label: 'Payment keys', icon: 'key' },
   { key: 'messaging', href: `/salon/${id}/messaging`, label: 'Messaging', icon: 'chat' },
   { key: 'privacy', href: `/salon/${id}/privacy`, label: 'Privacy contact', icon: 'shield' },
   { key: 'app', href: `/salon/${id}/app`, label: 'App home & announcements', icon: 'phone' },

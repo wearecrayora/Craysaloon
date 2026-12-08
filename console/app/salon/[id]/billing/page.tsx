@@ -55,7 +55,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
 
       <ConsoleShell admin={admin} salon={salon} active="billing">
-        <h1>Billing — {salon.display_name}</h1>
+        <h1>Billing · {salon.display_name}</h1>
         <p className="hint">
           Payment links, invoices and WhatsApp reminders live in the{' '}
           <Link href={`/salon/${id}/client`}>client record</Link>.

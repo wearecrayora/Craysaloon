@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
 
       <ConsoleShell admin={admin} salon={salon} active="privacy">
-        <h1>Privacy contact — {salon.display_name}</h1>
+        <h1>Privacy contact · {salon.display_name}</h1>
         <p className="hint">
           Under the DPDP Act the <strong>salon</strong> is the Data Fiduciary - it decides why its
           customers&rsquo; data is collected, so the law asks it, not Crayora, to answer for it.

@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <ConsoleShell admin={admin} salon={salon} active="app">
-      <h1>App home &amp; announcements — {salon.display_name}</h1>
+      <h1>App home &amp; announcements · {salon.display_name}</h1>
       <p className="hint">
         Changes here reach this salon&rsquo;s customers <strong>without an app update</strong>: within
         seconds for anyone with the app open, otherwise the next time they open it. Every save is in

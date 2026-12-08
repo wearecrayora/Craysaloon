@@ -12,8 +12,8 @@ export default async function Page() {
       <ConsoleShell admin={admin} active="provision">
         <h1>Provision a salon</h1>
         <p className="hint">
-          One transaction. If anything fails, nothing is created — no salon, no join code, no
-          owner. The salon is created in <strong>setup</strong>; switching it on is a separate,
+          All or nothing: if any part fails, nothing is created (no salon, no salon code, no
+          owner). The salon is created in <strong>setup</strong>; switching it on is a separate,
           deliberate action.
         </p>
         <ProvisionForm />

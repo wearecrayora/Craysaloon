@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <ConsoleShell admin={admin} salon={salon} active="logins">
-      <h1>Logins — {salon.display_name}</h1>
+      <h1>Logins · {salon.display_name}</h1>
       <p className="hint">
         Who can open this salon&rsquo;s own screens in the app - the day view, walk-ins, customers,
         the menu, the team and the dashboard. Everyone signs in the same way: open the app, enter

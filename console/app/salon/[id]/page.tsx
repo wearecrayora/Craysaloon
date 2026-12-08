@@ -128,7 +128,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <ConsoleShell admin={admin} salon={salon} active="overview">
-      <h1>Set up — {facts.display_name}</h1>
+      <h1>Set up · {facts.display_name}</h1>
       {applicationId && (
         <p className="hint">
           Applied on the website.{' '}

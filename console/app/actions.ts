@@ -9,6 +9,7 @@ import { putBrandObject, putObject, signedUrl } from '@/server/r2';
 import { logoKey, logoProblem, sha256Hex, sniffLogo } from '@/lib/logo';
 import { GST_RATES_BP } from '@/lib/gst';
 import { checkMessageCentralCredentials } from '@/server/message-central-check';
+import { checkRazorpayKeys } from '@/server/razorpay-check';
 import { parseRupees } from '@/lib/money';
 import { scrub } from '@/lib/scrub';
 import {
@@ -650,6 +651,7 @@ export async function setSecretAction(_prev: ActionState, form: FormData): Promi
   // string cannot carry both, so they are stored together as JSON - and the
   // webhook secret is required, because without it a payment notification cannot
   // be verified and the only safe response is to refuse every one of them.
+  let rzpLive: boolean | null = null;
   if (provider === 'razorpay') {
     if (!publicKeyId) {
       return { error: 'Enter the salon’s Razorpay Key ID as well as its key secret.' };
@@ -661,6 +663,12 @@ export async function setSecretAction(_prev: ActionState, form: FormData): Promi
           'cannot be verified, and unverified ones are refused - so top-ups would never credit.',
       };
     }
+    // Checked with Razorpay BEFORE it is stored (8 Dec 2026), as the website
+    // does for an applicant: a wrong pair is refused here, not on the salon's
+    // first customer.
+    const check = await checkRazorpayKeys(publicKeyId, secret.trim());
+    if (!check.ok) return { error: `Not saved. ${check.reason}` };
+    rzpLive = check.live;
   }
 
   const stored =
@@ -679,6 +687,16 @@ export async function setSecretAction(_prev: ActionState, form: FormData): Promi
       // (0102), not with the credential: null here keeps whatever is set.
       provider === 'message_central' ? null : senderId,
     );
+
+    if (provider === 'razorpay') {
+      await recordIntegrationTest(
+        admin.id,
+        salonId,
+        'razorpay',
+        true,
+        `Checked on save: Razorpay accepted the key pair (${rzpLive ? 'live' : 'test'} mode).`,
+      );
+    }
 
     if (provider === 'message_central') {
       // It passed the check above, so record that - status `ok`, not the
@@ -699,8 +717,10 @@ export async function setSecretAction(_prev: ActionState, form: FormData): Promi
         provider === 'message_central'
           ? 'Saved and checked with Message Central. It is used only for this salon’s own ' +
             'SMS and WhatsApp reminders; login codes always come from Crayora’s 2Factor account.'
-          : `Saved for ${provider.replace('_', ' ')}. It cannot be read back - the console ` +
-            `only ever shows the last four characters.`,
+          : provider === 'razorpay'
+            ? `Saved and checked with Razorpay (${rzpLive ? 'live' : 'TEST'} mode). It can never be shown again, only replaced.` +
+              (rzpLive ? '' : ' Test keys cannot take real payments: replace them with live keys before go-live.')
+            : `Saved. It can never be shown again, only replaced.`,
     };
   } catch (e) {
     return { error: message(e) };

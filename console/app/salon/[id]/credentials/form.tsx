@@ -6,11 +6,11 @@ import { setSecretAction, type ActionState } from '@/app/actions';
 
 const empty: ActionState = {};
 
-const STATUS_NOTE: Record<IntegrationRow['status'], string> = {
-  missing: 'No credential stored.',
-  untested: 'Stored, never verified against the provider.',
-  ok: 'Last test succeeded.',
-  failing: 'Last test failed. Payments or messages on this channel will fail closed.',
+const STATUS: Record<IntegrationRow['status'], { pill: string; note: string }> = {
+  missing: { pill: 'Not set', note: 'Nothing saved yet.' },
+  untested: { pill: 'Saved, not checked', note: 'Saved, but not checked with the provider. Save it again to check it.' },
+  ok: { pill: 'Working', note: 'Checked with the provider when it was saved.' },
+  failing: { pill: 'Not working', note: 'The provider refused it. Payments or messages on this channel are stopped until it is replaced.' },
 };
 
 export function CredentialForm({
@@ -45,7 +45,7 @@ export function CredentialForm({
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
         <h2 style={{ margin: 0 }}>{label}</h2>
         <span className={`pill ${row.status === 'ok' ? 'active' : row.status === 'failing' ? 'suspended' : 'setup'}`}>
-          {row.status}
+          {STATUS[row.status].pill}
         </span>
         {row.has_secret && row.last4 && (
           <span style={{ color: 'var(--ink-soft)', fontSize: 13, fontFamily: 'ui-monospace, monospace' }}>
@@ -54,21 +54,25 @@ export function CredentialForm({
         )}
         {row.last_tested_at && (
           <span style={{ color: 'var(--ink-soft)', fontSize: 12 }}>
-            tested {new Date(row.last_tested_at).toLocaleDateString('en-IN')}
+            checked {new Date(row.last_tested_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
         )}
       </div>
       <p className="hint" style={{ margin: '6px 0 0' }}>{blurb}</p>
-      <p className="hint" style={{ margin: '2px 0 12px' }}>{STATUS_NOTE[row.status]}</p>
+      <p className="hint" style={{ margin: '2px 0 12px' }}>{STATUS[row.status].note}</p>
 
       {row.provider === 'message_central' && (
-        <div className="notice" style={{ marginTop: 0 }}>
-          <strong>Not used for login codes.</strong> Since December 2026 every salon&rsquo;s customer
-          OTPs go out from Crayora&rsquo;s one 2Factor account (0122). This account only matters if
-          the salon sends SMS or WhatsApp reminders from its own Message Central, and that paid
-          fallback is switched off for every salon. Both values are in the salon&rsquo;s Message
-          Central dashboard; they are checked before saving and no SMS is sent.
-        </div>
+        <p className="hint" style={{ marginTop: 0 }}>
+          Both values are in the salon&rsquo;s Message Central dashboard. They are checked when you
+          save, without sending an SMS.
+        </p>
+      )}
+      {row.provider === 'razorpay' && (
+        <p className="hint" style={{ marginTop: 0 }}>
+          In the salon&rsquo;s Razorpay dashboard: Account &amp; Settings, then API Keys. Use live
+          keys (rzp_live_) for a salon that is going live. They are checked with Razorpay when you
+          save.
+        </p>
       )}
 
       {state.error && <div className="error">{state.error}</div>}
@@ -100,18 +104,18 @@ export function CredentialForm({
               row.provider === 'message_central'
                 ? 'The long value starting eyJ…'
                 : row.has_secret
-                  ? 'Paste a new value to rotate'
-                  : 'Paste the credential'
+                  ? 'Paste a new value to replace it'
+                  : 'Paste it here'
             }
           />
         </div>
         <div>
           <label htmlFor={`pk-${row.provider}`}>
             {row.provider === 'razorpay'
-              ? 'Key id'
+              ? 'Key ID'
               : row.provider === 'message_central'
                 ? 'Customer ID'
-                : 'Public identifier'}
+                : 'Account ID'}
           </label>
           <input
             id={`pk-${row.provider}`}
@@ -120,8 +124,10 @@ export function CredentialForm({
             autoComplete="off"
             placeholder={
               row.provider === 'message_central'
-                ? 'C-…  (not secret)'
-                : 'Not a secret - displayed and editable'
+                ? 'C-…'
+                : row.provider === 'razorpay'
+                  ? 'rzp_live_…'
+                  : 'Not secret'
             }
             required={row.provider === 'message_central'}
           />
@@ -139,14 +145,13 @@ export function CredentialForm({
             type="password"
             autoComplete="off"
             spellCheck={false}
-            placeholder="From Razorpay Dashboard → Settings → Webhooks"
+            placeholder="Any long random text; use the same in Razorpay"
             required
           />
           <p className="hint" style={{ margin: '4px 0 0' }}>
-            Razorpay uses two secrets. The key secret signs our calls to them; this one verifies
-            what they send back. <strong>Without it, payment notifications cannot be verified and
-            are refused</strong> - so top-ups would never credit. Set the same value in the
-            salon&rsquo;s Razorpay dashboard, on a webhook pointing at that salon&rsquo;s own URL.
+            You choose this one. Enter the same text on the salon&rsquo;s webhook in Razorpay (see
+            below). Without it, payment notifications cannot be trusted, so wallets would never be
+            topped up.
           </p>
         </>
       )}
@@ -166,12 +171,11 @@ export function CredentialForm({
 
       <div className="actions">
         <button disabled={saving}>
-          {saving ? 'Saving…' : row.has_secret ? 'Rotate credential' : 'Save credential'}
+          {saving ? 'Checking and saving…' : row.has_secret ? 'Replace' : 'Save'}
         </button>
         {row.has_secret && (
           <span style={{ fontSize: 13, color: 'var(--ink-soft)' }}>
-            Rotating writes a new secret and flips the reference. The previous one survives a short
-            grace window so in-flight webhooks still verify.
+            Saving a new one replaces the old one.
           </span>
         )}
       </div>

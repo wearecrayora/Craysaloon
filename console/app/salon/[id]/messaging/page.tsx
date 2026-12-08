@@ -38,16 +38,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <ConsoleShell admin={admin} salon={salon} active="messaging">
-      <h1>Messaging — {salon.display_name}</h1>
+      <h1>Messaging · {salon.display_name}</h1>
       <p className="hint">
         The last 30 days. Every message goes by push - it is free.
       </p>
       <p className="notice">
         <strong>The SMS and WhatsApp fallback is switched off for every salon</strong> (14 Oct 2026).
         Push is the only channel; a message that is not seen is not re-sent at the salon&rsquo;s cost.
-        Login codes are separate and still go by SMS. Settings saved on{' '}
-        <Link href={`/salon/${id}/credentials`}>Credentials</Link> are kept for when it is switched
-        back on.
+        Login codes are separate and still go by SMS. Any SMS and WhatsApp settings on the{' '}
+        <Link href={`/salon/${id}/credentials`}>Payment keys</Link> page are kept for when it is
+        switched back on.
       </p>
 
       <div className="card" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
@@ -138,7 +138,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </table>
         )}
         <p className="hint" style={{ marginBottom: 0 }}>
-          Every salon&rsquo;s login codes go out from Crayora&rsquo;s one 2Factor account (0122), at
+          Every salon&rsquo;s login codes go out from Crayora&rsquo;s one 2Factor account, at
           Crayora&rsquo;s cost. Nothing to set up per salon.
         </p>
       </div>

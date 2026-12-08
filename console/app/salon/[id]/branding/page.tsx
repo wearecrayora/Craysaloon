@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <ConsoleShell admin={admin} salon={salon} active="branding">
-        <h1>Branding — {salon.display_name}</h1>
+        <h1>Branding · {salon.display_name}</h1>
         <p className="hint">
           The operator picks four colours; everything else is computed at publish. Publishing
           bumps the version, which is what pushes a re-theme to every installed copy.

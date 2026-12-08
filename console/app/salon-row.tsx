@@ -101,7 +101,7 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
               <form action={activate}>
                 <input type="hidden" name="salonId" value={salon.id} />
                 <p className="hint" style={{ margin: '4px 0 8px' }}>
-                  Activation is a deliberate act. Nothing else can do it — no payment, no timer.
+                  Activation is a deliberate act. Nothing else can do it: no payment, no timer.
                   {!salon.first_paid && (
                     <>
                       {' '}
@@ -129,8 +129,8 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
                 <input type="hidden" name="salonId" value={salon.id} />
                 <label htmlFor={`s-${salon.id}`}>Move to</label>
                 <select id={`s-${salon.id}`} name="status" defaultValue="grace">
-                  <option value="grace">Grace — read-only, salon can still be seen</option>
-                  <option value="suspended">Suspended — the salon stops operating</option>
+                  <option value="grace">Grace: read-only, the salon can still be seen</option>
+                  <option value="suspended">Suspended: the salon stops operating</option>
                 </select>
                 <label htmlFor={`sr-${salon.id}`}>Reason (required)</label>
                 <input id={`sr-${salon.id}`} name="reason" placeholder="Fraud review opened, ticket 88" />

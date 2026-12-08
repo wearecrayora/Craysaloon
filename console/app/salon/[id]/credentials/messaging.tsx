@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import {
   messagingIdentityAction,
   whatsappTemplateAction,
@@ -10,11 +10,23 @@ import type { IntegrationRow, MessageKey, WhatsappTemplateRow } from '@/server/a
 
 const empty: ActionState = {};
 
+/** booking_confirmed -> "Booking confirmed". */
+const human = (key: string) => {
+  const t = key.replace(/_/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+/** The values a message fills in, salon first, as the database lists them. */
+const valuesOf = (k: MessageKey | undefined) =>
+  k ? ['salon', ...k.placeholders.filter((p) => p !== 'salon')] : [];
+
+const LOCALE: Record<string, string> = { en: 'English', hi: 'Hindi', hi_Latn: 'Hinglish' };
+
 /**
- * The paid rungs of the ladder (0102). Push is free and always tried first;
- * these decide what happens when a push is not acknowledged. Both send from the
- * salon's OWN Message Central account - the credential above - and cost the
- * salon. Nothing here is a secret, but only Crayora sets it (RULES 8.12).
+ * The paid reminder channels (0102). Push is free and always tried first; these
+ * would decide what happens when a push is not seen. Both send from the salon's
+ * OWN Message Central account, at the salon's cost. Switched off for every
+ * salon (0108), so the page folds this away. Only Crayora sets it (RULES 8.12).
  */
 export function MessagingForm({
   salonId,
@@ -31,26 +43,25 @@ export function MessagingForm({
 }) {
   const [state, save, saving] = useActionState(messagingIdentityAction, empty);
   const [tState, saveTemplate, savingTemplate] = useActionState(whatsappTemplateAction, empty);
+  const [picked, setPicked] = useState(keys[0]?.template_key ?? '');
   const mcReady = messageCentral?.has_secret && messageCentral.status !== 'failing';
+  const pickedKey = keys.find((k) => k.template_key === picked);
+  const values = valuesOf(pickedKey);
 
   return (
     <>
       <form action={save} className="card">
         <input type="hidden" name="salonId" value={salonId} />
-        <h2 style={{ marginTop: 0 }}>SMS and WhatsApp</h2>
-        <p className="notice">
-          Switched off for every salon since 14 Oct 2026 - push is the only channel. What is saved
-          here is kept, and used again when the fallback is switched back on.
-        </p>
+        <h2 style={{ marginTop: 0 }}>Sender details</h2>
         <p className="hint" style={{ marginTop: 0 }}>
-          When a push is not acknowledged, the message falls back to WhatsApp (cheaper) and then
-          SMS - from the salon&rsquo;s own Message Central account, at the salon&rsquo;s cost. A
-          channel with nothing set here is simply skipped. No DLT registration is needed.
+          When a push is not seen, a reminder would go by WhatsApp first (cheaper), then SMS, from
+          the salon&rsquo;s own Message Central account and at the salon&rsquo;s cost. Leave a field
+          empty to skip that channel.
         </p>
         {!mcReady && (
           <div className="notice">
-            Save a working Message Central credential above first. Without it neither SMS nor
-            WhatsApp can send, whatever is set here.
+            Save a working Message Central account above first. Without it, neither SMS nor
+            WhatsApp can send.
           </div>
         )}
         {state.error && <div className="error">{state.error}</div>}
@@ -62,7 +73,7 @@ export function MessagingForm({
               id="smsSenderId"
               name="smsSenderId"
               defaultValue={messageCentral?.sender_id ?? ''}
-              placeholder="As issued by Message Central - blank for no SMS"
+              placeholder="From Message Central. Empty means no SMS"
               autoComplete="off"
               spellCheck={false}
             />
@@ -79,45 +90,55 @@ export function MessagingForm({
             />
           </div>
         </div>
-        <label htmlFor="whatsappStatus">WhatsApp templates (Meta approval)</label>
+        <label htmlFor="whatsappStatus">WhatsApp message approval (by Meta)</label>
         <select
           id="whatsappStatus"
           name="whatsappStatus"
           defaultValue={whatsapp?.whatsapp_template_status ?? 'not_started'}
         >
-          <option value="not_started">Not started - WhatsApp is skipped</option>
-          <option value="pending">Submitted, pending - WhatsApp is skipped</option>
-          <option value="approved">Approved - WhatsApp is used</option>
-          <option value="rejected">Rejected - WhatsApp is skipped</option>
+          <option value="not_started">Not started: WhatsApp is not used</option>
+          <option value="pending">Waiting for approval: WhatsApp is not used yet</option>
+          <option value="approved">Approved: WhatsApp is used</option>
+          <option value="rejected">Rejected: WhatsApp is not used</option>
         </select>
         <div className="actions">
-          <button disabled={saving}>{saving ? 'Saving…' : 'Save messaging'}</button>
+          <button disabled={saving}>{saving ? 'Saving…' : 'Save sender details'}</button>
         </div>
       </form>
 
       <form action={saveTemplate} className="card">
         <input type="hidden" name="salonId" value={salonId} />
-        <h2 style={{ marginTop: 0 }}>WhatsApp templates</h2>
+        <h2 style={{ marginTop: 0 }}>WhatsApp message templates</h2>
         <p className="hint" style={{ marginTop: 0 }}>
-          WhatsApp only ever sends a template Meta has approved. Create each one in the
-          salon&rsquo;s Message Central dashboard, then map it here: the name{' '}
-          <strong>exactly as Message Central returned it</strong> (lower case, with _), its
-          language, and which value fills {'{{1}}'}, {'{{2}}'}… in order. A message with no
-          template in the customer&rsquo;s language uses the English one; with neither, it goes
-          by SMS. Leave the name blank to clear a mapping.
+          WhatsApp only sends messages that Meta has approved. Create each one in the
+          salon&rsquo;s Message Central dashboard, then link it here: pick the message, type the
+          template name exactly as Message Central shows it, and list the values in the order the
+          template uses them. If there is no template in the customer&rsquo;s language, the
+          English one is used. To remove a link, save with the name empty.
         </p>
         {tState.error && <div className="error">{tState.error}</div>}
         {tState.ok && <div className="notice">{tState.ok}</div>}
         <div className="row">
           <div>
             <label htmlFor="templateKey">Message</label>
-            <select id="templateKey" name="templateKey" required>
+            <select
+              id="templateKey"
+              name="templateKey"
+              required
+              value={picked}
+              onChange={(e) => setPicked(e.target.value)}
+            >
               {keys.map((k) => (
                 <option key={k.template_key} value={k.template_key}>
-                  {k.template_key} - values: {['salon', ...k.placeholders.filter((p) => p !== 'salon')].join(', ')}
+                  {human(k.template_key)}
                 </option>
               ))}
             </select>
+            {values.length > 0 && (
+              <p className="hint" style={{ margin: '4px 0 0' }}>
+                Values this message can use: {values.join(', ')}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="locale">Customer language</label>
@@ -130,16 +151,26 @@ export function MessagingForm({
         </div>
         <div className="row">
           <div>
-            <label htmlFor="templateName">Template name</label>
-            <input id="templateName" name="templateName" placeholder="booking_confirmed_v1" spellCheck={false} />
+            <label htmlFor="templateName">Template name in Message Central</label>
+            <input
+              id="templateName"
+              name="templateName"
+              placeholder={picked ? `e.g. ${picked}_v1` : 'e.g. birthday_offer_v1'}
+              spellCheck={false}
+            />
           </div>
           <div>
             <label htmlFor="lang">Template language code</label>
             <input id="lang" name="lang" placeholder="en, en_US or hi" spellCheck={false} />
           </div>
         </div>
-        <label htmlFor="variables">Values, in placeholder order</label>
-        <input id="variables" name="variables" placeholder="salon, when" spellCheck={false} />
+        <label htmlFor="variables">Values, in the template&rsquo;s order</label>
+        <input
+          id="variables"
+          name="variables"
+          placeholder={values.length ? `e.g. ${values.slice(0, 3).join(', ')}` : 'e.g. salon'}
+          spellCheck={false}
+        />
         <div className="actions">
           <button disabled={savingTemplate}>{savingTemplate ? 'Saving…' : 'Save template'}</button>
         </div>
@@ -157,12 +188,13 @@ export function MessagingForm({
             <tbody>
               {templates.map((t) => (
                 <tr key={`${t.template_key}:${t.locale}`}>
-                  <td>{t.template_key}</td>
-                  <td>{t.locale}</td>
+                  <td>{human(t.template_key)}</td>
+                  <td>{LOCALE[t.locale] ?? t.locale}</td>
                   <td style={{ fontFamily: 'ui-monospace, monospace' }}>
-                    {t.template_name} ({t.lang})
+                    {t.template_name}
+                    {t.lang ? ` (${t.lang})` : ''}
                   </td>
-                  <td>{t.variables.join(', ') || '—'}</td>
+                  <td>{t.variables.join(', ') || 'None'}</td>
                 </tr>
               ))}
             </tbody>

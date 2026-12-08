@@ -33,9 +33,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
 
       <ConsoleShell admin={admin} salon={salon} active="catalogue">
-        <h1>Catalogue &amp; rules — {salon.display_name}</h1>
+        <h1>Catalogue &amp; rules · {salon.display_name}</h1>
         <p className="hint">
-          Everything here is editable afterwards, by design — provisioning does not demand a
+          Everything here is editable afterwards, by design: setting up a salon does not need a
           finished catalogue. Prices are entered in rupees and stored in paise.
         </p>
 
