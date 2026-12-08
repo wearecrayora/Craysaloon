@@ -16,7 +16,7 @@ Send at the 5-hour mark with "under investigation" where you do not know yet.
 Subject: Incident report - personal data breach - Crayora (Cray Salon)
 
 Reporting organisation : Crayora, India - Cray Salon (software provider to salons)
-Contact                : <name>, <phone>, crayoratech@gmail.com
+Contact                : <name>, <phone>, hello@craysalon.app
 Time of occurrence     : <date, time IST, or "under investigation">
 Time of detection      : <date, time IST> - how: <report from a researcher / alert / ...>
 Type of incident       : <data breach / unauthorised access / compromise of credentials / ...>
@@ -77,7 +77,7 @@ Because <salon name> is responsible for its customers' data under the DPDP Act, 
 CERT-In, the Data Protection Board and your affected customers are made with you. We have drafted
 them; we will call you at <time> to go through them, and you will hear from us again by <time>.
 
-<name>, Crayora - <phone> - crayoratech@gmail.com
+<name>, Crayora - <phone> - hello@craysalon.app
 ```
 
 ---

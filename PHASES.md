@@ -636,4 +636,4 @@ recorded by hand in the console.
 dashboard), lead and review emails to Crayora, at most three abandoned-application reminders, a
 Razorpay-keys step locked at go-live, "Leads & signups" in the console (0124, ADR-44, RULES 6.4c and
 8.12a; gate `admin/signup_test.sql` now 65 assertions, plus a gateway-lock negative control). Mail
-goes out through `platform-mailer` once `GMAIL_APP_PASSWORD` is set.
+goes out through `platform-mailer` (Cloudflare Email Sending, `CF_EMAIL_API_TOKEN`, since 8 Dec 2026).

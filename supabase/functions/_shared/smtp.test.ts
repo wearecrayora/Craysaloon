@@ -71,24 +71,20 @@ test('a line starting with a dot cannot end DATA early', () => {
   assert.equal(dotStuff('.x'), '..x');
 });
 
-test('Cloudflare sends when its token is set, from the domain, replies to Crayora', () => {
-  const env: Record<string, string> = { CF_EMAIL_API_TOKEN: ' tok ', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' };
+test('Cloudflare sends when its token is set, from the domain, replies to the domain', () => {
+  const env: Record<string, string> = { CF_EMAIL_API_TOKEN: ' tok ' };
   const c = mailCreds((k) => env[k])!;
   assert.equal(c.host, 'smtp.mx.cloudflare.net');
   assert.equal(c.port, 465);
   assert.equal(c.user, 'api_token');
   assert.equal(c.pass, 'tok');
   assert.deepEqual(c.from, { address: 'hello@craysalon.app', name: 'Cray Salon' });
-  assert.equal(c.replyTo, 'crayoratech@gmail.com');
+  assert.equal(c.replyTo, 'hello@craysalon.app');
 });
 
-test('Gmail only while there is no Cloudflare token; nothing at all with neither', () => {
-  const env: Record<string, string> = { GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' };
-  const g = mailCreds((k) => env[k])!;
-  assert.equal(g.host, 'smtp.gmail.com');
-  assert.equal(g.pass, 'abcdefghijklmnop');
-  assert.deepEqual(g.from, { address: 'crayoratech@gmail.com', name: 'Cray Salon' });
-  assert.equal(g.replyTo, undefined);
+test('never Gmail: without the Cloudflare token nothing sends, whatever else is set', () => {
+  const env: Record<string, string> = { GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop', GMAIL_SMTP_USER: 'someone@gmail.com' };
+  assert.equal(mailCreds((k) => env[k]), null);
   assert.equal(mailCreds(() => undefined), null);
 });
 
@@ -98,7 +94,7 @@ test('AUTH PLAIN is NUL user NUL password', () => {
 
 test('a Reply-To is one plain address, and only when asked', () => {
   const mail = { to: 'asha@example.in', subject: 's', text: 't', html: 'h' };
-  assert.match(buildMessage(from, mail, { ...meta, replyTo: 'crayoratech@gmail.com' }), /\r\nReply-To: <crayoratech@gmail\.com>\r\n/);
+  assert.match(buildMessage(from, mail, { ...meta, replyTo: 'hello@craysalon.app' }), /\r\nReply-To: <hello@craysalon\.app>\r\n/);
   assert.doesNotMatch(buildMessage(from, mail, meta), /Reply-To/);
   assert.throws(() => buildMessage(from, mail, { ...meta, replyTo: 'a@b.in\r\nBcc: x@evil.test' }));
 });

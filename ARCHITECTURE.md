@@ -704,9 +704,9 @@ application at 1h/1d/3d of inactivity), then leases due rows for five minutes; `
 them sent or backs off `2 min · 2^attempts`, failing after five. `platform-mailer`, called by the
 `craysalon-cron` Worker each minute, renders (`_shared/emails.ts`) and sends over SMTP on 465 with
 implicit TLS (`_shared/smtp.ts`; Edge blocks 25 and 587): to **Cloudflare Email Sending** from
-`hello@craysalon.app` with `Reply-To: crayoratech@gmail.com` when `CF_EMAIL_API_TOKEN` is set
-(7 Dec 2026), otherwise to Gmail with `GMAIL_APP_PASSWORD`. With neither it claims nothing, so rows
-wait rather than fail. A refused login stops the
+`hello@craysalon.app`, `Reply-To: hello@craysalon.app` (Email Routing forwards it to Crayora's
+inbox), with the token `CF_EMAIL_API_TOKEN` (7 Dec 2026). **There is no Gmail fallback** (removed
+8 Dec 2026): without the token it claims nothing, so rows wait rather than fail. A refused login stops the
 batch and alerts `mail_auth_failed`. Triggers: `salons_signup_went_live` (setup → active) queues
 `owner_live`. Console: `/signups` is "Leads & signups" (filters, lead status, notes to the owner
 by email, `app_admin.set_lead` / `send_signup_note`).

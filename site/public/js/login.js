@@ -71,7 +71,8 @@ function render() {
         ${field('otp', 'Code', codeBoxes({ id: 'otp', label: '6-digit code', value: S.code }), S.errors.otp)}
         <button class="btn accent" type="button" data-verify ${S.busy ? 'disabled' : ''}>${S.busy ? '<span class="spin"></span> Checking' : 'Verify'}</button>
       </div>
-      <p class="hint">Didn’t get it? <button class="linkbtn" type="button" id="resend" data-resend ${left ? 'disabled' : ''}>${left ? `Resend in ${left}s` : 'Send a new code'}</button></p>`;
+      <p class="hint">Didn’t get it? <button class="linkbtn" type="button" id="resend" data-resend ${left ? 'disabled' : ''}>${left ? `Resend in ${left}s` : 'Send a new code'}</button></p>
+      <div id="ts" style="margin-top:12px"></div>`;
   } else {
     const create = S.mode === 'create';
     body = `<div class="tabs" role="tablist">
@@ -90,7 +91,7 @@ function render() {
         <button class="btn accent" type="button" data-send ${S.busy ? 'disabled' : ''}>${S.busy ? '<span class="spin"></span> Sending' : 'Send code <span class="arrow" aria-hidden="true">→</span>'}</button></div>`;
   }
   $('#box').innerHTML = f + body;
-  if (S.stage === 'details') mountTurnstile();
+  if (S.stage === 'details' || S.stage === 'code') mountTurnstile();
 }
 
 // ---- Turnstile (only when a site key is configured) -------------------------
@@ -106,7 +107,8 @@ function mountTurnstile() {
   tsLoaded.then(() => {
     const el = $('#ts');
     if (!el || !window.turnstile || el.childElementCount) return;
-    window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, callback: (t) => { S.turnstile = t; } });
+    window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, callback: (t) => { S.turnstile = t; },
+      'expired-callback': () => { S.turnstile = ''; } });
   });
 }
 

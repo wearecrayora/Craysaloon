@@ -4,15 +4,15 @@
 // owner's emails about theirs. The craysalon-cron Worker calls it every minute.
 //
 //   POST { limit? }   (service key only)
-//     -> { configured: false }       neither CF_EMAIL_API_TOKEN nor GMAIL_APP_PASSWORD
+//     -> { configured: false }       CF_EMAIL_API_TOKEN is not set
 //     -> { claimed, sent, failed }
 //
 // What to send, to whom and when is decided in the database (platform_emails,
 // mail_claim). This turns each row into words (_shared/emails.ts) and hands it
-// over TLS on port 465 to Cloudflare Email Sending, from hello@craysalon.app -
-// or, while that token is not set, to Crayora's Gmail (_shared/smtp.ts).
+// over TLS on port 465 to Cloudflare Email Sending, from hello@craysalon.app.
+// Never Gmail (_shared/smtp.ts).
 //
-// Until one of the two secrets is set, it claims NOTHING: the rows wait, queued, and
+// Until CF_EMAIL_API_TOKEN is set, it claims NOTHING: the rows wait, queued, and
 // go out the first minute after it is. Nothing is lost by setting it late.
 //
 // NOTHING here logs an address, a subject or a body - kinds and SMTP codes only.
@@ -60,10 +60,9 @@ serve('mail', 'platform-mailer', async (req) => {
   let sent = 0;
   let failed = 0;
 
-  // Log in once, up front. A refused login is the token or app password, not
-  // any one email: stop the whole batch rather than retry it row by row (Gmail locks
-  // an account that keeps failing). The rows' leases run out in five minutes
-  // and they are claimed again - nothing is marked failed for it.
+  // Log in once, up front. A refused login is the token, not any one email:
+  // stop the whole batch rather than retry it row by row. The rows' leases run
+  // out in five minutes and they are claimed again - nothing is marked failed.
   try {
     session = await SmtpSession.open(creds);
   } catch (e) {
@@ -79,7 +78,7 @@ serve('mail', 'platform-mailer', async (req) => {
     let reason = '';
     try {
       const mail = render(row.kind, row.params ?? {}, LINKS);
-      // One reconnect per message at most: Gmail drops idle connections.
+      // One reconnect per message at most: a server may drop an idle connection.
       for (let tries = 0; tries < 2 && !ok; tries++) {
         try {
           session ??= await SmtpSession.open(creds);
@@ -115,7 +114,7 @@ serve('mail', 'platform-mailer', async (req) => {
       sent++;
     } else {
       failed++;
-      // An authentication failure is the app password: alert loudly.
+      // Alert every failure: a person must look.
       await alert('mail_send_failed', { kind: row.kind, reason: reason.slice(0, 60), attempt: row.attempt });
     }
   }

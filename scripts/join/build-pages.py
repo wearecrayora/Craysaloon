@@ -100,7 +100,7 @@ TERMS = """
    opening hours and rules, provides the services, and is responsible for them.</p>
 <p><strong>Crayora</strong> makes the Cray Salon app and runs the service behind it for the
    salon. Crayora does not provide salon services and never holds your money. You can reach us at
-   <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>.</p>
+   <a href="mailto:hello@craysalon.app">hello@craysalon.app</a>.</p>
 
 <h2 id="account">Your account</h2>
 <ul>
@@ -200,7 +200,7 @@ TERMS = """
 <h2 id="contact">Questions and complaints</h2>
 <p>Your salon first: its contact is in the app. For anything about the app itself, or if your
    salon does not answer, write to Crayora at
-   <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>. You will get an answer
+   <a href="mailto:hello@craysalon.app">hello@craysalon.app</a>. You will get an answer
    within 30 days.</p>
 """
 
@@ -253,7 +253,7 @@ REFUNDS = """
 
 <h2 id="ask">How to ask</h2>
 <p>Ask at your salon&rsquo;s counter, or use the salon contact in the app. If your salon does not
-   answer, write to Crayora at <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>,
+   answer, write to Crayora at <a href="mailto:hello@craysalon.app">hello@craysalon.app</a>,
    naming your salon and the payment. You will get an answer within 30 days. Crayora never holds
    your money, so a refund is always paid by your salon or reversed by Razorpay &mdash; we make
    sure it happens.</p>
@@ -313,7 +313,7 @@ ABOUT = """
   <tbody>
     <tr><th>Business</th><td>Crayora, India</td></tr>
     <tr><th>Product</th><td>Cray Salon, an app for salons and their customers</td></tr>
-    <tr><th>Contact</th><td><a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>
+    <tr><th>Contact</th><td><a href="mailto:hello@craysalon.app">hello@craysalon.app</a>
         &mdash; support, privacy questions and complaints</td></tr>
     <tr><th>Disputes</th><td>Governed by Indian law; courts at Brahmapur (Berhampur), Odisha</td></tr>
   </tbody>
@@ -332,7 +332,7 @@ ABOUT = """
 <p>Salon owners can see the plans and apply at
    <a href="https://craysalon.crayoratech.workers.dev/">craysalon.crayoratech.workers.dev</a>. Crayora checks
    every salon before switching it on. Questions:
-   <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>.</p>
+   <a href="mailto:hello@craysalon.app">hello@craysalon.app</a>.</p>
 
 <h2 id="pages">The fine print</h2>
 <ul>

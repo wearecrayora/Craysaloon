@@ -48,7 +48,7 @@ export function createGateway({ onSaved } = {}) {
     }
 
     if (gw.locked) {
-      return `${status}<p class="hint">Your salon is live, so its payment keys are locked. To change them, write to <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> and we’ll do it with you.</p>`;
+      return `${status}<p class="hint">Your salon is live, so its payment keys are locked. To change them, write to <a href="mailto:hello@craysalon.app">hello@craysalon.app</a> and we’ll do it with you.</p>`;
     }
     if (added && !G.open) {
       return `${status}<p class="hint" style="margin-top:12px"><button class="linkbtn" type="button" data-gw-open>Replace these keys</button></p>`;
@@ -129,7 +129,7 @@ export function createGateway({ onSaved } = {}) {
         onSaved?.(r.body);
       } else {
         G.err = r.body.error === 'keys_rejected' ? 'Razorpay didn’t accept these keys. Check that the Key ID and secret are a pair, from the same mode (live or test).'
-          : r.body.error === 'locked' ? 'Your salon is live, so its keys can only be changed by our team. Write to crayoratech@gmail.com.'
+          : r.body.error === 'locked' ? 'Your salon is live, so its keys can only be changed by our team. Write to hello@craysalon.app.'
           : r.body.error === 'razorpay_unreachable' ? 'We couldn’t reach Razorpay just now. Please try again in a minute.'
           : r.status === 401 ? 'Your session ended. Log in again.'
           : 'Those keys couldn’t be saved. Check them and try again.';

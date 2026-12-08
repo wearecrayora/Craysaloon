@@ -30,7 +30,7 @@ TERMS = """
    करता है, सेवाएँ देता है, और उनकी ज़िम्मेदारी उसी की है।</p>
 <p><strong>Crayora</strong> Cray Salon ऐप बनाता है और सैलून के लिए उसके पीछे की सेवा चलाता है। Crayora
    सैलून की सेवाएँ नहीं देता और आपका पैसा कभी अपने पास नहीं रखता। हमसे
-   <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> पर संपर्क करें।</p>
+   <a href="mailto:hello@craysalon.app">hello@craysalon.app</a> पर संपर्क करें।</p>
 
 <h2 id="account">आपका अकाउंट</h2>
 <ul>
@@ -125,7 +125,7 @@ TERMS = """
 
 <h2 id="contact">सवाल और शिकायतें</h2>
 <p>पहले अपने सैलून से: उसका संपर्क ऐप में है। ऐप के बारे में किसी भी बात के लिए, या अगर आपका सैलून
-   जवाब न दे, तो Crayora को <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> पर
+   जवाब न दे, तो Crayora को <a href="mailto:hello@craysalon.app">hello@craysalon.app</a> पर
    लिखें। आपको 30 दिनों के भीतर जवाब मिलेगा।</p>
 """
 
@@ -179,7 +179,7 @@ REFUNDS = """
 
 <h2 id="ask">कैसे पूछें</h2>
 <p>अपने सैलून के काउंटर पर पूछें, या ऐप में दिए सैलून के संपर्क का इस्तेमाल करें। अगर आपका सैलून जवाब न
-   दे, तो Crayora को <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> पर अपने सैलून और
+   दे, तो Crayora को <a href="mailto:hello@craysalon.app">hello@craysalon.app</a> पर अपने सैलून और
    भुगतान का नाम लिखकर भेजें। आपको 30 दिनों के भीतर जवाब मिलेगा। Crayora आपका पैसा कभी अपने पास नहीं
    रखता, इसलिए रिफ़ंड हमेशा आपका सैलून देता है या Razorpay वापस करता है &mdash; हम यह सुनिश्चित करते हैं
    कि वह हो।</p>
@@ -238,7 +238,7 @@ ABOUT = """
   <tbody>
     <tr><th>व्यवसाय</th><td>Crayora, भारत</td></tr>
     <tr><th>उत्पाद</th><td>Cray Salon, सैलून और उनके ग्राहकों के लिए एक ऐप</td></tr>
-    <tr><th>संपर्क</th><td><a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a>
+    <tr><th>संपर्क</th><td><a href="mailto:hello@craysalon.app">hello@craysalon.app</a>
         &mdash; सपोर्ट, गोपनीयता के सवाल और शिकायतें</td></tr>
     <tr><th>विवाद</th><td>भारतीय क़ानून के अधीन; ब्रह्मपुर (बरहमपुर), ओडिशा की अदालतें</td></tr>
   </tbody>
@@ -255,7 +255,7 @@ ABOUT = """
 
 <h2 id="salons">सैलूनों के लिए</h2>
 <p>Cray Salon हर सैलून के लिए Crayora सेट करता है &mdash; कोई साइन-अप नहीं है। इसके बारे में पूछने के लिए
-   <a href="mailto:crayoratech@gmail.com">crayoratech@gmail.com</a> पर लिखें।</p>
+   <a href="mailto:hello@craysalon.app">hello@craysalon.app</a> पर लिखें।</p>
 
 <h2 id="pages">नियम और नीतियाँ</h2>
 <ul>

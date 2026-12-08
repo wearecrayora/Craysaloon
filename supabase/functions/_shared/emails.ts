@@ -78,7 +78,7 @@ ${opts.lines.map((l) => `<p style="margin:0 0 12px">${l}</p>`).join('\n')}
 ${opts.extra ?? ''}
 ${btn}
 </div>
-<p style="font-size:12px;color:#6b6878;margin:18px 4px 0;line-height:1.5">${opts.footer ?? 'Crayora Technologies · crayoratech@gmail.com'}</p>
+<p style="font-size:12px;color:#6b6878;margin:18px 4px 0;line-height:1.5">${opts.footer ?? 'Crayora Technologies · hello@craysalon.app'}</p>
 </div></body></html>`;
 }
 

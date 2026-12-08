@@ -236,10 +236,10 @@ const SIGNIN_ERRORS = {
   expired: 'That code has expired. Send a new one.',
   too_many_attempts: 'Too many tries. Send a new code.',
   rate_limited: 'Too many codes for this number just now. Wait a few minutes and try again.',
-  salon_unavailable: 'This salon is not open for sign-in right now. Write to crayoratech@gmail.com.',
+  salon_unavailable: 'This salon is not open for sign-in right now. Write to hello@craysalon.app.',
   invalid_phone: 'That is not a valid mobile number.',
-  already_bound: 'This number cannot sign in here. Write to crayoratech@gmail.com.',
-  account_conflict: 'We could not sign you in. Write to crayoratech@gmail.com.',
+  already_bound: 'This number cannot sign in here. Write to hello@craysalon.app.',
+  account_conflict: 'We could not sign you in. Write to hello@craysalon.app.',
   send_failed: 'The code could not be sent. Try again in a minute.',
   network: 'We could not reach the server. Check your connection.',
 };
@@ -600,7 +600,7 @@ const LOGIN_ERRORS = {
   expired: 'That code has expired. Send a new one.',
   too_many_attempts: 'Too many tries. Send a new code.',
   send_failed: 'The code could not be sent. Try again in a minute.',
-  salon_unavailable: 'Your salon cannot add logins right now. Write to crayoratech@gmail.com.',
+  salon_unavailable: 'Your salon cannot add logins right now. Write to hello@craysalon.app.',
   owner_login: 'Your own login cannot be switched off.',
 };
 const loginProblem = (e) => LOGIN_ERRORS[e] || 'That did not work. Please try again.';
@@ -675,7 +675,7 @@ async function loadAttention() {
   const out = [];
   const pay = bill?.pay_url
     ? { href: bill.pay_url, cta: `Pay ${money(bill.pay_amount_paise)} now` }
-    : { href: 'mailto:crayoratech@gmail.com?subject=Payment%20link', cta: 'Ask us for a payment link' };
+    : { href: 'mailto:hello@craysalon.app?subject=Payment%20link', cta: 'Ask us for a payment link' };
   if (bill?.state === 'grace') {
     out.push({ level: 'red', title: 'Your plan payment is overdue',
       text: `Pay by ${shortDate(bill.grace_ends_at)}, or the app turns read-only for your team and customers.`, ...pay });
@@ -1071,7 +1071,7 @@ function render() {
   $('#brand-name').innerHTML = `${esc(signedIn && S.salonName ? S.salonName : 'Cray Salon')}<small>Salon panel</small>`;
   $('#top-right').innerHTML = signedIn
     ? `<span class="long">${ROLE[S.role] || ''} · </span><button class="linkbtn" type="button" data-act="signout">Sign out</button>`
-    : '<a href="mailto:crayoratech@gmail.com" aria-label="Email crayoratech@gmail.com for help"><span class="addr">crayoratech@gmail.com</span><span class="short">Help</span></a>';
+    : '<a href="mailto:hello@craysalon.app" aria-label="Email hello@craysalon.app for help"><span class="addr">hello@craysalon.app</span><span class="short">Help</span></a>';
   if (!signedIn) { main.innerHTML = signinView(); return; }
   main.innerHTML = ({ today: todayView, due: dueView, bookings: bookingsView, customers: customersView,
     insights: insightsView, ratings: ratingsView, team: teamView, reach: reachView,

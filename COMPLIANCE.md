@@ -19,7 +19,7 @@ Last reviewed: **28 September 2026**, against the DPDP Rules as notified on 14 N
 | **The salon** | **Data Fiduciary** | It decides the purpose: it runs the salon, holds the customer relationship, sends the reminders, keeps the money |
 | **Crayora** | **Data Processor** | It processes on the salon's instructions. It sells software; it does not decide why a customer's number is held |
 | **The customer** | Data Principal | |
-| Supabase, Cloudflare R2, Razorpay, **2Factor** (every OTP, since 0122), Message Central (salons' own WhatsApp/SMS, when on), Sentry, Google (FCM; Gmail SMTP for Crayora's own mail, since 0124) | Sub-processors | Engaged by Crayora, used on the salon's behalf |
+| Supabase, Cloudflare R2, Razorpay, **2Factor** (every OTP, since 0122), Message Central (salons' own WhatsApp/SMS, when on), Sentry, Google (FCM), Cloudflare (hosting, files, and Crayora's own mail from `hello@craysalon.app`; Gmail SMTP 0124 - 8 Dec 2026, removed) | Sub-processors | Engaged by Crayora, used on the salon's behalf |
 
 This is already stated in `RULES.md` 11.7 and the app is built around it: the grievance contact a
 customer sees must be **the salon's**, not only Crayora's.
@@ -261,9 +261,10 @@ application as an account. What changed for data protection:
 - **Owner Razorpay keys** entered on the website go straight to Vault; the page and every
   response see only the key id, the last four characters and the mode. Nothing logs them. Locked
   at go-live (RULES 8.12a).
-- **Sub-processor:** Google (Gmail SMTP, from `crayoratech@gmail.com`) now carries the owner's
+- **Sub-processor:** Google (Gmail SMTP, from `crayoratech@gmail.com`) carried the owner's
   name, email, phone and salon name in Crayora's own emails. Listed as a sub-processor in the
-  data-processing terms from version `2026-12-06`.
+  data-processing terms from version `2026-12-06`. *Removed 8 Dec 2026: Cloudflare Email Sending
+  only (below).*
 - Emails to Crayora contain the owner's phone (to call the lead); they go only to active operators.
 - Login tokens expire after 30 days idle; logging in elsewhere logs the old browser out.
 
@@ -291,9 +292,11 @@ personal data, and how each piece is held:
   holder name. *Listed as a sub-processor in the data-processing terms from version `2026-12-07`.*
 - **Tax IDs** (GSTIN, PAN, TAN, Udyam), only from a registered business, format-checked, and
   printed on the documents the law requires them on.
-- **Cloudflare Email Sending** now carries Crayora's own mail (from `hello@craysalon.app`), with
-  Gmail kept only as the fallback. *Listed in the data-processing terms from version `2026-12-07`,
-  and in both privacy notices.*
+- **Cloudflare Email Sending** now carries Crayora's own mail (from `hello@craysalon.app`). *Listed
+  in the data-processing terms from version `2026-12-07`, and in both privacy notices.* **8 Dec
+  2026:** the Gmail fallback is gone from the code, the salon terms (`2026-12-08`) and both privacy
+  notices; replies and every public contact address are `hello@craysalon.app`, forwarded by Email
+  Routing.
 
 **0137 (7 Dec 2026): the consent and policy audit.** Every policy, terms page and tick-box was
 checked against the system as it now runs - the owner wizard, the website, the customer app.

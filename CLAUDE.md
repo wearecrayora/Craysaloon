@@ -66,9 +66,9 @@ session — drift between the documents is how a rule quietly dies.
 - **Platform email:** Crayora's own mail (leads, review, reminders, go-live) is queued in
   `platform_emails` and sent by the `platform-mailer` Edge Function, which the `craysalon-cron`
   Worker calls every minute - **Cloudflare Email Sending** over SMTP on 465, from
-  `hello@craysalon.app`, replies to `crayoratech@gmail.com` (secret `CF_EMAIL_API_TOKEN`, a token
-  with *Email Sending: Edit*; 7 Dec 2026). Gmail with an app password (`GMAIL_APP_PASSWORD`) is
-  used only while that token is unset. Inbound mail to `@craysalon.app` is Cloudflare Email
+  `hello@craysalon.app`, replies to `hello@craysalon.app` (secret `CF_EMAIL_API_TOKEN`, an account
+  token with only *Email Sending: Edit*; 8 Dec 2026). **Never Gmail**: the fallback was removed
+  (8 Dec 2026), and every public contact address is `hello@craysalon.app`. Inbound mail to `@craysalon.app` is Cloudflare Email
   Routing, forwarded to `crayoratech@gmail.com`.
   Never send mail inline from a request; queue it with a dedupe key
 - **DB + isolation:** Supabase Postgres + Row-Level Security

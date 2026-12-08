@@ -1,16 +1,18 @@
 // SMTP over TLS, for the platform's own email (0124, ADR-44).
 //
-// Two accounts, one protocol, both on port 465 (implicit TLS). Supabase's Edge
-// runtime blocks outbound 25 and 587, so 465 is the only way out - and
-// implicit TLS means the secret never crosses the wire in the clear, not even
-// for a STARTTLS upgrade.
+// One account, on port 465 (implicit TLS). Supabase's Edge runtime blocks
+// outbound 25 and 587, so 465 is the only way out - and implicit TLS means the
+// secret never crosses the wire in the clear, not even for a STARTTLS upgrade.
 //
-//   1. Cloudflare Email Sending (7 Dec 2026), from hello@craysalon.app:
-//      smtp.mx.cloudflare.net, user "api_token", the password an API token
-//      with "Email Sending: Edit". Secret CF_EMAIL_API_TOKEN. The domain must
-//      be onboarded for sending, or every message is refused with 550.
-//   2. Crayora's Gmail with an app password (GMAIL_APP_PASSWORD), the first
-//      way, used only while the Cloudflare token is not set.
+//   Cloudflare Email Sending, from hello@craysalon.app: smtp.mx.cloudflare.net,
+//   user "api_token", the password an API token with "Email Sending: Edit"
+//   (secret CF_EMAIL_API_TOKEN). The domain must be onboarded for sending, or
+//   every message is refused with 550. Replies go to hello@craysalon.app, which
+//   Email Routing forwards to Crayora's inbox.
+//
+// There is no Gmail fallback (removed 8 Dec 2026): Crayora's mail goes out
+// from its own domain or not at all. Without the token the mailer claims
+// nothing and every row waits, queued.
 //
 // Hand-written rather than a library: the protocol needed here is seven
 // commands, and every byte that goes out is visible in this file. The pure
@@ -25,7 +27,7 @@ export type SmtpCreds = {
   user: string;
   pass: string;
   from: { address: string; name: string };
-  /** Where a reply goes. Crayora's inbox, whichever account sends. */
+  /** Where a reply goes: hello@craysalon.app, forwarded to Crayora's inbox. */
   replyTo?: string;
 };
 
@@ -38,37 +40,18 @@ function env(name: string): string | undefined {
 
 /**
  * The account to send from: Cloudflare when CF_EMAIL_API_TOKEN is set, else
- * Gmail when GMAIL_APP_PASSWORD is, else null - and the mailer claims nothing.
+ * null - and the mailer claims nothing.
  */
 export function mailCreds(get: (k: string) => string | undefined = env): SmtpCreds | null {
-  const name = get('MAIL_FROM_NAME') || 'Cray Salon';
-  const replyTo = get('MAIL_REPLY_TO') || 'crayoratech@gmail.com';
-
   const token = get('CF_EMAIL_API_TOKEN')?.trim();
-  if (token) {
-    return {
-      host: 'smtp.mx.cloudflare.net',
-      port: 465,
-      user: 'api_token',
-      pass: token,
-      from: { address: get('MAIL_FROM') || `hello@${MAIL_DOMAIN}`, name },
-      replyTo,
-    };
-  }
-
-  const pass = get('GMAIL_APP_PASSWORD');
-  if (!pass) return null;
-  const user = get('GMAIL_SMTP_USER') || 'crayoratech@gmail.com';
+  if (!token) return null;
   return {
-    host: get('SMTP_HOST') || 'smtp.gmail.com',
-    port: Number(get('SMTP_PORT') || 465),
-    user,
-    // Google shows the app password in four groups of four; the spaces are not
-    // part of it.
-    pass: pass.replace(/\s+/g, ''),
-    from: { address: user, name },
-    // Gmail's own inbox already gets the replies.
-    replyTo: undefined,
+    host: 'smtp.mx.cloudflare.net',
+    port: 465,
+    user: 'api_token',
+    pass: token,
+    from: { address: get('MAIL_FROM') || `hello@${MAIL_DOMAIN}`, name: get('MAIL_FROM_NAME') || 'Cray Salon' },
+    replyTo: get('MAIL_REPLY_TO') || `hello@${MAIL_DOMAIN}`,
   };
 }
 
@@ -228,7 +211,7 @@ export class SmtpSession {
     try {
       await s.expect([220], 'greeting');
       await s.cmd(`EHLO ${MAIL_DOMAIN}`, [250], 'ehlo');
-      // PLAIN: Cloudflare's preferred mechanism, and Gmail takes it too.
+      // PLAIN: Cloudflare's preferred mechanism.
       await s.cmd(`AUTH PLAIN ${authPlain(creds.user, creds.pass)}`, [235], 'auth');
     } catch (e) {
       s.close();

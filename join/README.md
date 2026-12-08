@@ -70,8 +70,8 @@ refunds. Regions were read from the systems themselves (Supabase ap-south-1, R2 
 
 **Still owed before a salon goes live:**
 
-1. **Confirm Crayora's contact.** The page names `crayoratech@gmail.com` - the Crayoratech
-   account address - as the escalation and no-app deletion contact, and "Crayora, India" as the
+1. **Confirm Crayora's contact.** The page names `hello@craysalon.app` (forwarded to the
+   Crayoratech inbox) as the escalation and no-app deletion contact, and "Crayora, India" as the
    maker. Replace both if Crayora has a registered company name and a dedicated privacy inbox.
 2. **Have a lawyer read it.** It is accurate about what the software does - every claim can be
    checked against a migration, a gate or an Edge Function - but accuracy is not the same as
