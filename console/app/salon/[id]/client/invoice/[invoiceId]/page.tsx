@@ -17,6 +17,8 @@ export default async function Page({ params }: { params: Promise<{ id: string; i
   const b = inv.bill_to ?? {};
   const rate = inv.gst_rate_bp ? inv.gst_rate_bp / 100 : 18;
   const intra = Number(inv.igst_paise) === 0;
+  // Without Crayora's GSTIN the invoice carries no tax lines and says nothing about GST.
+  const tax = inv.kind === 'tax_invoice';
   const issued = new Date(inv.issued_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
   return (
@@ -27,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ id: string; i
       <article className="card invoice">
         <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ margin: 0 }}>Tax invoice</h1>
+            <h1 style={{ margin: 0 }}>{tax ? 'Tax invoice' : 'Invoice'}</h1>
             <p className="hint" style={{ margin: '4px 0 0' }}>
               {inv.number} · {issued}
             </p>
@@ -56,17 +58,17 @@ export default async function Page({ params }: { params: Promise<{ id: string; i
           <thead>
             <tr>
               <th style={{ textAlign: 'left' }}>Description</th>
-              <th style={{ textAlign: 'left' }}>SAC</th>
+              {tax && <th style={{ textAlign: 'left' }}>SAC</th>}
               <th style={{ textAlign: 'right' }}>Amount</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>{inv.description}</td>
-              <td>{inv.sac ?? '998314'}</td>
+              {tax && <td>{inv.sac ?? '998314'}</td>}
               <td className="money" style={{ textAlign: 'right' }}>{formatPaise(inv.taxable_paise)}</td>
             </tr>
-            {intra ? (
+            {!tax ? null : intra ? (
               <>
                 <tr><td colSpan={2}>CGST @ {rate / 2}%</td><td className="money" style={{ textAlign: 'right' }}>{formatPaise(inv.cgst_paise)}</td></tr>
                 <tr><td colSpan={2}>SGST @ {rate / 2}%</td><td className="money" style={{ textAlign: 'right' }}>{formatPaise(inv.sgst_paise)}</td></tr>
@@ -75,13 +77,13 @@ export default async function Page({ params }: { params: Promise<{ id: string; i
               <tr><td colSpan={2}>IGST @ {rate}%</td><td className="money" style={{ textAlign: 'right' }}>{formatPaise(inv.igst_paise)}</td></tr>
             )}
             <tr>
-              <th colSpan={2} style={{ textAlign: 'left' }}>Total (paid)</th>
+              <th colSpan={tax ? 2 : 1} style={{ textAlign: 'left' }}>Total (paid)</th>
               <th className="money" style={{ textAlign: 'right' }}>{formatPaise(inv.total_paise)}</th>
             </tr>
           </tbody>
         </table>
         <p className="hint" style={{ marginTop: 24 }}>
-          Amount includes GST. This invoice was issued automatically when the payment was confirmed and cannot be changed;
+          {tax && 'Amount includes GST. '}This invoice was issued automatically when the payment was confirmed and cannot be changed;
           a correction is a credit note.
         </p>
       </article>

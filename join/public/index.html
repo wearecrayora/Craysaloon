@@ -72,6 +72,9 @@
   .chips span { background: var(--chip); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
   .owner { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 4px; font-size: 14.5px; }
   a { color: var(--violet); text-underline-offset: 3px; }
+  .made { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+  .made img { display: block; height: 20px; width: auto; }
+  .made:hover img { opacity: .8; }
 </style>
 </head>
 <body>
@@ -82,6 +85,7 @@
   <div class="chips"><span>Book visits</span><span>Wallet and offers</span><span>Reminders</span><span>Your visit history</span></div>
   <p class="owner">Own a salon? Cray Salon is set up for you by <a href="https://www.crayoratech.com" rel="noopener">Crayora</a> - write to
     <a href="mailto:hello@craysalon.app">hello@craysalon.app</a>.</p>
+  <p style="margin:0 0 14px;font-size:14px"><a class="made" href="https://www.crayoratech.com" rel="noopener"><span>Developed by</span><picture><source srcset="/img/brand/crayora-white-80.webp" media="(prefers-color-scheme: dark)"><img src="/img/brand/crayora-dark-80.webp" alt="Crayora" width="151" height="40"></picture></a></p>
   <p style="margin:0;font-size:14px"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a> · <a href="/cookies">Cookies</a> · <a href="/about">About</a></p>
   <p style="margin:12px 0 0;font-size:14px"><a href="/hi" lang="hi" hreflang="hi">हिन्दी में पढ़ें</a></p>
 </main>

@@ -196,11 +196,10 @@ function crayoraInvoice(inv: P): { html: string; text: string } {
 <table style="width:100%;border-collapse:collapse;margin-bottom:14px"><tr>
 <td style="vertical-align:top;padding-right:12px;width:50%"><span style="color:#6b6878">From</span><br>${party(sup)}</td>
 <td style="vertical-align:top;width:50%"><span style="color:#6b6878">Billed to</span><br>${party(to)}</td></tr></table>
-<p style="margin:0 0 10px">${esc(inv.description)}${inv.sac ? ` <span style="color:#6b6878">(SAC ${esc(inv.sac)})</span>` : ''}</p>
+<p style="margin:0 0 10px">${esc(inv.description)}${tax && inv.sac ? ` <span style="color:#6b6878">(SAC ${esc(inv.sac)})</span>` : ''}</p>
 <table style="width:100%;border-collapse:collapse">${rows
     .map(([k, v], i) => `<tr><td style="padding:5px 0;${i === rows.length - 1 ? 'font-weight:700;border-top:1px solid #e7e4dc' : ''}">${esc(k)}</td><td style="padding:5px 0;text-align:right;font-variant-numeric:tabular-nums;${i === rows.length - 1 ? 'font-weight:700;border-top:1px solid #e7e4dc' : ''}">${esc(v)}</td></tr>`)
     .join('')}</table>
-${tax ? '' : '<p style="margin:12px 0 0;color:#6b6878;font-size:12px">Crayora is not registered for GST, so no GST is charged.</p>'}
 </div>`;
   const text = [
     `${tax ? 'TAX INVOICE' : 'INVOICE'} ${s(inv.number)} - ${dateIn(inv.issued_at)}`,

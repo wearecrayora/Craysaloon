@@ -79,6 +79,9 @@
     h2 { page-break-after: avoid; }
     nav.toc { display: none; }
   }
+  .made { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+  .made img { display: block; height: 20px; width: auto; }
+  .made:hover img { opacity: .8; }
 </style>
 </head>
 <body>
@@ -216,7 +219,8 @@
    within 30 days.</p>
 
 <footer>
-  <p>Cray Salon is developed by <a href="https://www.crayoratech.com" rel="noopener">Crayora</a>, India. This page carries no trackers, cookies or analytics.</p>
+  <p><a class="made" href="https://www.crayoratech.com" rel="noopener"><span>Developed by</span><picture><source srcset="/img/brand/crayora-white-80.webp" media="(prefers-color-scheme: dark)"><img src="/img/brand/crayora-dark-80.webp" alt="Crayora" width="151" height="40"></picture></a></p>
+  <p>This page carries no trackers, cookies or analytics.</p>
   <nav aria-label="Policies"><a href="/">Cray Salon</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/cookies">Cookies</a><a href="/about">About</a></nav>
 </footer>
 </main>

@@ -1228,6 +1228,12 @@ class AppL10nHi extends AppL10n {
   String get developedByCrayora => 'Crayora द्वारा विकसित';
 
   @override
+  String get developedByBefore => '';
+
+  @override
+  String get developedByAfter => 'द्वारा विकसित';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -3904,6 +3910,12 @@ class AppL10nHiLatn extends AppL10nHi {
 
   @override
   String get developedByCrayora => 'Developed by Crayora';
+
+  @override
+  String get developedByBefore => 'Developed by';
+
+  @override
+  String get developedByAfter => '';
 
   @override
   String get languageEnglish => 'English';

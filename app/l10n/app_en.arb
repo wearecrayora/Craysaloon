@@ -1132,6 +1132,14 @@
   "@developedByCrayora": {
     "description": "The maker credit at the foot of the join screen, Me and More. Opens www.crayoratech.com. Crayora is a name: never translated."
   },
+  "developedByBefore": "Developed by",
+  "@developedByBefore": {
+    "description": "Words shown BEFORE the Crayora logo in the maker credit. Empty where the language puts them after (Hindi)."
+  },
+  "developedByAfter": "",
+  "@developedByAfter": {
+    "description": "Words shown AFTER the Crayora logo in the maker credit (Hindi: द्वारा विकसित). Empty in English."
+  },
   "languageEnglish": "English",
   "@languageEnglish": {},
   "languageHindi": "हिन्दी",

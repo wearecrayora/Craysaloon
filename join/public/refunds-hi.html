@@ -79,6 +79,9 @@
     h2 { page-break-after: avoid; }
     nav.toc { display: none; }
   }
+  .made { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+  .made img { display: block; height: 20px; width: auto; }
+  .made:hover img { opacity: .8; }
 </style>
 </head>
 <body>
@@ -139,7 +142,8 @@
    कि वह हो।</p>
 
 <footer>
-  <p>Cray Salon को <a href="https://www.crayoratech.com" rel="noopener">Crayora</a>, भारत ने विकसित किया है। इस पेज पर कोई ट्रैकर, कुकी या एनालिटिक्स नहीं है।</p>
+  <p><a class="made" href="https://www.crayoratech.com" rel="noopener"><picture><source srcset="/img/brand/crayora-white-80.webp" media="(prefers-color-scheme: dark)"><img src="/img/brand/crayora-dark-80.webp" alt="Crayora" width="151" height="40"></picture><span>द्वारा विकसित</span></a></p>
+  <p>इस पेज पर कोई ट्रैकर, कुकी या एनालिटिक्स नहीं है।</p>
   <nav aria-label="नीतियाँ"><a href="/hi">Cray Salon</a><a href="/terms-hi">शर्तें</a><a href="/privacy-hi">गोपनीयता</a><a href="/refunds-hi">रिफ़ंड</a><a href="/cookies-hi">कुकीज़</a><a href="/about-hi">हमारे बारे में</a></nav>
 </footer>
 </main>

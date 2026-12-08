@@ -162,6 +162,19 @@ test('Crayora\'s invoice shows the GST split', () => {
   assert.match(r.text, /Total: ₹1,180/);
 });
 
+test('Crayora\'s plain invoice says nothing about GST at all (8 Dec 2026)', () => {
+  const inv = {
+    ...erp.invoice,
+    kind: 'invoice', number: 'CRY/2627/00002', gst_rate_bp: 0,
+    total_paise: 100000, taxable_paise: 100000, cgst_paise: 0, sgst_paise: 0, igst_paise: 0,
+    supplier: { name: 'Crayora Technologies' },
+  };
+  const r = render('owner_invoice', { ...erp, invoice: inv });
+  assert.ok(!/GST|SAC|registered/i.test(r.html.replace(/GSTIN 21ABCDE1234F1Z5/g, '')), 'no GST wording');
+  assert.ok(!/GST|SAC|registered/i.test(r.text.replace(/GSTIN 21ABCDE1234F1Z5/g, '')), 'no GST wording');
+  assert.match(r.text, /Total: ₹1,000/);
+});
+
 test('a renewal reminder carries the payment link when there is one', () => {
   assert.match(render('owner_renewal_due', erp).html, /https:\/\/rzp\.io\/i\/abc/);
   assert.match(render('owner_renewal_due', { ...erp, pay_url: null }).text, /send you a payment link/);

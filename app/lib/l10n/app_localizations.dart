@@ -2102,6 +2102,18 @@ abstract class AppL10n {
   /// **'Developed by Crayora'**
   String get developedByCrayora;
 
+  /// Words shown BEFORE the Crayora logo in the maker credit. Empty where the language puts them after (Hindi).
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by'**
+  String get developedByBefore;
+
+  /// Words shown AFTER the Crayora logo in the maker credit (Hindi: द्वारा विकसित). Empty in English.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get developedByAfter;
+
   /// No description provided for @languageEnglish.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,4 @@
+import 'package:craysalon/core/ui/made_by.dart';
 import 'package:craysalon/app/providers.dart';
 import 'package:craysalon/data/local/branding_store.dart';
 import 'package:craysalon/domain/customer/customer.dart';
@@ -504,9 +505,9 @@ void main() {
       expect(find.text('+91 98xxx x4821'), findsOneWidget);
       expect(find.text('9812344821'), findsNothing);
 
-      await tester.scrollUntilVisible(find.text('Developed by Crayora'), 200,
+      await tester.scrollUntilVisible(find.byType(MadeByCrayora), 200,
           scrollable: find.byType(Scrollable).first);
-      expect(find.text('Developed by Crayora'), findsOneWidget);
+      expect(find.byType(MadeByCrayora), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Language'), -200,
           scrollable: find.byType(Scrollable).first);
 
