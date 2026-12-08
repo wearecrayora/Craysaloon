@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { MobileNav } from './mobile-nav';
+import { BoneFrame } from './bones';
 
 /**
  * The console's frame (Claude Design K1-K16): a sidebar in three groups -
@@ -85,7 +86,9 @@ export function ConsoleShell({
   ];
 
   return (
-    <div className="shell">
+    // BoneFrame measures the page once it has rendered, so the next visit's
+    // loading skeleton has its shape (app/bones.tsx).
+    <BoneFrame className="shell">
       <MobileNav dock={dock} active={active}>
         <aside className="side" id="console-side" aria-label="Console">
           <div className="brand">
@@ -113,7 +116,7 @@ export function ConsoleShell({
         {salon && <div className="ctx">{salon.display_name}</div>}
         {children}
       </main>
-    </div>
+    </BoneFrame>
   );
 }
 

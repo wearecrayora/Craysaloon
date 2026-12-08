@@ -125,12 +125,15 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, index) {
         if (index >= state.customers.length) {
+          // The next page loads as rows shaped like the ones it brings, never
+          // a spinner (DESIGN 7.4).
+          if (state.loadingMore) {
+            return const Column(children: [SkeletonRow(), SkeletonRow()]);
+          }
           return Padding(
             padding: const EdgeInsets.all(16),
             child: Center(
-              child: state.loadingMore
-                  ? const CircularProgressIndicator()
-                  : TextButton(
+              child: TextButton(
                       onPressed: () =>
                           ref.read(customersControllerProvider.notifier).loadMore(),
                       child: Text(l10n.loadMore),
