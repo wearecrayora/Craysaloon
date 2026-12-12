@@ -330,7 +330,7 @@ const text = (id, bind, val, attrs = '') =>
 
 function renderTracker() {
   const done = (i) => !!S.done || i < S.max || (i <= S.max && i !== S.step && !Object.keys(validate(i)).length);
-  const pct = Math.round((Math.min(S.max, STEPS.length - 1) / (STEPS.length - 1)) * 100);
+  const pct = S.done ? 100 : Math.round((Math.min(S.max, STEPS.length - 1) / (STEPS.length - 1)) * 100);
   const p = PLANS[S.plan];
   $('#tracker').innerHTML = `
     <div class="pct"><span>Your application</span><span class="num">${pct}%</span></div>

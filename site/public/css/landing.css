@@ -354,7 +354,7 @@ h2 em, h1 em { font-family: var(--it); font-style: italic; font-weight: 500; let
 }
 
 /* --- why: an orbit, then a bento --- */
-.why { max-width: 1180px; margin: 0 auto; padding: 100px 20px 40px; }
+.why { max-width: 1180px; margin: 0 auto; padding: 100px 20px 40px; overflow-x: clip; } /* the orbit's chips swing past a phone's edge; body clip does not stop mobile Chrome widening the viewport */
 .orbit-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 .orbit { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; margin: 0 auto; }
 .ring { position: absolute; border-radius: 50%; border: 1px dashed #c9c8e6; animation: spin 46s linear infinite; }
