@@ -42,6 +42,14 @@ export function ActionForm({
     <form
       ref={ref}
       {...rest}
+      // Still given to the form, for the moment BEFORE hydration: React then
+      // renders it as a real POST to the server action, as a plain
+      // <form action> always did. Without it a click that lands before the
+      // page hydrates is a native GET to the page itself, with every field -
+      // a payment key included - in the URL (found 12 Dec 2026, QR pack).
+      // After hydration onSubmit below prevents the default, and React then
+      // neither runs this action itself nor resets the form.
+      action={action}
       onSubmit={(e) => {
         e.preventDefault();
         const submitter = (e.nativeEvent as SubmitEvent).submitter;
