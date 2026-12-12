@@ -1,6 +1,6 @@
 import 'server-only';
-import postgres from 'postgres';
 import type { Feature } from '@/lib/features';
+import { adminSql } from './db';
 
 /**
  * The ONLY path from the console to the admin plane.
@@ -19,38 +19,8 @@ import type { Feature } from '@/lib/features';
  * exhaust the direct connection slots within minutes of real use.
  */
 
-/**
- * A connection for THIS call, never shared.
- *
- * On Cloudflare Workers a socket belongs to the request that opened it. The
- * console used to keep one pool on globalThis (a Vercel habit): the first
- * request in a fresh isolate worked, and every later one that touched the
- * database waited on a socket it could not use - the runtime cancelled it as
- * hung and the admin saw Error 1101 (found 13 Oct 2026, the first time anyone
- * signed in after the move to Cloudflare). So each call opens its own
- * single-connection client against the TRANSACTION pooler, which is built for
- * exactly this, and lets it close on idle.
- */
-function client() {
-  const url = process.env.ADMIN_DATABASE_URL;
-  if (!url) {
-    throw new Error(
-      'ADMIN_DATABASE_URL is not set. The console cannot reach the admin plane ' +
-        'without it. See console/.env.local.example.',
-    );
-  }
-
-  return postgres(url, {
-    max: 1,
-    idle_timeout: 5,
-    connect_timeout: 15,
-    // The transaction pooler does not support prepared statements.
-    prepare: false,
-    onnotice: () => {},
-    // The URL carries a password. Never let it reach a log.
-    debug: false,
-  });
-}
+/** One connection per request, never shared between requests: see server/db.ts. */
+const client = adminSql;
 
 /**
  * The shapeless half of provisioning - working hours, wallet/reward/loyalty

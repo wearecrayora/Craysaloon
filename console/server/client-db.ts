@@ -1,6 +1,6 @@
 import 'server-only';
-import postgres from 'postgres';
 import type { ClientRow } from '@/lib/attention';
+import { adminSql } from './db';
 
 /**
  * Client records - Crayora's ERP over its salons (0131-0132).
@@ -11,11 +11,8 @@ import type { ClientRow } from '@/lib/attention';
  * app_admin.reveal_bank_account, which a super admin calls with a reason.
  */
 
-function client() {
-  const url = process.env.ADMIN_DATABASE_URL;
-  if (!url) throw new Error('ADMIN_DATABASE_URL is not set.');
-  return postgres(url, { max: 1, idle_timeout: 5, connect_timeout: 15, prepare: false, onnotice: () => {}, debug: false });
-}
+/** One connection per request, never shared between requests: see server/db.ts. */
+const client = adminSql;
 
 export type { ClientRow };
 
