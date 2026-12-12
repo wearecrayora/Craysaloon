@@ -112,7 +112,9 @@ function mountTurnstile() {
   tsLoaded.then(() => {
     const el = $('#ts');
     if (!el || !window.turnstile || el.childElementCount) return;
-    window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, callback: (t) => { S.turnstile = t; },
+    // The site is light only; Turnstile's default 'auto' follows the phone's
+    // dark mode and drew a black box on the white card (12 Dec 2026).
+    window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, theme: 'light', callback: (t) => { S.turnstile = t; },
       'expired-callback': () => { S.turnstile = ''; } });
   });
 }
