@@ -3,6 +3,7 @@
 import { useActionState, useRef } from 'react';
 import type { IntegrationRow } from '@/server/admin-db';
 import { setSecretAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -28,7 +29,8 @@ export function CredentialForm({
   const secretRef = useRef<HTMLInputElement>(null);
 
   return (
-    <form
+    <ActionForm
+      resetOn={state}
       action={(fd) => {
         save(fd);
         // Clear the field the moment it is submitted. Leaving a credential
@@ -179,6 +181,6 @@ export function CredentialForm({
           </span>
         )}
       </div>
-    </form>
+    </ActionForm>
   );
 }

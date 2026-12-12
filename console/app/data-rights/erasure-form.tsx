@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { carryOutErasureAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -20,7 +21,7 @@ export function ErasureForm({ requestId }: { requestId: string }) {
   }
 
   return (
-    <form action={erase} style={{ marginTop: 12 }}>
+    <ActionForm action={erase} resetOn={state} style={{ marginTop: 12 }}>
       <input type="hidden" name="requestId" value={requestId} />
       <div className="notice" style={{ marginTop: 0 }}>
         <strong>This cannot be undone.</strong> Their name, number and birthday are removed and
@@ -41,6 +42,6 @@ export function ErasureForm({ requestId }: { requestId: string }) {
           {erasing ? 'Erasing…' : 'Carry out erasure'}
         </button>
       </div>
-    </form>
+    </ActionForm>
   );
 }

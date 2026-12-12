@@ -9,6 +9,7 @@ import {
   reactivateAction,
   type ActionState,
 } from './actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -98,7 +99,7 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
             )}
 
             {salon.status === 'setup' ? (
-              <form action={activate}>
+              <ActionForm action={activate} resetOn={activateState}>
                 <input type="hidden" name="salonId" value={salon.id} />
                 <p className="hint" style={{ margin: '4px 0 8px' }}>
                   Activation is a deliberate act. Nothing else can do it: no payment, no timer.
@@ -123,9 +124,9 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
                     {activating ? 'Activating…' : 'Activate this salon'}
                   </button>
                 </div>
-              </form>
+              </ActionForm>
             ) : (
-              <form action={suspend}>
+              <ActionForm action={suspend} resetOn={suspendState}>
                 <input type="hidden" name="salonId" value={salon.id} />
                 <label htmlFor={`s-${salon.id}`}>Move to</label>
                 <select id={`s-${salon.id}`} name="status" defaultValue="grace">
@@ -143,11 +144,11 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
                     {suspending ? 'Applying…' : 'Change status'}
                   </button>
                 </div>
-              </form>
+              </ActionForm>
             )}
 
             {(salon.status === 'grace' || salon.status === 'suspended') && (
-              <form action={reactivate} style={{ marginTop: 18 }}>
+              <ActionForm action={reactivate} resetOn={reactivateState} style={{ marginTop: 18 }}>
                 <input type="hidden" name="salonId" value={salon.id} />
                 <strong style={{ fontSize: 14 }}>Lift the {salon.status}</strong>
                 <p className="hint" style={{ margin: '4px 0 8px' }}>
@@ -163,7 +164,7 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
                     {reactivating ? 'Reactivating…' : 'Reactivate'}
                   </button>
                 </div>
-              </form>
+              </ActionForm>
             )}
           </td>
         </tr>

@@ -2,13 +2,14 @@
 
 import { useActionState } from 'react';
 import { appVersionsAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
 export function VersionsForm() {
   const [state, save, saving] = useActionState(appVersionsAction, empty);
   return (
-    <form action={save} className="card">
+    <ActionForm action={save} resetOn={state} className="card">
       <h2 style={{ marginTop: 0 }}>App builds</h2>
       <label>
         Lowest build allowed to run (0 = any)
@@ -31,6 +32,6 @@ export function VersionsForm() {
       </button>
       {state.error && <p className="error">{state.error}</p>}
       {state.ok && <p className="ok">{state.ok}</p>}
-    </form>
+    </ActionForm>
   );
 }

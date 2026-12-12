@@ -8,6 +8,7 @@ import {
   type ActionState,
 } from '@/app/actions';
 import type { OffboardingFacts } from '@/server/admin-db';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -72,7 +73,7 @@ export function Offboarding({
           {facts.export_offered_at &&
             `Recorded ${fmt(facts.export_offered_at)}: “${facts.export_offered_note}”.`}
         </p>
-        <form action={saveExport}>
+        <ActionForm action={saveExport} resetOn={exportState}>
           <input type="hidden" name="salonId" value={salonId} />
           <label htmlFor="export-note">How it was offered</label>
           <input id="export-note" name="note" placeholder="Emailed to the owner on 2 Jan" />
@@ -82,7 +83,7 @@ export function Offboarding({
               {savingExport ? 'Saving…' : 'Record export offered'}
             </button>
           </div>
-        </form>
+        </ActionForm>
       </div>
 
       <div className="card">
@@ -94,7 +95,7 @@ export function Offboarding({
           {facts.credit_settled_at &&
             `Recorded ${fmt(facts.credit_settled_at)}: “${facts.credit_settled_note}”.`}
         </p>
-        <form action={saveCredit}>
+        <ActionForm action={saveCredit} resetOn={creditState}>
           <input type="hidden" name="salonId" value={salonId} />
           <label htmlFor="credit-note">How it was settled</label>
           <input
@@ -108,7 +109,7 @@ export function Offboarding({
               {savingCredit ? 'Saving…' : 'Record settlement'}
             </button>
           </div>
-        </form>
+        </ActionForm>
       </div>
 
       <div className="card">
@@ -118,7 +119,7 @@ export function Offboarding({
             ? 'Due now. This anonymises every customer and staff member, releases their bindings so they can join another salon, deletes messages, tokens and credentials, and closes the salon for good. It cannot be undone.'
             : 'Not due yet - purge comes 90 days after suspension. The database refuses it before then.'}
         </p>
-        <form action={purge}>
+        <ActionForm action={purge} resetOn={purgeState}>
           <input type="hidden" name="salonId" value={salonId} />
           <div className="row">
             <div>
@@ -136,7 +137,7 @@ export function Offboarding({
           <div className="actions">
             <button disabled={purging || !purgeDue}>{purging ? 'Purging…' : 'Purge personal data'}</button>
           </div>
-        </form>
+        </ActionForm>
       </div>
     </>
   );

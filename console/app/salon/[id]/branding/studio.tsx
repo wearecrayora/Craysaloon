@@ -14,6 +14,7 @@ import {
   type PublishState,
   type UploadLogoState,
 } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: PublishState = {};
 
@@ -199,7 +200,7 @@ export function Studio({
           </div>
         </div>
 
-        <form
+        <ActionForm
           action={publish}
           className="card"
           style={{ borderColor: gate.ok ? undefined : 'var(--danger)' }}
@@ -238,7 +239,7 @@ export function Studio({
               </span>
             )}
           </div>
-        </form>
+        </ActionForm>
       </div>
 
       <div>
@@ -275,7 +276,7 @@ function LogoCard({
   const hasLogo = logo.startsWith('https://');
 
   return (
-    <form action={upload} className="card">
+    <ActionForm action={upload} className="card">
       <input type="hidden" name="salonId" value={salonId} />
       <h2>Logo</h2>
       <p className="hint" style={{ marginTop: 0 }}>
@@ -317,7 +318,7 @@ function LogoCard({
           </div>
         </div>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 

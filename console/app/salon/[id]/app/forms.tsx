@@ -17,6 +17,7 @@ import {
   SWITCH_LABELS,
 } from '@/lib/app-config';
 import type { AppConfigRow } from '@/server/admin-db';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -87,7 +88,7 @@ function OrderedPicker({
 export function AppConfigForm({ salonId, config }: { salonId: string; config: AppConfigRow }) {
   const [state, save, saving] = useActionState(appConfigAction, empty);
   return (
-    <form action={save} className="card">
+    <ActionForm action={save} className="card">
       <input type="hidden" name="salonId" value={salonId} />
 
       <h2 style={{ marginTop: 0 }}>Home screen tiles</h2>
@@ -123,7 +124,7 @@ export function AppConfigForm({ salonId, config }: { salonId: string; config: Ap
       </button>
       {state.error && <p className="error">{state.error}</p>}
       {state.ok && <p className="ok">{state.ok}</p>}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -131,7 +132,7 @@ export function AppConfigForm({ salonId, config }: { salonId: string; config: Ap
 export function AnnounceForm({ target }: { target: string }) {
   const [state, save, saving] = useActionState(announceAction, empty);
   return (
-    <form action={save} className="card">
+    <ActionForm action={save} resetOn={state} className="card">
       <input type="hidden" name="salonId" value={target} />
       <h2 style={{ marginTop: 0 }}>{target === 'all' ? 'Announce to every salon' : 'New announcement'}</h2>
       <label>
@@ -173,20 +174,20 @@ export function AnnounceForm({ target }: { target: string }) {
       </button>
       {state.error && <p className="error">{state.error}</p>}
       {state.ok && <p className="ok">{state.ok}</p>}
-    </form>
+    </ActionForm>
   );
 }
 
 export function EndAnnouncement({ id, salonId }: { id: string; salonId: string }) {
   const [state, end, ending] = useActionState(endAnnouncementAction, empty);
   return (
-    <form action={end} style={{ margin: 0 }}>
+    <ActionForm action={end} resetOn={state} style={{ margin: 0 }}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="salonId" value={salonId} />
       <button type="submit" className="secondary" disabled={ending}>
         {ending ? 'Ending…' : 'End now'}
       </button>
       {state.error && <span className="error"> {state.error}</span>}
-    </form>
+    </ActionForm>
   );
 }

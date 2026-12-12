@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { grievanceAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -15,7 +16,7 @@ export function GrievanceForm({
   const [state, save, saving] = useActionState(grievanceAction, empty);
 
   return (
-    <form action={save} className="card">
+    <ActionForm action={save} resetOn={state} className="card">
       <input type="hidden" name="salonId" value={salonId} />
 
       <label>
@@ -60,6 +61,6 @@ export function GrievanceForm({
 
       {state.error && <p className="error">{state.error}</p>}
       {state.ok && <p className="ok">{state.ok}</p>}
-    </form>
+    </ActionForm>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { sendSignupNoteAction, setLeadAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -9,7 +10,7 @@ const empty: ActionState = {};
 export function LeadForm({ applicationId, status, note }: { applicationId: string; status: string; note: string }) {
   const [state, save, saving] = useActionState(setLeadAction, empty);
   return (
-    <form action={save} style={{ display: 'grid', gap: 10 }}>
+    <ActionForm action={save} resetOn={state} style={{ display: 'grid', gap: 10 }}>
       <input type="hidden" name="applicationId" value={applicationId} />
       <label htmlFor="lead-status">Status</label>
       <select id="lead-status" name="status" defaultValue={status}>
@@ -24,7 +25,7 @@ export function LeadForm({ applicationId, status, note }: { applicationId: strin
       </div>
       {state.ok && <div className="notice">{state.ok}</div>}
       {state.error && <div className="error">{state.error}</div>}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -33,7 +34,7 @@ export function NoteForm({ applicationId }: { applicationId: string }) {
   const [state, send, sending] = useActionState(sendSignupNoteAction, empty);
   if (state.ok) return <div className="notice">{state.ok}</div>;
   return (
-    <form action={send} style={{ display: 'grid', gap: 10 }}>
+    <ActionForm action={send} resetOn={state} style={{ display: 'grid', gap: 10 }}>
       <input type="hidden" name="applicationId" value={applicationId} />
       <label htmlFor="owner-note">Message to the owner</label>
       <textarea id="owner-note" name="note" rows={4} required minLength={5} maxLength={2000}
@@ -42,6 +43,6 @@ export function NoteForm({ applicationId }: { applicationId: string }) {
         <button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send to the owner'}</button>
       </div>
       {state.error && <div className="error">{state.error}</div>}
-    </form>
+    </ActionForm>
   );
 }

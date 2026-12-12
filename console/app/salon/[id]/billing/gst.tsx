@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { salonGstAction, type ActionState } from '@/app/actions';
 import { GST_RATES_BP } from '@/lib/gst';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -35,7 +36,7 @@ export function GstForm({
             : 'Not registered: paid visits get bills of supply, with no GST.'}{' '}
         Confirm the rate with a CA before setting it - salon services are not all taxed alike.
       </p>
-      <form action={save} className="card">
+      <ActionForm action={save} resetOn={state} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         {state.error && <div className="error">{state.error}</div>}
         {state.ok && <div className="notice">{state.ok}</div>}
@@ -68,7 +69,7 @@ export function GstForm({
         <div className="actions">
           <button disabled={saving}>{saving ? 'Saving…' : 'Save GST'}</button>
         </div>
-      </form>
+      </ActionForm>
     </>
   );
 }

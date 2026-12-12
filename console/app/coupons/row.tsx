@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { couponActiveAction, type ActionState } from '@/app/actions';
 import type { Coupon } from '@/server/admin-db';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -20,7 +21,7 @@ export function CouponSwitch({ coupon }: { coupon: Coupon }) {
     );
   }
   return (
-    <form action={save} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+    <ActionForm action={save} resetOn={state} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <input type="hidden" name="couponId" value={coupon.id} />
       <input type="hidden" name="active" value={coupon.active ? 'false' : 'true'} />
       <label htmlFor={`cp-${coupon.id}`} className="sr-only">Why</label>
@@ -30,6 +31,6 @@ export function CouponSwitch({ coupon }: { coupon: Coupon }) {
       </button>
       <button type="button" className="secondary" onClick={() => setOpen(false)}>Cancel</button>
       {state.error && <div className="error">{state.error}</div>}
-    </form>
+    </ActionForm>
   );
 }

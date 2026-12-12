@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { platformSettingsAction, type ClientState } from '@/app/client-actions';
+import { ActionForm } from '@/app/action-form';
 
 const FIELDS: { key: string; label: string; hint?: string; area?: boolean }[] = [
   { key: 'crayora_legal_name', label: 'Legal name' },
@@ -19,7 +20,7 @@ const FIELDS: { key: string; label: string; hint?: string; area?: boolean }[] = 
 export function SettingsForm({ settings, canEdit }: { settings: Record<string, string | null>; canEdit: boolean }) {
   const [s, act, busy] = useActionState(platformSettingsAction, {} as ClientState);
   return (
-    <form action={act} className="card">
+    <ActionForm action={act} resetOn={s} className="card">
       <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0 }}>
         <div className="row">
           {FIELDS.map((f) => (
@@ -40,6 +41,6 @@ export function SettingsForm({ settings, canEdit }: { settings: Record<string, s
       {!canEdit && <p className="hint">Only a super admin can change these.</p>}
       {s.error && <div className="error">{s.error}</div>}
       {s.ok && <div className="notice">{s.ok}</div>}
-    </form>
+    </ActionForm>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { couponCreateAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -40,7 +41,7 @@ export function CouponForm() {
   const k = KIND_HELP[kind]!;
 
   return (
-    <form action={save} className="card" key={state.ok ?? 'new'}>
+    <ActionForm action={save} className="card" key={state.ok ?? 'new'}>
       <div className="row">
         <div>
           <label htmlFor="c-code">Code</label>
@@ -134,6 +135,6 @@ export function CouponForm() {
       <div className="actions">
         <button disabled={saving}>{saving ? 'Creating…' : 'Create coupon'}</button>
       </div>
-    </form>
+    </ActionForm>
   );
 }

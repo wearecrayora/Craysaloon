@@ -2,13 +2,14 @@
 
 import { useActionState, useState } from 'react';
 import { addLoginAction, setLoginActiveAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
 export function AddLoginForm({ salonId }: { salonId: string }) {
   const [state, save, saving] = useActionState(addLoginAction, empty);
   return (
-    <form action={save} className="card">
+    <ActionForm action={save} resetOn={state} className="card">
       <input type="hidden" name="salonId" value={salonId} />
       <h2 style={{ marginTop: 0 }}>Add a manager or stylist</h2>
       {state.error && <div className="error">{state.error}</div>}
@@ -35,7 +36,7 @@ export function AddLoginForm({ salonId }: { salonId: string }) {
       <div className="actions">
         <button disabled={saving}>{saving ? 'Adding…' : 'Add login'}</button>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -73,13 +74,13 @@ export function LoginRow({
       <td style={{ textAlign: 'right' }}>
         {login.role !== 'owner' &&
           (open ? (
-            <form action={save} style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <ActionForm action={save} resetOn={state} style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <input type="hidden" name="salonId" value={salonId} />
               <input type="hidden" name="userId" value={login.id} />
               <input type="hidden" name="active" value={String(!login.active)} />
               <input name="reason" placeholder="Why (audited)" required style={{ maxWidth: 200 }} />
               <button disabled={saving}>{login.active ? 'Switch off' : 'Switch on'}</button>
-            </form>
+            </ActionForm>
           ) : (
             <button type="button" className="secondary" onClick={() => setOpen(true)}>
               {login.active ? 'Switch off…' : 'Switch on…'}

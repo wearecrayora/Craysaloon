@@ -11,6 +11,7 @@ import {
 } from '@/app/actions';
 import type { BillingOverview } from '@/server/admin-db';
 import { FEATURES, type Feature } from '@/lib/features';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -54,7 +55,7 @@ export function BillingForms({
   return (
     <>
       <h2>Setup fee</h2>
-      <form action={saveFee} className="card">
+      <ActionForm action={saveFee} resetOn={feeState} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         <p className="hint" style={{ marginTop: 0 }}>
           {salonStatus === 'setup'
@@ -98,10 +99,10 @@ export function BillingForms({
         <div className="actions">
           <button disabled={savingFee}>{savingFee ? 'Saving…' : 'Save setup fee'}</button>
         </div>
-      </form>
+      </ActionForm>
 
       <h2>Plan and price</h2>
-      <form action={savePlan} className="card">
+      <ActionForm action={savePlan} resetOn={planState} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         <p className="hint" style={{ marginTop: 0 }}>
           {billed
@@ -155,12 +156,12 @@ export function BillingForms({
         <div className="actions">
           <button disabled={savingPlan}>{savingPlan ? 'Saving…' : 'Save plan'}</button>
         </div>
-      </form>
+      </ActionForm>
 
       {billed && (
         <>
           <h2>Record a payment</h2>
-          <form action={savePay} className="card">
+          <ActionForm action={savePay} resetOn={payState} className="card">
             <input type="hidden" name="salonId" value={salonId} />
             <p className="hint" style={{ marginTop: 0 }}>
               The period runs on from where the last one ended, even if that was weeks ago: a
@@ -208,10 +209,10 @@ export function BillingForms({
             <div className="actions">
               <button disabled={savingPay}>{savingPay ? 'Saving…' : 'Record payment'}</button>
             </div>
-          </form>
+          </ActionForm>
 
           <h2>Extend (comp)</h2>
-          <form action={saveExt} className="card">
+          <ActionForm action={saveExt} resetOn={extState} className="card">
             <input type="hidden" name="salonId" value={salonId} />
             <p className="hint" style={{ marginTop: 0 }}>
               Days given away - for an outage, a goodwill gesture, a slow month. Audited with the
@@ -233,7 +234,7 @@ export function BillingForms({
                 {savingExt ? 'Saving…' : 'Extend'}
               </button>
             </div>
-          </form>
+          </ActionForm>
         </>
       )}
 
@@ -243,7 +244,7 @@ export function BillingForms({
         app hides the button only as a courtesy. Which plan carries which feature is still open
         (PRD 21 Q-A), so today every plan carries every built feature.
       </p>
-      <form action={saveFlag} className="card">
+      <ActionForm action={saveFlag} resetOn={flagState} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         <table>
           <thead>
@@ -300,7 +301,7 @@ export function BillingForms({
             {savingFlag ? 'Saving…' : 'Save override'}
           </button>
         </div>
-      </form>
+      </ActionForm>
     </>
   );
 }

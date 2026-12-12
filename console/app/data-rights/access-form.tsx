@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { accessSentAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -9,7 +10,7 @@ const empty: ActionState = {};
 export function AccessForm({ requestId }: { requestId: string }) {
   const [state, save, saving] = useActionState(accessSentAction, empty);
   return (
-    <form action={save} style={{ marginTop: 10 }}>
+    <ActionForm action={save} resetOn={state} style={{ marginTop: 10 }}>
       <input type="hidden" name="requestId" value={requestId} />
       <p className="hint" style={{ margin: '0 0 8px' }}>
         <a href={`/data-rights/${requestId}/export`}>Download their data (JSON)</a>, send it to the
@@ -24,6 +25,6 @@ export function AccessForm({ requestId }: { requestId: string }) {
           {saving ? 'Saving…' : 'Mark as sent'}
         </button>
       </div>
-    </form>
+    </ActionForm>
   );
 }

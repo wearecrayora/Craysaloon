@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { reversePaymentAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -22,7 +23,7 @@ export function ReversePayment({ salonId, paymentId }: { salonId: string; paymen
     );
   }
   return (
-    <form action={save} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+    <ActionForm action={save} resetOn={state} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <input type="hidden" name="salonId" value={salonId} />
       <input type="hidden" name="paymentId" value={paymentId} />
       <label htmlFor={`rev-${paymentId}`} className="sr-only">Why</label>
@@ -30,6 +31,6 @@ export function ReversePayment({ salonId, paymentId }: { salonId: string; paymen
       <button type="submit" disabled={saving}>{saving ? 'Reversing…' : 'Reverse payment'}</button>
       <button type="button" className="secondary" onClick={() => setOpen(false)}>Cancel</button>
       {state.error && <div className="error">{state.error}</div>}
-    </form>
+    </ActionForm>
   );
 }

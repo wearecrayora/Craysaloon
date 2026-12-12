@@ -18,6 +18,7 @@ import {
 } from '@/app/client-actions';
 import { WaButton } from '@/app/wa';
 import type { WaFacts } from '@/lib/whatsapp';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ClientState = {};
 
@@ -30,7 +31,7 @@ function Result({ s }: { s: ClientState }) {
 export function NoteForm({ salonId }: { salonId: string }) {
   const [s, act, busy] = useActionState(clientNoteAction, empty);
   return (
-    <form action={act} className="card">
+    <ActionForm action={act} resetOn={s} className="card">
       <input type="hidden" name="salonId" value={salonId} />
       <div className="row">
         <div>
@@ -55,27 +56,27 @@ export function NoteForm({ salonId }: { salonId: string }) {
         <button disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
       </div>
       <Result s={s} />
-    </form>
+    </ActionForm>
   );
 }
 
 export function DoneButton({ salonId, noteId }: { salonId: string; noteId: string }) {
   const [s, act, busy] = useActionState(closeFollowUpAction, empty);
   return (
-    <form action={act} style={{ display: 'inline' }}>
+    <ActionForm action={act} resetOn={s} style={{ display: 'inline' }}>
       <input type="hidden" name="salonId" value={salonId} />
       <input type="hidden" name="noteId" value={noteId} />
       <button className="secondary" disabled={busy} style={{ padding: '4px 10px' }}>
         {s.ok ? 'Done' : 'Mark done'}
       </button>
-    </form>
+    </ActionForm>
   );
 }
 
 export function LinkForm({ salonId, amountPaise, months, facts, phone }: { salonId: string; amountPaise: number; months: number; facts: WaFacts; phone: string | null }) {
   const [s, act, busy] = useActionState(createLinkAction, empty);
   return (
-    <form action={act} className="card">
+    <ActionForm action={act} resetOn={s} className="card">
       <input type="hidden" name="salonId" value={salonId} />
       <p className="hint" style={{ marginTop: 0 }}>
         A Razorpay link on Crayora&rsquo;s account. The owner gets it by email at once; send it on WhatsApp too. When it
@@ -109,7 +110,7 @@ export function LinkForm({ salonId, amountPaise, months, facts, phone }: { salon
           <WaButton salonId={salonId} phone={phone} template="payment_link" facts={{ ...facts, payUrl: s.url }} label="Send on WhatsApp" />
         </div>
       )}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -118,19 +119,19 @@ export function LinkButtons({ linkId, open }: { linkId: string; open: boolean })
   const [cancel, doCancel, cancelling] = useActionState(cancelLinkAction, empty);
   return (
     <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-      <form action={doSync}>
+      <ActionForm action={doSync} resetOn={sync}>
         <input type="hidden" name="linkId" value={linkId} />
         <button className="secondary" disabled={syncing} style={{ padding: '4px 10px' }}>
           {syncing ? 'Checking…' : 'Check with Razorpay'}
         </button>
-      </form>
+      </ActionForm>
       {open && (
-        <form action={doCancel}>
+        <ActionForm action={doCancel} resetOn={cancel}>
           <input type="hidden" name="linkId" value={linkId} />
           <button className="secondary" disabled={cancelling} style={{ padding: '4px 10px' }}>
             Cancel
           </button>
-        </form>
+        </ActionForm>
       )}
       {(sync.ok || sync.error) && <small className={sync.error ? 'error' : 'hint'}>{sync.error ?? sync.ok}</small>}
       {(cancel.ok || cancel.error) && <small className={cancel.error ? 'error' : 'hint'}>{cancel.error ?? cancel.ok}</small>}
@@ -160,20 +161,20 @@ export function BankForms({
       {hasBank && status !== 'verified' && (
         <div className="card">
           <div className="actions" style={{ marginTop: 0 }}>
-            <form action={doDrop}>
+            <ActionForm action={doDrop} resetOn={drop}>
               <input type="hidden" name="salonId" value={salonId} />
               <button disabled={dropping || status === 'pending'}>{dropping ? 'Sending Re 1…' : 'Verify with Razorpay (Re 1)'}</button>
-            </form>
+            </ActionForm>
             {status === 'pending' && (
-              <form action={doCheck}>
+              <ActionForm action={doCheck} resetOn={check}>
                 <input type="hidden" name="salonId" value={salonId} />
                 <button className="secondary" disabled={checking}>{checking ? 'Asking…' : 'Check result'}</button>
-              </form>
+              </ActionForm>
             )}
           </div>
           <Result s={drop} />
           <Result s={check} />
-          <form action={doManual}>
+          <ActionForm action={doManual} resetOn={manual}>
             <input type="hidden" name="salonId" value={salonId} />
             <label htmlFor="b-how">Or verify by hand - how did you check it?</label>
             <input id="b-how" name="how" placeholder="Cancelled cheque photo on WhatsApp, name and number match" />
@@ -181,12 +182,12 @@ export function BankForms({
               <button className="secondary" disabled={marking}>Mark verified</button>
             </div>
             <Result s={manual} />
-          </form>
+          </ActionForm>
         </div>
       )}
 
       {hasBank && isSuper && (
-        <form action={doReveal} className="card">
+        <ActionForm action={doReveal} resetOn={reveal} className="card">
           <input type="hidden" name="salonId" value={salonId} />
           <label htmlFor="b-why">See the full account number (super admin; recorded with your reason)</label>
           <input id="b-why" name="reason" placeholder="Owner asked us to confirm it on a call" />
@@ -195,12 +196,12 @@ export function BankForms({
             {reveal.revealed && <code style={{ fontSize: 16, letterSpacing: 1 }}>{reveal.revealed}</code>}
           </div>
           <Result s={{ error: reveal.error }} />
-        </form>
+        </ActionForm>
       )}
 
       <details className="card">
         <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{hasBank ? 'Change the bank account' : 'Add the bank account'}</summary>
-        <form action={doSave}>
+        <ActionForm action={doSave} resetOn={save}>
           <input type="hidden" name="salonId" value={salonId} />
           <div className="row">
             <div>
@@ -237,7 +238,7 @@ export function BankForms({
             <button disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
           </div>
           <Result s={save} />
-        </form>
+        </ActionForm>
       </details>
     </>
   );
@@ -246,7 +247,7 @@ export function BankForms({
 export function TaxIdsForm({ salonId, pan, tan, udyam }: { salonId: string; pan: string | null; tan: string | null; udyam: string | null }) {
   const [s, act, busy] = useActionState(taxIdsAction, empty);
   return (
-    <form action={act}>
+    <ActionForm action={act} resetOn={s}>
       <input type="hidden" name="salonId" value={salonId} />
       <div className="row">
         <div>
@@ -266,19 +267,19 @@ export function TaxIdsForm({ salonId, pan, tan, udyam }: { salonId: string; pan:
         <button className="secondary" disabled={busy}>Save tax IDs</button>
       </div>
       <Result s={s} />
-    </form>
+    </ActionForm>
   );
 }
 
 export function LoginEmail({ salonId, userId, email }: { salonId: string; userId: string; email: string | null }) {
   const [s, act, busy] = useActionState(loginEmailAction, empty);
   return (
-    <form action={act} style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+    <ActionForm action={act} resetOn={s} style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
       <input type="hidden" name="salonId" value={salonId} />
       <input type="hidden" name="userId" value={userId} />
       <input name="email" type="email" defaultValue={email ?? ''} placeholder="email for alerts" aria-label="Login email" style={{ minWidth: 180 }} />
       <button className="secondary" disabled={busy} style={{ padding: '6px 10px' }}>Save</button>
       {(s.ok || s.error) && <small className={s.error ? 'error' : 'hint'}>{s.error ?? s.ok}</small>}
-    </form>
+    </ActionForm>
   );
 }

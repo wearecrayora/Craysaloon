@@ -2,13 +2,14 @@
 
 import { useActionState, useState } from 'react';
 import { endSupportAction, startSupportAction, unmaskAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
 export function StartSession({ salonId }: { salonId: string }) {
   const [state, start, starting] = useActionState(startSupportAction, empty);
   return (
-    <form action={start} className="card">
+    <ActionForm action={start} resetOn={state} className="card">
       <input type="hidden" name="salonId" value={salonId} />
       <div className="row">
         <div>
@@ -24,21 +25,21 @@ export function StartSession({ salonId }: { salonId: string }) {
       <div className="actions">
         <button disabled={starting}>{starting ? 'Starting…' : 'Start support session'}</button>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function EndSession({ salonId, sessionId }: { salonId: string; sessionId: string }) {
   const [state, end, ending] = useActionState(endSupportAction, empty);
   return (
-    <form action={end} style={{ marginBottom: 12 }}>
+    <ActionForm action={end} resetOn={state} style={{ marginBottom: 12 }}>
       <input type="hidden" name="salonId" value={salonId} />
       <input type="hidden" name="sessionId" value={sessionId} />
       {state.error && <div className="error">{state.error}</div>}
       <button className="secondary" disabled={ending}>
         {ending ? 'Ending…' : 'End session now'}
       </button>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -56,13 +57,13 @@ export function Unmask({ customerId }: { customerId: string }) {
     );
   }
   return (
-    <form action={unmask} style={{ display: 'flex', gap: 6 }}>
+    <ActionForm action={unmask} resetOn={state} style={{ display: 'flex', gap: 6 }}>
       <input type="hidden" name="customerId" value={customerId} />
       <input name="reason" placeholder="Why do you need it?" required />
       <button className="secondary" disabled={unmasking}>
         Show
       </button>
       {state.error && <span className="error">{state.error}</span>}
-    </form>
+    </ActionForm>
   );
 }

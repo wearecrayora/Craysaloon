@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { startTransition, useActionState, useOptimistic } from 'react';
 import type { AddOnRow, ServiceRow } from '@/server/admin-db';
 import { setServiceAddOnAction, type ActionState } from '@/app/actions';
 
@@ -65,6 +65,15 @@ export function AddOnLinks({
   );
 }
 
+/**
+ * Deliberately NOT a <form action>: React 19 resets a form once its action
+ * finishes, and a reset puts a checkbox back to how it was when the page
+ * loaded - so a tick that had been saved showed as unticked until a reload
+ * (found 12 Dec 2026, clicking through the console). The action is dispatched
+ * directly instead, and the box shows the new state at once (optimistic),
+ * falling back to what the server confirms - or to the old state, with the
+ * error, if the save fails.
+ */
 function LinkToggle({
   salonId,
   serviceId,
@@ -78,25 +87,35 @@ function LinkToggle({
 }) {
   const [state, save, saving] = useActionState(setServiceAddOnAction, empty);
   // What the server last confirmed, falling back to the page's copy.
-  const isLinked = state.ok ? state.ok.startsWith('Offered') : initiallyLinked;
+  const confirmed = state.ok ? state.ok.startsWith('Offered') : initiallyLinked;
+  const [shown, setShown] = useOptimistic(confirmed);
+
+  function toggle(next: boolean) {
+    const form = new FormData();
+    form.set('salonId', salonId);
+    form.set('serviceId', serviceId);
+    form.set('addOnId', addOn.id);
+    form.set('linked', String(next));
+    startTransition(() => {
+      setShown(next);
+      save(form);
+    });
+  }
 
   return (
-    <form action={save} style={{ margin: 0 }}>
-      <input type="hidden" name="salonId" value={salonId} />
-      <input type="hidden" name="serviceId" value={serviceId} />
-      <input type="hidden" name="addOnId" value={addOn.id} />
-      <input type="hidden" name="linked" value={String(!isLinked)} />
+    <div style={{ margin: 0 }}>
       <label style={{ display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
         <input
           type="checkbox"
-          checked={isLinked}
+          checked={shown}
           disabled={saving}
-          onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          onChange={(e) => toggle(e.currentTarget.checked)}
           style={{ width: 'auto' }}
         />
         <span>{addOn.name}</span>
+        {saving && <span className="hint">Saving…</span>}
       </label>
       {state.error && <span className="error">{state.error}</span>}
-    </form>
+    </div>
   );
 }

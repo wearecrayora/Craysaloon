@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import Link from 'next/link';
 import { provisionAction, type ActionState } from '../actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -41,7 +42,7 @@ export function ProvisionForm() {
   }
 
   return (
-    <form action={action} className="card">
+    <ActionForm action={action} resetOn={state} className="card">
       {state.error && <div className="error">{state.error}</div>}
 
       <h2>Identity</h2>
@@ -118,6 +119,6 @@ export function ProvisionForm() {
         <button disabled={pending}>{pending ? 'Provisioning…' : 'Provision salon'}</button>
         <Link href="/" style={{ fontSize: 14 }}>Cancel</Link>
       </div>
-    </form>
+    </ActionForm>
   );
 }

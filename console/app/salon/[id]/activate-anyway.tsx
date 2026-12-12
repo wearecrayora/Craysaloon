@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { activateAnywayAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -14,7 +15,7 @@ export function ActivateAnyway({ salonId, missing }: { salonId: string; missing:
 
   if (state.ok) return <div className="notice">{state.ok}</div>;
   return (
-    <form action={save} className="card">
+    <ActionForm action={save} resetOn={state} className="card">
       <h2 style={{ marginTop: 0 }}>Activate anyway</h2>
       <p className="hint" style={{ marginTop: 0 }}>
         Switches the salon on now, before its setup is complete. Customers can join from today.
@@ -34,6 +35,6 @@ export function ActivateAnyway({ salonId, missing }: { salonId: string; missing:
       <div className="actions">
         <button disabled={saving}>{saving ? 'Activating…' : 'Activate anyway'}</button>
       </div>
-    </form>
+    </ActionForm>
   );
 }

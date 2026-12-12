@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { generateQrPackAction, type ActionState } from '@/app/actions';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -9,7 +10,7 @@ export function QrPackForm({ salonId, regenerate }: { salonId: string; regenerat
   const [state, generate, pending] = useActionState(generateQrPackAction, empty);
 
   return (
-    <form action={generate} className="card">
+    <ActionForm action={generate} resetOn={state} className="card">
       <input type="hidden" name="salonId" value={salonId} />
       {state.error && <div className="error">{state.error}</div>}
       {state.ok && (
@@ -32,6 +33,6 @@ export function QrPackForm({ salonId, regenerate }: { salonId: string; regenerat
           {pending ? 'Rendering…' : regenerate ? 'Generate a fresh pack' : 'Generate QR pack'}
         </button>
       </div>
-    </form>
+    </ActionForm>
   );
 }

@@ -9,6 +9,7 @@ import {
   walletCorrectAction,
 } from '@/app/actions';
 import { formatPaise } from '@/lib/money';
+import { ActionForm } from '@/app/action-form';
 
 const empty: BindingState = {};
 
@@ -50,7 +51,7 @@ export function BindingDesk({
 
   return (
     <>
-      <form action={lookup} className="card">
+      <ActionForm action={lookup} className="card">
         <h2>1 · Look the number up</h2>
         <p className="hint" style={{ marginTop: 0 }}>
           One complete number, from the customer on the phone. This is not a search: there is no
@@ -84,7 +85,7 @@ export function BindingDesk({
         <div className="actions">
           <button disabled={looking}>{looking ? 'Looking up…' : 'Look up'}</button>
         </div>
-      </form>
+      </ActionForm>
 
       {done && <div className="notice">{done}</div>}
 
@@ -144,7 +145,7 @@ export function BindingDesk({
           </div>
 
           {r.can_unbind ? (
-            <form action={unbind} className="card">
+            <ActionForm action={unbind} resetOn={unbound} className="card">
               <h2>2 · Unbind</h2>
               <p className="hint" style={{ marginTop: 0 }}>
                 For a customer who scanned the wrong salon’s QR. They have no wallet entries,
@@ -165,7 +166,7 @@ export function BindingDesk({
               <div className="actions">
                 <button disabled={unbinding}>{unbinding ? 'Unbinding…' : 'Unbind this number'}</button>
               </div>
-            </form>
+            </ActionForm>
           ) : (
             <div className="notice">
               <strong>Unbind is not available.</strong> This customer has history at{' '}
@@ -174,7 +175,7 @@ export function BindingDesk({
             </div>
           )}
 
-          <form action={transfer} className="card">
+          <ActionForm action={transfer} resetOn={moved} className="card">
             <h2>{r.can_unbind ? '3' : '2'} · Transfer to another salon</h2>
             <p className="hint" style={{ marginTop: 0 }}>
               Before you do this, tell the customer - in these words or your own - that{' '}
@@ -250,9 +251,9 @@ export function BindingDesk({
                 </span>
               )}
             </div>
-          </form>
+          </ActionForm>
 
-          <form action={correct} className="card">
+          <ActionForm action={correct} resetOn={corrected} className="card">
             <input type="hidden" name="phone" value={number} />
             <h2>Correct the balance</h2>
             <p className="hint" style={{ marginTop: 0 }}>
@@ -283,7 +284,7 @@ export function BindingDesk({
                 {correcting ? 'Recording…' : 'Record the correction'}
               </button>
             </div>
-          </form>
+          </ActionForm>
         </>
       )}
     </>

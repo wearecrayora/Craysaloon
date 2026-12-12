@@ -7,6 +7,7 @@ import {
   type ActionState,
 } from '@/app/actions';
 import type { IntegrationRow, MessageKey, WhatsappTemplateRow } from '@/server/admin-db';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -50,7 +51,7 @@ export function MessagingForm({
 
   return (
     <>
-      <form action={save} className="card">
+      <ActionForm action={save} resetOn={state} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         <h2 style={{ marginTop: 0 }}>Sender details</h2>
         <p className="hint" style={{ marginTop: 0 }}>
@@ -104,9 +105,9 @@ export function MessagingForm({
         <div className="actions">
           <button disabled={saving}>{saving ? 'Saving…' : 'Save sender details'}</button>
         </div>
-      </form>
+      </ActionForm>
 
-      <form action={saveTemplate} className="card">
+      <ActionForm action={saveTemplate} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         <h2 style={{ marginTop: 0 }}>WhatsApp message templates</h2>
         <p className="hint" style={{ marginTop: 0 }}>
@@ -200,7 +201,7 @@ export function MessagingForm({
             </tbody>
           </table>
         )}
-      </form>
+      </ActionForm>
     </>
   );
 }

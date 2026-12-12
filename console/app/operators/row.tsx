@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { operatorActiveAction, type ActionState } from '@/app/actions';
 import type { Operator } from '@/server/admin-db';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -20,7 +21,7 @@ export function OperatorRow({ operator }: { operator: Operator }) {
     );
   }
   return (
-    <form action={save} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+    <ActionForm action={save} resetOn={state} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <input type="hidden" name="adminId" value={operator.id} />
       <input type="hidden" name="active" value={operator.active ? 'false' : 'true'} />
       <label htmlFor={`op-${operator.id}`} className="sr-only">Why</label>
@@ -30,6 +31,6 @@ export function OperatorRow({ operator }: { operator: Operator }) {
       </button>
       <button type="button" className="secondary" onClick={() => setOpen(false)}>Cancel</button>
       {state.error && <div className="error">{state.error}</div>}
-    </form>
+    </ActionForm>
   );
 }

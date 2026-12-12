@@ -10,6 +10,7 @@ import {
   type ActionState,
 } from '@/app/actions';
 import { formatPaise } from '@/lib/money';
+import { ActionForm } from '@/app/action-form';
 
 const empty: ActionState = {};
 
@@ -88,7 +89,7 @@ export function Services({ salonId, rows }: { salonId: string; rows: ServiceRow[
         </table>
       )}
 
-      <form action={save} key={editing?.id ?? 'new'}>
+      <ActionForm action={save} resetOn={state} key={editing?.id ?? 'new'}>
         <input type="hidden" name="salonId" value={salonId} />
         <input type="hidden" name="id" value={editing?.id ?? ''} />
         <div className="row">
@@ -160,7 +161,7 @@ export function Services({ salonId, rows }: { salonId: string; rows: ServiceRow[
             </button>
           )}
         </div>
-      </form>
+      </ActionForm>
     </Section>
   );
 }
@@ -206,7 +207,7 @@ export function AddOns({ salonId, rows }: { salonId: string; rows: AddOnRow[] })
         </table>
       )}
 
-      <form action={save} key={editing?.id ?? 'new'}>
+      <ActionForm action={save} resetOn={state} key={editing?.id ?? 'new'}>
         <input type="hidden" name="salonId" value={salonId} />
         <input type="hidden" name="id" value={editing?.id ?? ''} />
         <div className="row">
@@ -260,7 +261,7 @@ export function AddOns({ salonId, rows }: { salonId: string; rows: AddOnRow[] })
             </button>
           )}
         </div>
-      </form>
+      </ActionForm>
     </Section>
   );
 }
@@ -304,7 +305,7 @@ export function Staff({ salonId, rows }: { salonId: string; rows: StaffRow[] }) 
         </table>
       )}
 
-      <form action={save} key={editing?.id ?? 'new'}>
+      <ActionForm action={save} resetOn={state} key={editing?.id ?? 'new'}>
         <input type="hidden" name="salonId" value={salonId} />
         <input type="hidden" name="id" value={editing?.id ?? ''} />
         <div className="row">
@@ -340,7 +341,7 @@ export function Staff({ salonId, rows }: { salonId: string; rows: StaffRow[] }) 
             </button>
           )}
         </div>
-      </form>
+      </ActionForm>
     </Section>
   );
 }
@@ -368,7 +369,7 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
     <Section title="Rules">
       <Feedback state={state} />
 
-      <form action={save}>
+      <ActionForm action={save} resetOn={state}>
         <input type="hidden" name="salonId" value={salonId} />
 
         <div className="row">
@@ -519,7 +520,7 @@ export function RulesForm({ salonId, rules }: { salonId: string; rules: SalonRul
         <div className="actions">
           <button disabled={saving}>{saving ? 'Saving…' : 'Save rules'}</button>
         </div>
-      </form>
+      </ActionForm>
     </Section>
   );
 }
