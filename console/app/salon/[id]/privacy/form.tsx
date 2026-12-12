@@ -60,7 +60,7 @@ export function GrievanceForm({
       </button>
 
       {state.error && <p className="error">{state.error}</p>}
-      {state.ok && <p className="ok">{state.ok}</p>}
+      {state.ok && <p className="success">{state.ok}</p>}
     </ActionForm>
   );
 }

@@ -66,7 +66,7 @@ export function MessagingForm({
           </div>
         )}
         {state.error && <div className="error">{state.error}</div>}
-        {state.ok && <div className="notice">{state.ok}</div>}
+        {state.ok && <div className="success">{state.ok}</div>}
         <div className="row">
           <div>
             <label htmlFor="smsSenderId">SMS sender ID</label>
@@ -118,7 +118,7 @@ export function MessagingForm({
           English one is used. To remove a link, save with the name empty.
         </p>
         {tState.error && <div className="error">{tState.error}</div>}
-        {tState.ok && <div className="notice">{tState.ok}</div>}
+        {tState.ok && <div className="success">{tState.ok}</div>}
         <div className="row">
           <div>
             <label htmlFor="templateKey">Message</label>

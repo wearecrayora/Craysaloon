@@ -108,8 +108,8 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
                       {' '}
                       <strong>No subscription payment is recorded.</strong> Activation is refused
                       until the first month is recorded on the{' '}
-                      <Link href={`/salon/${salon.id}/billing`}>Billing</Link> page. There is no
-                      free trial.
+                      <Link href={`/salon/${salon.id}/billing`}>Billing</Link> page. Even a
+                      coupon trial is a payment (at least Re 1).
                     </>
                   )}
                 </p>
@@ -158,7 +158,7 @@ export function SalonRow({ salon, priceLabel }: { salon: Row; priceLabel: string
                 <label htmlFor={`ra-${salon.id}`}>Reason (required, audited)</label>
                 <input id={`ra-${salon.id}`} name="reason" placeholder="Fraud review cleared" />
                 {reactivateState.error && <div className="error">{reactivateState.error}</div>}
-                {reactivateState.ok && <div className="notice">{reactivateState.ok}</div>}
+                {reactivateState.ok && <div className="success">{reactivateState.ok}</div>}
                 <div className="actions">
                   <button className="secondary" disabled={reactivating}>
                     {reactivating ? 'Reactivating…' : 'Reactivate'}

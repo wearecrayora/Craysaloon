@@ -87,7 +87,7 @@ export function BindingDesk({
         </div>
       </ActionForm>
 
-      {done && <div className="notice">{done}</div>}
+      {done && <div className="success">{done}</div>}
 
       {r && !r.bound && (
         <div className="card">

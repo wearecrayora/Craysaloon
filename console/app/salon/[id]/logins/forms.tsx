@@ -13,7 +13,7 @@ export function AddLoginForm({ salonId }: { salonId: string }) {
       <input type="hidden" name="salonId" value={salonId} />
       <h2 style={{ marginTop: 0 }}>Add a manager or stylist</h2>
       {state.error && <div className="error">{state.error}</div>}
-      {state.ok && <div className="notice">{state.ok}</div>}
+      {state.ok && <div className="success">{state.ok}</div>}
       <div className="row">
         <div>
           <label htmlFor="login-name">Name</label>
@@ -69,7 +69,7 @@ export function LoginRow({
           {login.active ? (login.signed_in ? 'signed in before' : 'not signed in yet') : 'switched off'}
         </span>
         {state.error && <div className="error">{state.error}</div>}
-        {state.ok && <div className="notice">{state.ok}</div>}
+        {state.ok && <div className="success">{state.ok}</div>}
       </td>
       <td style={{ textAlign: 'right' }}>
         {login.role !== 'owner' &&

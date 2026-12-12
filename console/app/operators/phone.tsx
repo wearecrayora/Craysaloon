@@ -20,7 +20,7 @@ export function OperatorPhoneForm({ hasPhone }: { hasPhone: boolean }) {
       <input id="op-phone" name="phone" inputMode="numeric" maxLength={14}
         placeholder={hasPhone ? 'Set - type a new one, or leave empty to remove' : '98765 43210'} style={{ maxWidth: 300 }} />
       <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
-      {state.ok && <span className="notice">{state.ok}</span>}
+      {state.ok && <span className="success">{state.ok}</span>}
       {state.error && <div className="error">{state.error}</div>}
     </ActionForm>
   );

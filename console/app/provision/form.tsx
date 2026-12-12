@@ -103,7 +103,11 @@ export function ProvisionForm() {
       <div className="row">
         <div>
           <label htmlFor="plan">Plan</label>
-          <select id="plan" name="plan" required defaultValue="pro">
+          <select id="plan" name="plan" required defaultValue="">
+            {/* No preselected plan: the most expensive one by default is a choice nobody made. */}
+            <option value="" disabled>
+              Choose the plan the salon agreed to
+            </option>
             <option value="starter">Starter - ₹4,999 a month</option>
             <option value="growth">Growth - ₹8,999 a month</option>
             <option value="pro">Pro - ₹9,999 a month</option>

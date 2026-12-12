@@ -19,7 +19,7 @@ export function AccessForm({ requestId }: { requestId: string }) {
       <label htmlFor={`sent-${requestId}`}>How it reached them</label>
       <input id={`sent-${requestId}`} name="howSent" placeholder="Emailed by the salon on 3 Jan" />
       {state.error && <div className="error">{state.error}</div>}
-      {state.ok && <div className="notice">{state.ok}</div>}
+      {state.ok && <div className="success">{state.ok}</div>}
       <div className="actions">
         <button className="secondary" disabled={saving}>
           {saving ? 'Saving…' : 'Mark as sent'}

@@ -40,7 +40,7 @@ export function SettingsForm({ settings, canEdit }: { settings: Record<string, s
       </fieldset>
       {!canEdit && <p className="hint">Only a super admin can change these.</p>}
       {s.error && <div className="error">{s.error}</div>}
-      {s.ok && <div className="notice">{s.ok}</div>}
+      {s.ok && <div className="success">{s.ok}</div>}
     </ActionForm>
   );
 }

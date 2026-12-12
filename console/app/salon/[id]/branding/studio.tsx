@@ -211,7 +211,7 @@ export function Studio({
           <h2>Publish</h2>
           {state.error && <div className="error">{state.error}</div>}
           {state.ok && (
-            <div className="notice">
+            <div className="success">
               {state.ok} Now at version {state.version}.
             </div>
           )}

@@ -23,7 +23,7 @@ export function LeadForm({ applicationId, status, note }: { applicationId: strin
       <div>
         <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
       </div>
-      {state.ok && <div className="notice">{state.ok}</div>}
+      {state.ok && <div className="success">{state.ok}</div>}
       {state.error && <div className="error">{state.error}</div>}
     </ActionForm>
   );

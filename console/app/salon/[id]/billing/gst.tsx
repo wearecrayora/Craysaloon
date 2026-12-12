@@ -39,7 +39,7 @@ export function GstForm({
       <ActionForm action={save} resetOn={state} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         {state.error && <div className="error">{state.error}</div>}
-        {state.ok && <div className="notice">{state.ok}</div>}
+        {state.ok && <div className="success">{state.ok}</div>}
         <div className="row">
           <div>
             <label htmlFor="gstNumber">GSTIN</label>

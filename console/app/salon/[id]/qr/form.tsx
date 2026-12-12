@@ -14,7 +14,7 @@ export function QrPackForm({ salonId, regenerate }: { salonId: string; regenerat
       <input type="hidden" name="salonId" value={salonId} />
       {state.error && <div className="error">{state.error}</div>}
       {state.ok && (
-        <div className="notice">
+        <div className="success">
           {state.ok}{' '}
           {state.url && (
             <a href={state.url}>

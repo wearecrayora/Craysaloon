@@ -79,7 +79,7 @@ function steps(id: string, f: SetupFacts): Step[] {
     },
     {
       title: 'First month paid',
-      why: 'There is no setup fee. A salon from the website paid its first month there; for one you provisioned, record the first payment under Billing. There is no free trial - activation needs this.',
+      why: 'There is no setup fee. A salon from the website paid its first month there; for one you provisioned, record the first payment under Billing. Even a coupon trial is a payment (at least Re 1), so activation always needs one.',
       done: f.first_paid,
       required: true,
       href: `${base}/billing`,
@@ -222,7 +222,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         (admin.isSuper ? (
           <ActivateAnyway
             salonId={id}
-            missing={list.filter((s) => !s.done && s.title !== 'Switched on' && s.title !== 'QR pack printed').map((s) => s.title)}
+            missing={list.filter((s) => !s.done && s.required && s.title !== 'Switched on').map((s) => s.title)}
+            optional={list.filter((s) => !s.done && !s.required && s.title !== 'QR pack printed').map((s) => s.title)}
           />
         ) : (
           <p className="hint">

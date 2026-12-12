@@ -58,9 +58,8 @@ export function BillingForms({
       <ActionForm action={saveFee} resetOn={feeState} className="card">
         <input type="hidden" name="salonId" value={salonId} />
         <p className="hint" style={{ marginTop: 0 }}>
-          {salonStatus === 'setup'
-            ? 'The salon cannot be activated until this is paid, or waived with a reason. There is no free trial.'
-            : 'Recorded for the books. Changing it does not change the salon’s status.'}
+          There is no setup fee since 5 Dec 2026, and this does not decide activation - the first
+          month’s payment does. Kept for the books of salons that paid or waived one before then.
         </p>
         <div className="row">
           <div>

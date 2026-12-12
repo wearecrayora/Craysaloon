@@ -131,7 +131,7 @@ export function CouponForm() {
       </p>
 
       {state.error && <div className="error">{state.error}</div>}
-      {state.ok && <div className="notice">{state.ok}</div>}
+      {state.ok && <div className="success">{state.ok}</div>}
       <div className="actions">
         <button disabled={saving}>{saving ? 'Creating…' : 'Create coupon'}</button>
       </div>

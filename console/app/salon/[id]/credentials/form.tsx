@@ -78,7 +78,7 @@ export function CredentialForm({
       )}
 
       {state.error && <div className="error">{state.error}</div>}
-      {state.ok && <div className="notice">{state.ok}</div>}
+      {state.ok && <div className="success">{state.ok}</div>}
 
       <div className="row">
         <div>

@@ -123,7 +123,7 @@ export function AppConfigForm({ salonId, config }: { salonId: string; config: Ap
         {saving ? 'Saving…' : 'Save the app home'}
       </button>
       {state.error && <p className="error">{state.error}</p>}
-      {state.ok && <p className="ok">{state.ok}</p>}
+      {state.ok && <p className="success">{state.ok}</p>}
     </ActionForm>
   );
 }
@@ -173,7 +173,7 @@ export function AnnounceForm({ target }: { target: string }) {
         {saving ? 'Publishing…' : 'Publish announcement'}
       </button>
       {state.error && <p className="error">{state.error}</p>}
-      {state.ok && <p className="ok">{state.ok}</p>}
+      {state.ok && <p className="success">{state.ok}</p>}
     </ActionForm>
   );
 }

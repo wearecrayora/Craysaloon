@@ -188,6 +188,12 @@ input:focus, select:focus, textarea:focus {
 }
 input[type="color"] { padding: 3px; height: 40px; }
 input[type="file"] { background: transparent; border-style: dashed; }
+/* A tick box is a tick box: the rule above made every checkbox a full-width
+   padded field, drawn as a large empty square (coupon form, 12 Dec 2026). */
+input[type="checkbox"], input[type="radio"] {
+  width: auto; padding: 0; margin: 0; border-radius: 0; background: none;
+  accent-color: var(--accent); vertical-align: middle;
+}
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
 button {
@@ -213,6 +219,13 @@ button:disabled { opacity: .55; cursor: default; }
 .notice {
   border: 1px solid rgba(154, 107, 0, 0.25); border-left: 3px solid var(--warn);
   background: rgba(253, 248, 232, 0.85);
+  padding: 10px 14px; border-radius: 9px; margin: 12px 0; font-size: 14px;
+}
+/* A save that worked. Not .notice: that is amber, the colour of a warning, and
+   a success drawn as a warning reads as "something is wrong" (12 Dec 2026). */
+.success {
+  border: 1px solid rgba(20, 123, 87, 0.25); border-left: 3px solid var(--ok);
+  background: rgba(234, 247, 241, 0.85); color: #0d4f38;
   padding: 10px 14px; border-radius: 9px; margin: 12px 0; font-size: 14px;
 }
 .actions { display: flex; gap: 8px; margin-top: 20px; align-items: center; flex-wrap: wrap; }
