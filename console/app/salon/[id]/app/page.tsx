@@ -59,8 +59,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               {announcements.map((a) => (
                 <tr key={a.id}>
                   <td>{a.title}</td>
-                  <td>{new Date(a.starts_at).toLocaleString('en-IN')}</td>
-                  <td>{new Date(a.ends_at).toLocaleString('en-IN')}</td>
+                  <td>{new Date(a.starts_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</td>
+                  <td>{new Date(a.ends_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</td>
                   <td>{a.live ? 'Live' : a.ended_at ? 'Ended early' : 'Not live'}</td>
                   <td>{a.live && <EndAnnouncement id={a.id} salonId={id} />}</td>
                 </tr>

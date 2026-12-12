@@ -52,8 +52,8 @@ export default async function Page() {
                 {r.overdue && <span className="pill suspended">overdue</span>}
               </div>
               <p className="hint" style={{ margin: '6px 0 0' }}>
-                Asked {new Date(r.requested_at).toLocaleDateString('en-IN')} · due{' '}
-                {new Date(r.due_at).toLocaleDateString('en-IN')} · {r.status}
+                Asked {new Date(r.requested_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} · due{' '}
+                {new Date(r.due_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} · {r.status}
               </p>
 
               {r.kind === 'erasure' ? (

@@ -19,7 +19,7 @@ function Result({ state }: { state: ActionState }) {
 }
 
 const fmt = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+  iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : null;
 
 /**
  * Offboarding, in the order PRD 16A.6 requires it: offer the export, settle the

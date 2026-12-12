@@ -107,7 +107,7 @@ export default async function Page({
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    {new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                    {new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}
                   </td>
                   <td>{r.salon_name ?? <span className="hint">platform</span>}</td>
                   <td>

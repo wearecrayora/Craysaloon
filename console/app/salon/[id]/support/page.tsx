@@ -14,7 +14,7 @@ import { ConsoleShell } from '@/app/shell';
 export const dynamic = 'force-dynamic';
 
 const time = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
 /**
  * Support mode (RULES 6.8, ARCHITECTURE 14.2): time-boxed, reason required,

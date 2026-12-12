@@ -114,7 +114,7 @@ export function BindingDesk({
                   <th>Since</th>
                   <td>
                     {new Date(r.bound_at).toLocaleDateString('en-IN', {
-                      day: 'numeric', month: 'short', year: 'numeric',
+                      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
                     })}
                   </td>
                 </tr>

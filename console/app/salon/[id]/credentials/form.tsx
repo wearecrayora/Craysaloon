@@ -56,7 +56,7 @@ export function CredentialForm({
         )}
         {row.last_tested_at && (
           <span style={{ color: 'var(--ink-soft)', fontSize: 12 }}>
-            checked {new Date(row.last_tested_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            checked {new Date(row.last_tested_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}
           </span>
         )}
       </div>

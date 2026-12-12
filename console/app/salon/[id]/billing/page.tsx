@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = (iso: string | null | undefined) =>
   iso
-    ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
     : '—';
 
 const STATE_WORDS: Record<BillingState, string> = {

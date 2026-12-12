@@ -9,7 +9,7 @@ import { CouponSwitch } from './row';
 export const dynamic = 'force-dynamic';
 
 const day = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+  iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : null;
 
 function gives(c: Coupon): string {
   switch (c.kind) {
