@@ -103,7 +103,10 @@ class _CodeBoxesState extends State<CodeBoxes> {
       builder: (context, constraints) {
         const gap = 8.0;
         final box = math.min(56.0, (constraints.maxWidth - gap * (n - 1)) / n);
-        final height = math.max(56.0, MediaQuery.textScalerOf(context).scale(32) + 16);
+        final height = math.max(
+          56.0,
+          MediaQuery.textScalerOf(context).scale(32) + 16,
+        );
         final at = math.min(value.length, n - 1);
         return SizedBox(
           height: height,
@@ -113,27 +116,37 @@ class _CodeBoxesState extends State<CodeBoxes> {
                 children: [
                   for (var i = 0; i < n; i++) ...[
                     if (i > 0) const SizedBox(width: gap),
-                    AnimatedContainer(
-                      duration: Motion.of(context, Motion.micro),
+                    // The size is set here, NOT on the AnimatedContainer: that
+                    // would animate the width too, and when the space narrows
+                    // (the keyboard opening) the boxes briefly keep their old,
+                    // wider size and overflow the row (Sentry CRAYSALON-APP-2,
+                    // 5px on a Galaxy A35). Only the border animates.
+                    SizedBox(
                       width: box,
                       height: height,
-                      alignment: Alignment.center,
-                      // Each character sits in a recessed well.
-                      decoration: BoxDecoration(
-                        color: g.sunken,
-                        borderRadius: BorderRadius.circular(g.radius),
-                        border: Border.all(
-                          color: widget.error
-                              ? scheme.error
-                              : _focus.hasFocus && i == at
-                              ? g.ink
-                              : i < value.length
-                              ? scheme.outline
-                              : g.line,
-                          width: _focus.hasFocus && i == at ? 2 : 1,
+                      child: AnimatedContainer(
+                        duration: Motion.of(context, Motion.micro),
+                        alignment: Alignment.center,
+                        // Each character sits in a recessed well.
+                        decoration: BoxDecoration(
+                          color: g.sunken,
+                          borderRadius: BorderRadius.circular(g.radius),
+                          border: Border.all(
+                            color: widget.error
+                                ? scheme.error
+                                : _focus.hasFocus && i == at
+                                ? g.ink
+                                : i < value.length
+                                ? scheme.outline
+                                : g.line,
+                            width: _focus.hasFocus && i == at ? 2 : 1,
+                          ),
+                        ),
+                        child: Text(
+                          i < value.length ? value[i] : '',
+                          style: glyph,
                         ),
                       ),
-                      child: Text(i < value.length ? value[i] : '', style: glyph),
                     ),
                   ],
                 ],
@@ -162,7 +175,9 @@ class _CodeBoxesState extends State<CodeBoxes> {
                       autofillHints: widget.kind == CodeKind.digits
                           ? const [AutofillHints.oneTimeCode]
                           : null,
-                      decoration: const InputDecoration.collapsed(hintText: null),
+                      decoration: const InputDecoration.collapsed(
+                        hintText: null,
+                      ),
                       inputFormatters: [_CodeFormatter(widget.kind, n)],
                       onChanged: (v) {
                         widget.onChanged?.call(v);
@@ -187,7 +202,10 @@ class _CodeBoxesState extends State<CodeBoxes> {
     return Row(
       children: [
         ExcludeSemantics(
-          child: Text(prefix, style: text.titleMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          child: Text(
+            prefix,
+            style: text.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(child: boxes),
@@ -205,7 +223,10 @@ class _CodeFormatter extends TextInputFormatter {
   final int length;
 
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue value) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue value,
+  ) {
     var s = value.text.toUpperCase();
     if (kind == CodeKind.digits) {
       s = s.replaceAll(RegExp(r'\D'), '');
