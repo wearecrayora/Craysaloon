@@ -168,7 +168,7 @@ h2 em, h1 em { font-family: var(--it); font-style: italic; font-weight: 500; let
 .days .on b { color: #fff; }
 .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .slots span { text-align: center; padding: 8px 0; border-radius: 10px; border: 1px solid #e2e3ee; font-weight: 700; font-size: 11px; }
-.slots .x { color: #b6b9c8; text-decoration: line-through; background: #f6f6fa; }
+.slots .x { color: #8c91a8; background: #e9eaf2; border-color: transparent; } /* taken: greyed, not struck through */
 .slots .on { border-color: var(--b); }
 .who { display: flex; gap: 10px; align-items: center; }
 .who i { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f1c9a5, #b98058); }
@@ -273,14 +273,23 @@ h2 em, h1 em { font-family: var(--it); font-style: italic; font-weight: 500; let
 .leaks { max-width: 1120px; margin: 0 auto; padding: 40px 20px 60px; }
 .stack { display: grid; gap: 24px; }
 .leak { position: sticky; top: 96px; display: grid; grid-template-columns: auto 1fr 300px; gap: 32px; align-items: center; min-height: 340px; padding: 34px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); transform-origin: 50% 0; }
-.leak:nth-child(2) { top: 116px; background: #f7f6ff; }
-.leak:nth-child(3) { top: 136px; background: linear-gradient(160deg, #1a2158, #0a1430); color: #fff; border-color: transparent; }
+.leak:nth-child(2) { top: 112px; background: #f7f6ff; }
+.leak:nth-child(3) { top: 128px; }
+.leak:nth-child(4) { top: 144px; background: #f7f6ff; }
+.leak:nth-child(5) { top: 160px; }
+.leak:last-child { top: 176px; background: linear-gradient(160deg, #1a2158, #0a1430); color: #fff; border-color: transparent; }
 .leak-num { font: 500 15px/1 var(--mono); color: var(--accent-ink); align-self: start; padding: 8px 12px; border-radius: 999px; background: var(--accent-soft); }
-.leak:nth-child(3) .leak-num { background: rgba(255, 255, 255, .12); color: #cfccff; }
-.was { margin: 0 0 12px; color: var(--ink-3); text-decoration: line-through; text-decoration-color: #e0577a; text-decoration-thickness: 2px; }
-.leak h3 { font-size: clamp(24px, 2.8vw, 36px); }
-.leak-body > p:last-child { margin: 12px 0 0; color: var(--ink-2); font-size: 17px; max-width: 460px; }
-.leak:nth-child(3) .was, .leak:nth-child(3) .leak-body > p:last-child { color: #b9bde0; }
+.leak:last-child .leak-num { background: rgba(255, 255, 255, .12); color: #cfccff; }
+/* The problem is read, not crossed out: plain text under a label (13 Dec 2026). */
+.leak-label { margin: 0 0 6px; font: 600 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #575e7c; }
+.leak-label-fix { margin-top: 18px; color: var(--accent-ink); }
+.problem { margin: 0 0 16px; color: var(--ink-2); font-size: 16.5px; max-width: 480px; }
+.leak h3 { font-size: clamp(24px, 2.8vw, 34px); }
+.leak .fix { margin: 0; color: var(--ink-2); font-size: 17px; max-width: 480px; }
+.leak-plan { display: inline-block; margin: 14px 0 0; padding: 5px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 600 11.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.leak:last-child .leak-label { color: #a9aed6; }
+.leak:last-child .leak-label-fix { color: #cfccff; }
+.leak:last-child .problem, .leak:last-child .fix { color: #d4d7f2; }
 .leak img { width: 100%; height: 260px; object-fit: cover; border-radius: 20px; }
 @media (max-width: 860px) {
   .leak { grid-template-columns: 1fr; gap: 16px; position: relative; top: auto !important; min-height: 0; padding: 24px; }
@@ -357,7 +366,7 @@ h2 em, h1 em { font-family: var(--it); font-style: italic; font-weight: 500; let
 .why { max-width: 1180px; margin: 0 auto; padding: 100px 20px 40px; overflow-x: clip; } /* the orbit's chips swing past a phone's edge; body clip does not stop mobile Chrome widening the viewport */
 .orbit-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 .orbit { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; margin: 0 auto; }
-.ring { position: absolute; border-radius: 50%; border: 1px dashed #c9c8e6; animation: spin 46s linear infinite; }
+.ring { position: absolute; z-index: 1; border-radius: 50%; border: 1px dashed #c9c8e6; animation: spin 46s linear infinite; }
 .ring.r1 { inset: 30%; animation-duration: 28s; }
 .ring.r2 { inset: 15%; animation-direction: reverse; animation-duration: 40s; }
 .ring.r3 { inset: 0; animation-duration: 56s; }
@@ -367,7 +376,7 @@ h2 em, h1 em { font-family: var(--it); font-style: italic; font-weight: 500; let
 .c1 { left: 50%; top: 0; } .c2 { left: 50%; top: 100%; }
 .c3 { left: 0; top: 50%; } .c4 { left: 93%; top: 25%; } .c5 { left: 80%; top: 90%; }
 .c6 { left: 15%; top: 15%; } .c7 { left: 88%; top: 82%; }
-.core { position: absolute; inset: 41%; border-radius: 28px; display: grid; place-items: center; background: linear-gradient(160deg, #5a52ff, #2a22b8); box-shadow: 0 0 0 12px rgba(72, 63, 253, .08), 0 0 0 26px rgba(72, 63, 253, .05), 0 30px 60px -20px rgba(42, 34, 184, .6); }
+.core { position: absolute; z-index: 0; inset: 41%; border-radius: 28px; display: grid; place-items: center; background: linear-gradient(160deg, #5a52ff, #2a22b8); box-shadow: 0 0 0 12px rgba(72, 63, 253, .08), 0 0 0 26px rgba(72, 63, 253, .05), 0 30px 60px -20px rgba(42, 34, 184, .6); }
 .core img { width: 56%; height: auto; border-radius: 12px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Chips turn the other way, so their words stay upright. */

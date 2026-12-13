@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://craysalon.app/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://craysalon.app/salon-terms</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://craysalon.app/privacy</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://craysalon.app/privacy"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://craysalon.app/privacy-hi"/>
+  </url>
+  <url>
+    <loc>https://craysalon.app/privacy-hi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://craysalon.app/privacy"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://craysalon.app/privacy-hi"/>
+  </url>
+</urlset>

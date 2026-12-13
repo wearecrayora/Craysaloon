@@ -1,0 +1,52 @@
+# Cray Salon
+
+> Cray Salon gives a salon, barbershop or beauty parlour in India its own customer app, in the salon's own name, logo and colours. It is built for one job: turning one-time visitors into regulars, with online booking, a prepaid wallet, service reminders, add-ons at booking, refer and earn, and an owner dashboard. Made by Crayora. No setup fee.
+
+Tagline: "Har customer ko regular banaiye." (Hinglish: "Make every customer a regular.")
+
+## What it is
+
+- A white-labelled Android app (iPhone coming). Customers scan the salon's QR code at the counter, log in with their mobile number, and the app becomes that salon's app.
+- It is not a marketplace: customers see only their own salon, never a list of other salons.
+- The salon owner and staff use the same app, plus a web salon panel at https://craysalon.app/panel.
+- Languages: English, Hindi and Hinglish. Each customer picks one, and every message follows it.
+
+## The problems it solves
+
+1. A customer comes, pays and leaves with no record kept. Cray Salon saves every visit: service, stylist, amount and date.
+2. Nobody reminds customers when a service is due again. Each service has its own repeat cycle, set by the owner; the customer gets one free push reminder with a Book button, and reminders for that cycle stop once they book.
+3. Add-ons are never shown at the right moment. The app shows the add-ons the owner pairs with a service, with price and time, and never pre-selects them.
+4. Nothing ties a customer to the salon. A prepaid wallet with a bonus the owner sets; credit works only at that salon.
+5. Referrals are untracked. Each customer gets a referral code; both rewards are released only after the friend's first visit is completed and paid.
+6. The owner cannot see who is coming back. The dashboard shows today's takings, who is due with their numbers, stylist earnings and regulars who stopped coming.
+
+## Money
+
+- Customer top-ups and payments go straight into the salon's own Razorpay account and from there to its bank. Crayora never holds customers' money.
+- Paid wallet credit never expires; the owner decides when bonus credit expires. Every wallet entry is permanent; corrections are new entries.
+
+## Pricing (per salon, in Indian rupees)
+
+- Starter: Rs 4,999 a month. Branded app, booking, wallet with online top-up, push reminders, digital receipts, dashboard, who-is-due list, web salon panel, 2 staff logins.
+- Growth: Rs 8,999 a month. Everything in Starter, plus add-ons at booking, birthday and win-back offers, stylist revenue and tips, a home-screen banner, 5 staff logins.
+- Pro: Rs 9,999 a month. Everything in Growth, plus refer and earn, a retention dashboard, announcements, your own font, unlimited staff logins, priority WhatsApp and phone support.
+- Yearly billing is 12 months less 10%. There is never a setup fee. Coupon codes are entered on the last step of the application.
+
+## How to start
+
+1. Apply online at https://craysalon.app (about 10 minutes): salon details, services and rates, timings, logo, and the first payment.
+2. Crayora checks the details, connects the salon's Razorpay account and switches the salon on, usually within one working day.
+3. The salon puts its QR code on the counter; customers scan and join.
+
+## Privacy
+
+- Each salon's data is kept apart from every other salon's. Offers go only to customers who agreed to them; customers can withdraw consent and ask for deletion at any time. Built for India's DPDP Act.
+
+## Links
+
+- Home and pricing: https://craysalon.app/
+- Salon terms: https://craysalon.app/salon-terms
+- Privacy for salon owners: https://craysalon.app/privacy (Hindi: https://craysalon.app/privacy-hi)
+- For customers of a salon: https://join.craysalon.app
+- About Crayora: https://join.craysalon.app/about
+- Contact: hello@craysalon.app
