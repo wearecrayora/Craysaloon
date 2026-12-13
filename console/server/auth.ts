@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { redirect } from 'next/navigation';
 import { findActivePlatformAdmin } from './admin-db';
+import { totpIsStale } from '@/lib/mfa-age';
 
 /**
  * Console authentication. RULES 6.7: admin accounts require MFA and never
@@ -71,6 +72,7 @@ export async function requireAdmin(): Promise<Admin> {
     // same screen; that screen decides which.
     redirect('/login/mfa');
   }
+  if (totpIsStale(aal.currentAuthenticationMethods)) redirect('/login/mfa?again=1');
 
   const admin = await findActivePlatformAdmin(user.id);
   if (!admin) {
