@@ -68,24 +68,11 @@ ${paths.map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${UPDATED}
 }
 
 /**
- * The sitemaps, by path. /sitemap.xml is an index of two: the site's own pages
- * and the city pages, so Search Console reports on each separately.
+ * The sitemap, by path: one file listing every indexable page, the site's own
+ * pages first and then every city. (A sitemap may hold 50,000 URLs.)
  */
 export const SITEMAPS: Record<string, () => string> = {
-  '/sitemap.xml': () => `<?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${SITE}/sitemap-pages.xml</loc>
-    <lastmod>${UPDATED}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${SITE}/sitemap-cities.xml</loc>
-    <lastmod>${UPDATED}</lastmod>
-  </sitemap>
-</sitemapindex>
-`,
-  '/sitemap-pages.xml': () => urlset([...STATIC, ...pagePaths()]),
-  '/sitemap-cities.xml': () => urlset(cityPaths()),
+  '/sitemap.xml': () => urlset([...STATIC, ...pagePaths(), ...cityPaths()]),
 };
 
 /** Every URL in the sitemaps (for IndexNow and the tests). */
