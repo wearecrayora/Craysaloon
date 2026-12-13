@@ -1,5 +1,5 @@
 /**
- * WhatsApp, the way a person sends it: a wa.me link that opens the chat with
+ * WhatsApp, the way a person sends it: a click-to-chat link that opens the chat with
  * the message already typed. Nothing is sent by Crayora's servers and nothing
  * costs money - the operator reads it and presses send on their own phone.
  *
@@ -58,9 +58,14 @@ export function waNumber(phone: string | null | undefined): string | null {
   return /^[6-9]\d{9}$/.test(ten) ? `91${ten}` : null;
 }
 
+/**
+ * api.whatsapp.com/send, NOT wa.me. wa.me answers with a redirect to this same
+ * address and the emoji do not survive it: 🙏 and 🎉 reached the owner as \uFFFD
+ * (13 Dec 2026). Going straight here skips the redirect.
+ */
 export function waLink(phone: string | null | undefined, text: string): string | null {
   const n = waNumber(phone);
-  return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : null;
+  return n ? `https://api.whatsapp.com/send?phone=${n}&text=${encodeURIComponent(text)}` : null;
 }
 
 function date(iso: string | null | undefined): string {

@@ -80,7 +80,11 @@ describe('WhatsApp', () => {
     expect(t).toContain('₹8,999');
     expect(t).toContain('https://rzp.io/i/x');
     expect(t).toContain('invoice');
-    expect(waLink('9820011111', t)).toMatch(/^https:\/\/wa\.me\/919820011111\?text=/);
+    expect(waLink('9820011111', t)).toMatch(/^https:\/\/api\.whatsapp\.com\/send\?phone=919820011111&text=/);
+    // Emoji survive as UTF-8 percent-escapes - and no wa.me redirect eats them.
+    const link = waLink('9820011111', 'Namaste 🙏 🎉')!;
+    expect(new URL(link).searchParams.get('text')).toBe('Namaste 🙏 🎉');
+    expect(link).not.toContain('wa.me');
   });
 
   it('Hinglish greets with respect, and drops a line it has no fact for', () => {

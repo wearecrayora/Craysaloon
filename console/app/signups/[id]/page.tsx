@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/auth';
 import { getSignup } from '@/server/admin-db';
 import { formatPaise } from '@/lib/money';
+import { waLink } from '@/lib/whatsapp';
 import { ConsoleShell } from '@/app/shell';
 import { STAGE_LABEL } from '../stages';
 import { LeadForm, NoteForm } from './forms';
@@ -25,7 +26,7 @@ function leadWhatsapp(a: { owner_name: string | null; owner_phone: string; paid_
       : `This is Team Crayora. We saw your Cray Salon application for *${salon}*. Can we help you finish it? Any question is fine - just reply here.`,
     '- Team Crayora (Cray Salon)',
   ].join('\n\n');
-  return `https://wa.me/91${a.owner_phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(text)}`;
+  return waLink(a.owner_phone, text) ?? undefined;
 }
 
 /**
