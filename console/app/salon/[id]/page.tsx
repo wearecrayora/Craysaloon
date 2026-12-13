@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ActivateAnyway } from './activate-anyway';
+import { ActivateNow } from './activate-now';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/auth';
 import { applicationForSalon, getSalon, getSetupFacts, type SetupFacts } from '@/server/admin-db';
@@ -90,7 +91,8 @@ function steps(id: string, f: SetupFacts): Step[] {
       why: 'Until then, the salon code finds nothing and no customer can join - even from a leaked QR.',
       done: f.status !== 'setup',
       required: true,
-      href: `${base}/billing`,
+      // The activate form is on this page, below the list (ActivateNow / ActivateAnyway).
+      href: '#activate',
       action: 'Activate the salon',
     },
     {
@@ -217,6 +219,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ))}
         </ol>
       </div>
+
+      {facts.status === 'setup' &&
+        list.every((s) => s.done || !s.required || s.title === 'Switched on') && (
+          <ActivateNow salonId={id} />
+        )}
 
       {facts.status === 'setup' &&
         (admin.isSuper ? (

@@ -25,7 +25,7 @@ export function ActivateAnyway({
 
   if (state.ok) return <div className="notice">{state.ok}</div>;
   return (
-    <ActionForm action={save} resetOn={state} className="card">
+    <ActionForm action={save} resetOn={state} className="card" id={missing.length > 0 ? 'activate' : undefined}>
       <h2 style={{ marginTop: 0 }}>Activate anyway</h2>
       <p className="hint" style={{ marginTop: 0 }}>
         Switches the salon on now, before its setup is complete. Customers can join from today.
