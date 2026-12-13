@@ -64,7 +64,8 @@ const COUPON_ERRORS = {
 const S = {
   step: 0,
   max: 0,
-  plan: 'pro',
+  // No plan until the owner picks one: the dearest is never pre-picked (dark patterns).
+  plan: '',
   // Monthly unless the owner chooses yearly: a longer term is never pre-picked.
   cycle: 'monthly',
   coupon: '',         // the code applied to this checkout
@@ -158,7 +159,7 @@ function scheduleSave() {
 async function saveNow() {
   clearTimeout(saveTimer);
   if (!S.app) return true;
-  saving = api('save', { ...withApp(), plan: S.plan, data: payload() });
+  saving = api('save', { ...withApp(), plan: PLANS[S.plan] ? S.plan : null, data: payload() });
   const r = await saving;
   saving = null;
   if (r.ok) { setSaved('ok'); return true; }
@@ -341,7 +342,9 @@ function renderTracker() {
       return `<li class="${cls}"><button type="button" data-go="${i}" ${reachable ? '' : 'disabled'} ${i === S.step ? 'aria-current="step"' : ''}>
         <span class="n">${cls === 'done' ? '✓' : i + 1}</span>${esc(s.label)}</button></li>`;
     }).join('')}</ol>
-    <div class="plan-pill">Plan: <b>${esc(p.name)}</b> · <span class="num">${rupees(priceOf(S.plan, S.cycle))}</span>/${perWord(S.cycle)}<br>${S.cycle === 'yearly' ? 'Billed yearly, 10% off · ' : ''}No setup fee</div>`;
+    <div class="plan-pill">${p
+      ? `Plan: <b>${esc(p.name)}</b> · <span class="num">${rupees(priceOf(S.plan, S.cycle))}</span>/${perWord(S.cycle)}<br>${S.cycle === 'yearly' ? 'Billed yearly, 10% off · ' : ''}`
+      : 'Plan: not chosen yet<br>'}No setup fee</div>`;
   // On a phone the steps are one scrolling row: keep the current one in view.
   const cur = $('#tracker li.cur');
   const row = $('#tracker ol');
@@ -751,7 +754,8 @@ async function resume({ keepOwner = false } = {}) {
   if (!S.d.owner.name && b.owner_name) S.d.owner.name = b.owner_name;
   if (!S.d.salon.address.city && b.city) S.d.salon.address.city = b.city;
   if (!S.d.salon.phone && b.owner_phone) S.d.salon.phone = b.owner_phone;
-  if (b.plan_chosen || !S.planFromUrl) S.plan = PLANS[b.plan] ? b.plan : S.plan;
+  // The application's plan only counts once the owner has chosen it.
+  if (b.plan_chosen && !S.planFromUrl && PLANS[b.plan]) S.plan = b.plan;
   S.status = b.status;
   S.phone = b.owner_phone || S.phone;
   S.gw = b.gateway || null;
@@ -1133,7 +1137,6 @@ document.addEventListener('drop', (ev) => {
   if (!session) return;
   S.app = session.app;
   S.phone = session.phone || '';
-  if (session.plan && PLANS[session.plan]) S.plan = session.plan;
   if (session.cycle === 'yearly') S.cycle = 'yearly';
   if (q.get('plan') && PLANS[q.get('plan')]) { S.plan = q.get('plan'); S.planFromUrl = true; }
   if (q.get('cycle') === 'yearly' || q.get('cycle') === 'monthly') S.cycle = q.get('cycle');

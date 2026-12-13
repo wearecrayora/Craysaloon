@@ -20,7 +20,9 @@ export async function reportServerError(
   error: unknown,
   where: { path?: string; method?: string; routeType?: string },
 ) {
-  const dsn = process.env.SENTRY_DSN;
+  // SENTRY_DSN_CONSOLE is the name the secret was set under (13 Dec 2026),
+  // beside the repo .env's SENTRY_DSN, which is the app's.
+  const dsn = process.env.SENTRY_DSN || process.env.SENTRY_DSN_CONSOLE;
   if (!dsn) return;
 
   try {

@@ -152,11 +152,13 @@ function render() {
     <div class="dash-grid">
       <section class="card-step">
         <h2>Plan</h2>
-        <p><b>${esc(plan?.name || D.plan)}</b> · ${cycleOf(D) === 'yearly'
-          ? `<span class="num">${rupees(yearlyOf(plan?.price || 0))}</span> a year (10% off)`
-          : `<span class="num">${rupees(plan?.price)}</span> a month`} · no setup fee</p>
+        ${D.plan_chosen || paid
+          ? `<p><b>${esc(plan?.name || D.plan)}</b> · ${cycleOf(D) === 'yearly'
+            ? `<span class="num">${rupees(yearlyOf(plan?.price || 0))}</span> a year (10% off)`
+            : `<span class="num">${rupees(plan?.price)}</span> a month`} · no setup fee</p>`
+          : '<p>Not chosen yet · no setup fee</p>'}
         ${paid ? `<p class="hint">${boughtWords(D).replace(/^./, (c) => c.toUpperCase())} paid${D.paid_at ? ` on ${new Date(D.paid_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}${D.coupon_code ? ` with code ${esc(D.coupon_code)}` : ''}${D.bonus_days ? `, plus ${D.bonus_days} extra days` : ''}.${D.paid_until ? ` Paid until ${new Date(D.paid_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''}</p>`
-          : `<a class="linkbtn" href="/start?step=plan">Change plan</a>`}
+          : `<a class="linkbtn" href="/start?step=plan">${D.plan_chosen ? 'Change plan' : 'Choose a plan'}</a>`}
       </section>
       <section class="card-step">
         <h2>Your account</h2>

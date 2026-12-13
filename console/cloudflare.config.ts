@@ -37,11 +37,11 @@ export default defineConfig({
       R2_ACCESS_KEY_ID: bindings.secret(),
       R2_SECRET_ACCESS_KEY: bindings.secret(),
 
-      // SENTRY_DSN is optional, so it is deliberately NOT declared: a declared
-      // secret is REQUIRED, and a deploy without it is refused. Set it when a
-      // console Sentry project exists (`npx wrangler secret put SENTRY_DSN`);
-      // the Worker sees it without a declaration. Until then server errors go
-      // to the Worker's logs only.
+      // SENTRY_DSN (or SENTRY_DSN_CONSOLE, the name it is set under since
+      // 13 Dec 2026) is optional, so it is deliberately NOT declared: a declared
+      // secret is REQUIRED, and a deploy without it is refused. The Worker sees
+      // it without a declaration. Without it, server errors go to the Worker's
+      // logs only.
     },
   }),
 });
