@@ -7,7 +7,11 @@ import { render, SITEMAPS } from './seo/routes.ts';
 export const CANONICAL_HOST = 'craysalon.app';
 
 export function redirectFor(url: URL): string | null {
-  if (url.hostname === CANONICAL_HOST) return null;
+  // One address per page, https only: Bing Webmaster refuses a sitemap whose
+  // scheme differs from the site's ("Feed url is not part of the site").
+  if (url.hostname === CANONICAL_HOST) {
+    return url.protocol === 'http:' ? `https://${CANONICAL_HOST}${url.pathname}${url.search}` : null;
+  }
   // Local `wrangler dev` and anything unexpected are served as they are.
   if (url.hostname !== 'www.craysalon.app' && !url.hostname.endsWith('.workers.dev')) return null;
   return `https://${CANONICAL_HOST}${url.pathname}${url.search}`;

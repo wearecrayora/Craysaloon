@@ -183,4 +183,8 @@ test('the worker serves pages, the sitemap, and one address per page', async () 
   assert.match(get('/sitemap.xml')!.headers.get('content-type')!, /xml/);
   assert.equal(get('/sitemap-cities.xml'), null);
   assert.equal(redirectFor(new URL('https://www.craysalon.app/guides')), 'https://craysalon.app/guides');
+  assert.equal(redirectFor(new URL('http://craysalon.app/sitemap.xml')), 'https://craysalon.app/sitemap.xml');
+  assert.equal(redirectFor(new URL('http://www.craysalon.app/blog?x=1')), 'https://craysalon.app/blog?x=1');
+  assert.equal(redirectFor(new URL('https://craysalon.app/sitemap.xml')), null);
+  assert.equal(redirectFor(new URL('http://127.0.0.1:8787/blog')), null, 'local preview is left alone');
 });
