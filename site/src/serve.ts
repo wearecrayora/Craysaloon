@@ -2,7 +2,7 @@
 // runtime treats every export of the main module as an entrypoint and refuses
 // one that is not a handler, so the helpers (and their tests) live here.
 
-import { render, sitemap } from './seo/routes.ts';
+import { render, SITEMAPS } from './seo/routes.ts';
 
 export const CANONICAL_HOST = 'craysalon.app';
 
@@ -30,8 +30,9 @@ export const PAGE_HEADERS: Record<string, string> = {
 export function respond(url: URL, method: string): Response | null {
   if (method !== 'GET' && method !== 'HEAD') return null;
   let path = url.pathname;
-  if (path === '/sitemap.xml') {
-    return new Response(method === 'HEAD' ? null : sitemap(), {
+  const map = SITEMAPS[path];
+  if (map) {
+    return new Response(method === 'HEAD' ? null : map(), {
       headers: { ...PAGE_HEADERS, 'Content-Type': 'application/xml; charset=utf-8' },
     });
   }

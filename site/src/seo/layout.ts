@@ -179,7 +179,7 @@ ${p.body}
       <div><h2>For your salon</h2><a href="/for/barbershops">Barbershops</a><a href="/for/beauty-parlours">Beauty parlours</a><a href="/for/unisex-salons">Unisex salons</a><a href="/compare/salon-management-software">Compare</a></div>
       <div><h2>Guides</h2><a href="/guides/get-repeat-customers-salon">Repeat customers</a><a href="/guides/salon-prepaid-wallet">Prepaid wallet</a><a href="/guides/salon-reminder-messages">Reminder messages</a><a href="/guides">All guides</a></div>
       <div><h2>Cities</h2><a href="/salon-app/delhi">Delhi</a><a href="/salon-app/mumbai">Mumbai</a><a href="/salon-app/bengaluru">Bengaluru</a><a href="/salon-app/bhubaneswar">Bhubaneswar</a><a href="/salon-app">All cities</a></div>
-      <div><h2>Legal</h2><a href="/salon-terms">Salon terms</a><a href="/privacy">Privacy</a><a href="https://join.craysalon.app/privacy">Customer privacy</a><a href="mailto:hello@craysalon.app">hello@craysalon.app</a></div>
+      <div><h2>Legal</h2><a href="/salon-terms">Salon terms</a><a href="/privacy">Privacy</a><a href="https://join.craysalon.app/privacy">Customer privacy</a><a href="/sitemap">Site map</a><a href="mailto:hello@craysalon.app">hello@craysalon.app</a></div>
     </nav>
     <span class="made-line"><a class="made-logo" href="https://www.crayoratech.com" rel="noopener">Developed by <img src="/img/brand/crayora-dark-80.webp" alt="Crayora" width="151" height="40" loading="lazy"></a> · © Crayora, India</span>
   </div>

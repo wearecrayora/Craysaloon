@@ -3,11 +3,11 @@
 // in the sitemap. Run: node --test site/src/seo/*.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { CITIES, STATES } from './cities.ts';
-import { pageFor, render, renderedPaths, sitemap } from './routes.ts';
+import { CITIES, STATES, nearby } from './cities.ts';
+import { pageFor, render, renderedPaths, SITEMAPS, sitemapUrls } from './routes.ts';
 import { SITE } from './layout.ts';
 import { redirectFor, respond } from '../serve.ts';
 
@@ -17,7 +17,7 @@ const html = new Map(paths.map((p) => [p, render(p)!]));
 const text = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
 test('every listed path renders a page', () => {
-  assert.ok(paths.length > 150, `only ${paths.length} pages`);
+  assert.ok(paths.length > 300, `only ${paths.length} pages`);
   assert.equal(new Set(paths).size, paths.length, 'a path is listed twice');
   for (const [p, h] of html) assert.ok(h && h.startsWith('<!doctype html>'), p);
 });
@@ -71,22 +71,46 @@ test('every internal link goes to a page that exists', () => {
   for (const [p, h] of html) {
     for (const [, href] of h.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       const path = href.split(/[?#]/)[0] || '/';
-      if (rendered.has(path) || path === '/') continue;
+      if (rendered.has(path) || path === '/' || path in SITEMAPS) continue;
       const file = join(PUBLIC, path);
       assert.ok(existsSync(file) || existsSync(file + '.html'), `${p} links to ${href}, which does not exist`);
     }
   }
 });
 
-test('the sitemap lists every page, and nothing that is noindex', () => {
-  const xml = sitemap();
-  for (const p of ['/', '/salon-terms', '/privacy', '/privacy-hi', ...paths]) {
-    assert.ok(xml.includes(`<loc>${SITE}${p}</loc>`), p);
+test('the sitemap index points at two sitemaps that list every page once, and nothing noindex', () => {
+  const index = SITEMAPS['/sitemap.xml']();
+  assert.match(index, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<sitemapindex xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+  const children = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE, ''));
+  assert.deepEqual(children, ['/sitemap-pages.xml', '/sitemap-cities.xml']);
+  const listed: string[] = [];
+  for (const child of children) {
+    const xml = SITEMAPS[child]();
+    assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+    // xhtml:link alternates turn the sitemap into a block of text in Chrome.
+    assert.ok(!xml.includes('xhtml'), `${child} carries xhtml links`);
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    assert.equal(locs.length, (xml.match(/<url>/g) ?? []).length, `${child}: one loc per url`);
+    assert.ok(locs.length < 50000);
+    listed.push(...locs);
   }
+  assert.equal(new Set(listed).size, listed.length, 'a URL is listed twice');
+  assert.deepEqual([...listed].sort(), [...sitemapUrls()].sort());
   for (const p of ['/login', '/start', '/account', '/panel', '/paid', '/unsubscribe']) {
-    assert.ok(!xml.includes(`<loc>${SITE}${p}</loc>`), p);
+    assert.ok(!listed.includes(SITE + p), p);
   }
-  assert.ok(xml.includes('hreflang="hi" href="https://craysalon.app/hi"'));
+});
+
+test('the language versions are declared in the pages themselves', () => {
+  const home = readFileSync(join(PUBLIC, 'index.html'), 'utf8');
+  assert.ok(home.includes('<link rel="alternate" hreflang="hi" href="https://craysalon.app/hi">'));
+  assert.ok(html.get('/hi')!.includes('<link rel="alternate" hreflang="en" href="https://craysalon.app/">'));
+});
+
+test('every city page is linked from at least one other city page', () => {
+  const linked = new Set(CITIES.flatMap((c) => nearby(c).map((x) => x.slug)));
+  const alone = CITIES.filter((c) => !linked.has(c.slug) && CITIES.some((x) => x !== c && x.state === c.state));
+  assert.deepEqual(alone.map((c) => c.slug), []);
 });
 
 test('cities: unique slugs, a known state, and no page for a city that is not listed', () => {
@@ -133,5 +157,7 @@ test('the worker serves pages, the sitemap, and one address per page', async () 
   assert.equal(get('/salon-app/atlantis'), null, 'unknown city falls through to the 404 page');
   assert.equal(get('/login'), null, 'static pages are untouched');
   assert.match(get('/sitemap.xml')!.headers.get('content-type')!, /xml/);
+  assert.equal(get('/sitemap-cities.xml')!.status, 200);
+  assert.equal(get('/sitemap-nothing.xml'), null);
   assert.equal(redirectFor(new URL('https://www.craysalon.app/guides')), 'https://craysalon.app/guides');
 });

@@ -55,6 +55,7 @@ export const STATES = {
   JH: S('Jharkhand', ['Chhath', 'Durga Puja', 'Diwali'], 'yes'),
   JK: S('Jammu and Kashmir', ['Eid', 'Diwali', 'Navratri'], 'some'),
   KA: S('Karnataka', ['Ugadi', 'Dasara', 'Deepavali'], 'no'),
+  LA: S('Ladakh', ['Losar', 'Hemis Festival'], 'some'),
   KL: S('Kerala', ['Onam', 'Vishu', 'Christmas'], 'no'),
   MH: S('Maharashtra', ['Ganesh Chaturthi', 'Diwali', 'Gudi Padwa'], 'some'),
   ML: S('Meghalaya', ['Christmas', 'New Year'], 'no'),
@@ -260,16 +261,217 @@ export const CITIES: City[] = [
   c('durgapur', 'Durgapur', 'WB', 3),
   c('asansol', 'Asansol', 'WB', 3),
   c('kharagpur', 'Kharagpur', 'WB', 3),
+  // More cities (13 Dec 2026)
+  // Andhra Pradesh
+  c('anantapur', 'Anantapur', 'AP', 3, { aka: 'Anantapuramu' }),
+  c('kadapa', 'Kadapa', 'AP', 3),
+  c('eluru', 'Eluru', 'AP', 3),
+  c('ongole', 'Ongole', 'AP', 3),
+  c('vizianagaram', 'Vizianagaram', 'AP', 3),
+  c('chittoor', 'Chittoor', 'AP', 3),
+  c('srikakulam', 'Srikakulam', 'AP', 3),
+  c('machilipatnam', 'Machilipatnam', 'AP', 3),
+  c('tenali', 'Tenali', 'AP', 3),
+  c('proddatur', 'Proddatur', 'AP', 3),
+  c('hindupur', 'Hindupur', 'AP', 3),
+  c('bhimavaram', 'Bhimavaram', 'AP', 3),
+  // Assam
+  c('tezpur', 'Tezpur', 'AS', 3),
+  c('nagaon', 'Nagaon', 'AS', 3),
+  c('tinsukia', 'Tinsukia', 'AS', 3),
+  c('bongaigaon', 'Bongaigaon', 'AS', 3),
+  // Bihar
+  c('purnia', 'Purnia', 'BR', 3),
+  c('arrah', 'Arrah', 'BR', 3, { aka: 'Ara' }),
+  c('begusarai', 'Begusarai', 'BR', 3),
+  c('katihar', 'Katihar', 'BR', 3),
+  c('munger', 'Munger', 'BR', 3),
+  c('chhapra', 'Chhapra', 'BR', 3),
+  c('hajipur', 'Hajipur', 'BR', 3),
+  c('bihar-sharif', 'Bihar Sharif', 'BR', 3),
+  c('sasaram', 'Sasaram', 'BR', 3),
+  // Chhattisgarh
+  c('korba', 'Korba', 'CG', 3),
+  c('durg', 'Durg', 'CG', 3),
+  c('rajnandgaon', 'Rajnandgaon', 'CG', 3),
+  c('raigarh', 'Raigarh', 'CG', 3),
+  c('jagdalpur', 'Jagdalpur', 'CG', 3),
+  c('ambikapur', 'Ambikapur', 'CG', 3),
+  // Goa
+  c('vasco-da-gama', 'Vasco da Gama', 'GA', 3),
+  c('mapusa', 'Mapusa', 'GA', 3),
+  // Gujarat
+  c('junagadh', 'Junagadh', 'GJ', 3),
+  c('gandhidham', 'Gandhidham', 'GJ', 3),
+  c('nadiad', 'Nadiad', 'GJ', 3),
+  c('morbi', 'Morbi', 'GJ', 3),
+  c('mehsana', 'Mehsana', 'GJ', 3),
+  c('bharuch', 'Bharuch', 'GJ', 3),
+  c('vapi', 'Vapi', 'GJ', 3),
+  c('navsari', 'Navsari', 'GJ', 3),
+  c('porbandar', 'Porbandar', 'GJ', 3),
+  c('bhuj', 'Bhuj', 'GJ', 3),
+  // Haryana
+  c('yamunanagar', 'Yamunanagar', 'HR', 3),
+  c('panchkula', 'Panchkula', 'HR', 3),
+  c('bhiwani', 'Bhiwani', 'HR', 3),
+  c('rewari', 'Rewari', 'HR', 3),
+  c('kurukshetra', 'Kurukshetra', 'HR', 3),
+  c('sirsa', 'Sirsa', 'HR', 3),
+  // Himachal Pradesh
+  c('dharamshala', 'Dharamshala', 'HP', 3),
+  c('mandi', 'Mandi', 'HP', 3),
+  c('solan', 'Solan', 'HP', 3),
+  c('kullu', 'Kullu', 'HP', 3),
+  // Jammu and Kashmir, Ladakh
+  c('anantnag', 'Anantnag', 'JK', 3),
+  c('baramulla', 'Baramulla', 'JK', 3),
+  c('leh', 'Leh', 'LA', 3),
+  // Jharkhand
+  c('deoghar', 'Deoghar', 'JH', 3),
+  c('hazaribagh', 'Hazaribagh', 'JH', 3),
+  c('giridih', 'Giridih', 'JH', 3),
+  // Karnataka
+  c('shivamogga', 'Shivamogga', 'KA', 3, { aka: 'Shimoga' }),
+  c('tumakuru', 'Tumakuru', 'KA', 3, { aka: 'Tumkur' }),
+  c('ballari', 'Ballari', 'KA', 3, { aka: 'Bellary' }),
+  c('vijayapura', 'Vijayapura', 'KA', 3, { aka: 'Bijapur' }),
+  c('hassan', 'Hassan', 'KA', 3),
+  c('raichur', 'Raichur', 'KA', 3),
+  c('bidar', 'Bidar', 'KA', 3),
+  c('chitradurga', 'Chitradurga', 'KA', 3),
+  c('mandya', 'Mandya', 'KA', 3),
+  // Kerala
+  c('kottayam', 'Kottayam', 'KL', 3),
+  c('alappuzha', 'Alappuzha', 'KL', 3, { aka: 'Alleppey' }),
+  c('palakkad', 'Palakkad', 'KL', 3, { aka: 'Palghat' }),
+  c('malappuram', 'Malappuram', 'KL', 3),
+  c('kasaragod', 'Kasaragod', 'KL', 3),
+  // Madhya Pradesh
+  c('rewa', 'Rewa', 'MP', 3),
+  c('satna', 'Satna', 'MP', 3),
+  c('ratlam', 'Ratlam', 'MP', 3),
+  c('dewas', 'Dewas', 'MP', 3),
+  c('katni', 'Katni', 'MP', 3),
+  c('singrauli', 'Singrauli', 'MP', 3),
+  c('burhanpur', 'Burhanpur', 'MP', 3),
+  c('khandwa', 'Khandwa', 'MP', 3),
+  c('chhindwara', 'Chhindwara', 'MP', 3),
+  c('morena', 'Morena', 'MP', 3),
+  // Maharashtra
+  c('pimpri-chinchwad', 'Pimpri-Chinchwad', 'MH', 2),
+  c('kalyan-dombivli', 'Kalyan-Dombivli', 'MH', 2),
+  c('vasai-virar', 'Vasai-Virar', 'MH', 2),
+  c('bhiwandi', 'Bhiwandi', 'MH', 3),
+  c('panvel', 'Panvel', 'MH', 3),
+  c('akola', 'Akola', 'MH', 3),
+  c('jalgaon', 'Jalgaon', 'MH', 3),
+  c('latur', 'Latur', 'MH', 3),
+  c('dhule', 'Dhule', 'MH', 3),
+  c('ahilyanagar', 'Ahilyanagar', 'MH', 3, { aka: 'Ahmednagar' }),
+  c('chandrapur', 'Chandrapur', 'MH', 3),
+  c('parbhani', 'Parbhani', 'MH', 3),
+  c('nanded', 'Nanded', 'MH', 3),
+  c('satara', 'Satara', 'MH', 3),
+  c('ratnagiri', 'Ratnagiri', 'MH', 3),
+  c('ichalkaranji', 'Ichalkaranji', 'MH', 3),
+  c('jalna', 'Jalna', 'MH', 3),
+  c('wardha', 'Wardha', 'MH', 3),
+  c('yavatmal', 'Yavatmal', 'MH', 3),
+  c('beed', 'Beed', 'MH', 3),
+  // Meghalaya
+  c('tura', 'Tura', 'ML', 3),
+  // Odisha
+  c('bhadrak', 'Bhadrak', 'OD', 3),
+  c('baripada', 'Baripada', 'OD', 3),
+  c('jharsuguda', 'Jharsuguda', 'OD', 3),
+  c('angul', 'Angul', 'OD', 3),
+  c('paradip', 'Paradip', 'OD', 3),
+  c('bargarh', 'Bargarh', 'OD', 3),
+  c('jajpur', 'Jajpur', 'OD', 3),
+  c('dhenkanal', 'Dhenkanal', 'OD', 3),
+  c('kendujhar', 'Kendujhar', 'OD', 3, { aka: 'Keonjhar' }),
+  c('rayagada', 'Rayagada', 'OD', 3),
+  c('balangir', 'Balangir', 'OD', 3, { aka: 'Bolangir' }),
+  c('bhawanipatna', 'Bhawanipatna', 'OD', 3),
+  c('koraput', 'Koraput', 'OD', 3),
+  c('kendrapara', 'Kendrapara', 'OD', 3),
+  // Punjab
+  c('hoshiarpur', 'Hoshiarpur', 'PB', 3),
+  c('pathankot', 'Pathankot', 'PB', 3),
+  c('moga', 'Moga', 'PB', 3),
+  c('phagwara', 'Phagwara', 'PB', 3),
+  c('firozpur', 'Firozpur', 'PB', 3),
+  c('kapurthala', 'Kapurthala', 'PB', 3),
+  // Rajasthan
+  c('sikar', 'Sikar', 'RJ', 3),
+  c('sri-ganganagar', 'Sri Ganganagar', 'RJ', 3),
+  c('pali', 'Pali', 'RJ', 3),
+  c('bharatpur', 'Bharatpur', 'RJ', 3),
+  c('chittorgarh', 'Chittorgarh', 'RJ', 3),
+  c('jhunjhunu', 'Jhunjhunu', 'RJ', 3),
+  c('barmer', 'Barmer', 'RJ', 3),
+  // Tamil Nadu
+  c('thoothukudi', 'Thoothukudi', 'TN', 3, { aka: 'Tuticorin' }),
+  c('thanjavur', 'Thanjavur', 'TN', 3),
+  c('dindigul', 'Dindigul', 'TN', 3),
+  c('kanchipuram', 'Kanchipuram', 'TN', 3),
+  c('nagercoil', 'Nagercoil', 'TN', 3),
+  c('karur', 'Karur', 'TN', 3),
+  c('hosur', 'Hosur', 'TN', 3),
+  c('kumbakonam', 'Kumbakonam', 'TN', 3),
+  c('cuddalore', 'Cuddalore', 'TN', 3),
+  c('sivakasi', 'Sivakasi', 'TN', 3),
+  // Telangana
+  c('mahbubnagar', 'Mahbubnagar', 'TG', 3),
+  c('nalgonda', 'Nalgonda', 'TG', 3),
+  c('ramagundam', 'Ramagundam', 'TG', 3),
+  c('adilabad', 'Adilabad', 'TG', 3),
+  c('suryapet', 'Suryapet', 'TG', 3),
+  c('siddipet', 'Siddipet', 'TG', 3),
+  // Uttar Pradesh
+  c('saharanpur', 'Saharanpur', 'UP', 3),
+  c('firozabad', 'Firozabad', 'UP', 3),
+  c('muzaffarnagar', 'Muzaffarnagar', 'UP', 3),
+  c('shahjahanpur', 'Shahjahanpur', 'UP', 3),
+  c('rampur', 'Rampur', 'UP', 3),
+  c('ayodhya', 'Ayodhya', 'UP', 3),
+  c('mirzapur', 'Mirzapur', 'UP', 3),
+  c('etawah', 'Etawah', 'UP', 3),
+  c('bulandshahr', 'Bulandshahr', 'UP', 3),
+  c('hapur', 'Hapur', 'UP', 3),
+  c('rae-bareli', 'Rae Bareli', 'UP', 3),
+  c('azamgarh', 'Azamgarh', 'UP', 3),
+  c('sitapur', 'Sitapur', 'UP', 3),
+  // Uttarakhand
+  c('roorkee', 'Roorkee', 'UK', 3),
+  c('rudrapur', 'Rudrapur', 'UK', 3),
+  c('kashipur', 'Kashipur', 'UK', 3),
+  // West Bengal
+  c('bardhaman', 'Bardhaman', 'WB', 3, { aka: 'Burdwan' }),
+  c('malda', 'Malda', 'WB', 3),
+  c('baharampur', 'Baharampur', 'WB', 3, { aka: 'Berhampore' }),
+  c('krishnanagar', 'Krishnanagar', 'WB', 3),
+  c('haldia', 'Haldia', 'WB', 3),
+  c('jalpaiguri', 'Jalpaiguri', 'WB', 3),
+  c('cooch-behar', 'Cooch Behar', 'WB', 3),
 ];
 
 const BY_SLUG = new Map(CITIES.map((x) => [x.slug, x]));
 export const cityBySlug = (slug: string): City | undefined => BY_SLUG.get(slug);
 
-/** Other cities in the same state, bigger ones first. */
+/**
+ * Other cities in the same state: its big cities first, then the ones that
+ * follow this city alphabetically, so every small city is linked from a few
+ * neighbours and not only from the list on /salon-app.
+ */
 export function nearby(city: City, n = 6): City[] {
-  return CITIES.filter((x) => x.state === city.state && x !== city)
-    .sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name))
-    .slice(0, n);
+  const same = CITIES.filter((x) => x.state === city.state && x !== city);
+  const big = same.filter((x) => x.tier < 3).sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name)).slice(0, 3);
+  const all = CITIES.filter((x) => x.state === city.state).sort((a, b) => a.name.localeCompare(b.name));
+  const at = all.indexOf(city);
+  const after = [...all.slice(at + 1), ...all.slice(0, at)].filter((x) => !big.includes(x));
+  return [...big, ...after].slice(0, n);
 }
 
 /** States with at least one city page, alphabetically, each with its cities. */
