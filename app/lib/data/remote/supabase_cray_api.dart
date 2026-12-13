@@ -267,7 +267,7 @@ class SupabaseCrayApi
           .from('services')
           .select('id,name,category,price_paise,duration_minutes,active')
           .order('active', ascending: false)
-          .order('name'),
+          .order('name', ascending: true),
     );
     return rows
         .map((r) => Service(
@@ -290,7 +290,7 @@ class SupabaseCrayApi
           // links create_booking checks (0045).
           .select('id,name,price_paise,extra_duration_minutes,active,service_addons(service_id)')
           .order('active', ascending: false)
-          .order('name'),
+          .order('name', ascending: true),
     );
     return rows
         .map((r) => AddOn(
@@ -314,7 +314,7 @@ class SupabaseCrayApi
           .from('staff')
           .select('id,name,active')
           .order('active', ascending: false)
-          .order('name'),
+          .order('name', ascending: true),
     );
     return rows
         .map((r) => StaffMember(
@@ -431,7 +431,7 @@ class SupabaseCrayApi
           .select('scheduled_for,services(name)')
           .eq('status', 'scheduled')
           .gte('scheduled_for', DateTime.now().toUtc().toIso8601String())
-          .order('scheduled_for')
+          .order('scheduled_for', ascending: true)
           .limit(1),
     );
     if (rows.isEmpty) return null;
@@ -448,7 +448,7 @@ class SupabaseCrayApi
           .select(_bookingSelect)
           .inFilter('status', ['pending', 'confirmed', 'in_progress'])
           .gte('ends_at', DateTime.now().toUtc().toIso8601String())
-          .order('starts_at')
+          .order('starts_at', ascending: true)
           .limit(10),
     );
     return rows.map(_upcoming).whereType<UpcomingBooking>().toList();
@@ -718,7 +718,7 @@ class SupabaseCrayApi
               'visits(payment_status,counter_payment_requested_at)')
           .gte('starts_at', start.toUtc().toIso8601String())
           .lt('starts_at', end.toUtc().toIso8601String())
-          .order('starts_at'),
+          .order('starts_at', ascending: true),
     );
 
     return rows.map((r) {
@@ -1317,8 +1317,8 @@ class SupabaseCrayApi
       () => _client
           .from('staff_schedules')
           .select('staff_id,day_of_week,starts_at,ends_at')
-          .order('day_of_week')
-          .order('starts_at'),
+          .order('day_of_week', ascending: true)
+          .order('starts_at', ascending: true),
     );
     String hm(Object? t) => (t as String? ?? '').length >= 5 ? (t as String).substring(0, 5) : '';
     return rows
@@ -1338,7 +1338,7 @@ class SupabaseCrayApi
           .from('staff_time_off')
           .select('id,staff_id,starts_at,ends_at,reason')
           .gte('ends_at', DateTime.now().toUtc().toIso8601String())
-          .order('starts_at'),
+          .order('starts_at', ascending: true),
     );
     return rows
         .map((r) => TimeOff(
@@ -1476,7 +1476,7 @@ class SupabaseCrayApi
       () => _client
           .from('salon_banners')
           .select('id,image_url,title,action,active,starts_at,ends_at')
-          .order('sort')
+          .order('sort', ascending: true)
           .limit(10),
     );
     return [
@@ -1587,7 +1587,7 @@ class SupabaseCrayApi
       () => _client
           .from('salon_announcements')
           .select('id,title,body,title_hi,body_hi,icon,ends_at')
-          .order('ends_at')
+          .order('ends_at', ascending: true)
           .limit(5),
     );
     return [
