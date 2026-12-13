@@ -506,7 +506,7 @@ h2 em, h1 em { font-family: var(--it); font-style: italic; font-weight: 500; let
 .made { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink-3); font-size: 13px; font-weight: 600; padding: 8px 14px 8px 12px; border-radius: 999px; border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s; }
 .made img { height: 22px; width: auto; }
 .made:hover { border-color: #c9c8e6; box-shadow: 0 8px 20px -12px rgba(22, 18, 90, .35); }
-.foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.foot-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .foot-cols h4 { font: 500 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
 .foot-cols a { display: block; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14.5px; padding: 4px 0; }
 .foot-cols a:hover { color: var(--accent-ink); }

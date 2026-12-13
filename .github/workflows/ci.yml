@@ -68,6 +68,10 @@ jobs:
       # without Deno or a network. Node 24 runs the TypeScript as-is.
       - name: Test
         run: node --test supabase/functions/_shared/*.test.ts
+      # The website's rendered pages (cities, guides, compare, /hi) and its
+      # sitemap: one h1, canonical, title length, target search, no dead links.
+      - name: Website pages
+        run: node --test site/src/seo/*.test.ts
 
   app:
     name: Flutter app

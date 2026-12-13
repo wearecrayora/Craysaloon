@@ -50,3 +50,19 @@ Tagline: "Har customer ko regular banaiye." (Hinglish: "Make every customer a re
 - For customers of a salon: https://join.craysalon.app
 - About Crayora: https://join.craysalon.app/about
 - Contact: hello@craysalon.app
+
+## Guides and pages
+
+- Home in Hindi: https://craysalon.app/hi
+- Salon app in your city (every Indian city, same price everywhere, no visit needed): https://craysalon.app/salon-app
+- Cray Salon vs salon management software: https://craysalon.app/compare/salon-management-software
+- For barbershops: https://craysalon.app/for/barbershops
+- For beauty parlours: https://craysalon.app/for/beauty-parlours
+- For unisex salons: https://craysalon.app/for/unisex-salons
+- How to get repeat customers in a salon: https://craysalon.app/guides/get-repeat-customers-salon
+- Salon prepaid wallet and packages: https://craysalon.app/guides/salon-prepaid-wallet
+- Salon reminder messages, with templates: https://craysalon.app/guides/salon-reminder-messages
+- Salon referral programme: https://craysalon.app/guides/salon-referral-program
+- Salon app or WhatsApp: https://craysalon.app/guides/salon-app-vs-whatsapp
+- Google reviews for your salon: https://craysalon.app/guides/salon-google-reviews
+- Sitemap: https://craysalon.app/sitemap.xml
