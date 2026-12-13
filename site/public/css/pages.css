@@ -123,3 +123,14 @@ body.hi h1, body.hi h2, body.hi h3 { letter-spacing: 0; line-height: 1.3; font-f
 .map-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 32px; }
 .map-cols h2 { font-size: 20px; margin: 24px 0 8px; }
 .map-state { font-family: var(--sans); font-size: 15px; font-weight: 800; letter-spacing: .02em; margin: 18px 0 8px; }
+.map-state a { color: var(--ink); }
+.map-cities { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px 24px; font-size: 14.5px; }
+.map-cities a { font-weight: 600; }
+
+/* A city's own pages */
+.city-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+@media (max-width: 520px) { .city-tabs { border-bottom: 0; gap: 8px; } .city-tabs a { border: 1px solid var(--rule-2); border-radius: 999px; margin: 0; padding: 8px 14px; } .city-tabs a[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent); } }
+.city-tabs a { flex: none; padding: 10px 14px; border-radius: 10px 10px 0 0; color: var(--ink-2); text-decoration: none; font-weight: 700; font-size: 14.5px; border-bottom: 2px solid transparent; margin-bottom: -5px; }
+.city-tabs a:hover { color: var(--ink); background: var(--paper-2); }
+.city-tabs a[aria-current="page"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.page-head .eyebrow a { color: inherit; }

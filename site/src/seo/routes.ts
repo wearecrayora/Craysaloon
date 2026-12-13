@@ -6,6 +6,8 @@ import { byState, CITIES, cityBySlug } from './cities.ts';
 import { cityHub, cityPage } from './city.ts';
 import { GUIDES, guidePage, guidesHub } from './guides.ts';
 import { comparePage, hindiHome, KIND_SLUGS, kindPage } from './pages.ts';
+import { blogHub, POSTS, postPage } from './blog.ts';
+import { cityKindPage, KIND_KEYS, statePage, statePath, statesWithPages, type KindKey } from './citykinds.ts';
 import { esc, renderPage, SITE, UPDATED, type Page } from './layout.ts';
 
 export function pageFor(path: string): Page | null {
@@ -14,7 +16,23 @@ export function pageFor(path: string): Page | null {
   if (path === '/compare/salon-management-software') return comparePage();
   if (path === '/hi') return hindiHome();
   if (path === '/sitemap') return siteMapPage();
-  let m = /^\/salon-app\/([a-z0-9-]+)$/.exec(path);
+  if (path === '/blog') return blogHub();
+  let m = /^\/blog\/([a-z0-9-]+)$/.exec(path);
+  if (m) {
+    const post = POSTS.find((x) => x.slug === m![1]);
+    return post ? postPage(post) : null;
+  }
+  m = /^\/salon-app\/state\/([a-z0-9-]+)$/.exec(path);
+  if (m) {
+    const st = statesWithPages().find((x) => x.slug === m![1]);
+    return st ? statePage(st) : null;
+  }
+  m = /^\/salon-app\/([a-z0-9-]+)\/([a-z-]+)$/.exec(path);
+  if (m) {
+    const city = cityBySlug(m[1]);
+    return city && (KIND_KEYS as string[]).includes(m[2]) ? cityKindPage(city, m[2] as KindKey) : null;
+  }
+  m = /^\/salon-app\/([a-z0-9-]+)$/.exec(path);
   if (m) {
     const city = cityBySlug(m[1]);
     return city ? cityPage(city) : null;
@@ -42,11 +60,16 @@ function pagePaths(): string[] {
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     '/compare/salon-management-software',
     ...KIND_SLUGS.map((s) => `/for/${s}`),
+    '/blog',
+    ...POSTS.map((p) => `/blog/${p.slug}`),
     '/salon-app',
+    ...statesWithPages().map(statePath),
     '/sitemap',
   ];
 }
-const cityPaths = (): string[] => CITIES.map((c) => `/salon-app/${c.slug}`);
+/** Each city's own pages: the overview, then one per kind of salon. */
+const cityPaths = (): string[] =>
+  CITIES.flatMap((c) => [`/salon-app/${c.slug}`, ...KIND_KEYS.map((k) => `/salon-app/${c.slug}/${k}`)]);
 
 /** Every rendered path. */
 export function renderedPaths(): string[] {
@@ -86,7 +109,7 @@ function siteMapPage(): Page {
   const body = `<header class="page-head">
 <p class="eyebrow">Site map</p>
 <h1>Site map</h1>
-<p class="lede">This <strong>site map</strong> lists every page on craysalon.app: the product, the guides for salon owners, and the salon app page for each of ${CITIES.length} cities.</p>
+<p class="lede">This <strong>site map</strong> lists every page on craysalon.app: the product, the guides and blog for salon owners, every state, and the pages for each of ${CITIES.length} cities.</p>
 </header>
 <div class="map-cols">
 <section><h2>Cray Salon</h2><ul class="rel-links">
@@ -98,22 +121,31 @@ ${KIND_SLUGS.map((s) => li(`/for/${s}`, `App for ${s.replace(/-/g, ' ')}`)).join
 <section><h2>Guides</h2><ul class="rel-links">
 ${li('/guides', 'All guides')}${GUIDES.map((g) => li(`/guides/${g.slug}`, g.h1)).join('')}
 </ul></section>
+<section><h2>Blog</h2><ul class="rel-links">
+${li('/blog', 'All posts')}${POSTS.map((p) => li(`/blog/${p.slug}`, p.h1)).join('')}
+</ul></section>
 <section><h2>Legal</h2><ul class="rel-links">
 ${li('/salon-terms', 'Salon terms')}${li('/privacy', 'Privacy for salon owners')}${li('/privacy-hi', 'गोपनीयता सूचना (हिन्दी)')}
 </ul></section>
 </div>
-<h2>Salon app by city</h2>
+<h2>Salon app by state and city</h2>
+<p class="small">Every city has four pages: the overview, barbershops, beauty parlours and unisex salons.</p>
 ${byState()
   .map(
-    (g) => `<h3 class="map-state">${esc(g.state.name)}</h3>
-<ul class="city-links">${g.cities.map((c) => li(`/salon-app/${c.slug}`, c.name)).join('')}</ul>`,
+    (g) => `<h3 class="map-state">${statesWithPages().includes(g.state) ? `<a href="${statePath(g.state)}">${esc(g.state.name)}</a>` : esc(g.state.name)}</h3>
+<ul class="map-cities">${g.cities
+      .map(
+        (c) =>
+          `<li><a href="/salon-app/${c.slug}">${esc(c.name)}</a>: <a href="/salon-app/${c.slug}/barbershops">barbershops</a> · <a href="/salon-app/${c.slug}/beauty-parlours">beauty parlours</a> · <a href="/salon-app/${c.slug}/unisex-salons">unisex salons</a></li>`,
+      )
+      .join('')}</ul>`,
   )
   .join('\n')}
 <p class="small">For search engines: <a href="/sitemap.xml">sitemap.xml</a>.</p>`;
   return {
     path: '/sitemap',
     title: 'Site Map: Every Page on Cray Salon',
-    description: `Site map of craysalon.app: the salon app, pricing, guides for salon owners, and the salon app page for each of ${CITIES.length} cities in India.`,
+    description: `Site map of craysalon.app: the salon app, pricing, guides and blog for salon owners, every state, and the pages for ${CITIES.length} cities in India.`,
     crumbs: [{ name: 'Site map', path: '/sitemap' }],
     body,
     keywords: { primary: 'site map', short: ['Cray Salon pages'], long: ['Cray Salon salon app cities list'] },

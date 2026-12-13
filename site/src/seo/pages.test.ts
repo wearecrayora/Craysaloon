@@ -17,7 +17,7 @@ const html = new Map(paths.map((p) => [p, render(p)!]));
 const text = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
 test('every listed path renders a page', () => {
-  assert.ok(paths.length > 300, `only ${paths.length} pages`);
+  assert.ok(paths.length > 2000, `only ${paths.length} pages`);
   assert.equal(new Set(paths).size, paths.length, 'a path is listed twice');
   for (const [p, h] of html) assert.ok(h && h.startsWith('<!doctype html>'), p);
 });
@@ -128,6 +128,36 @@ test('city pages are not the same page with the name swapped', () => {
   assert.notEqual(b, c);
   assert.ok(html.get('/salon-app/patna')!.includes('Chhath'));
   assert.ok(html.get('/salon-app/bhubaneswar')!.includes('Durga Puja'));
+});
+
+test('every city is a small site: an overview and three kind pages, joined by tabs', () => {
+  for (const c of CITIES) {
+    const pages = [`/salon-app/${c.slug}`, `/salon-app/${c.slug}/barbershops`, `/salon-app/${c.slug}/beauty-parlours`, `/salon-app/${c.slug}/unisex-salons`];
+    for (const p of pages) {
+      const h = html.get(p);
+      assert.ok(h, `${p} is not rendered`);
+      for (const q of pages) assert.ok(h!.includes(`href="${q}"`), `${p} has no tab to ${q}`);
+    }
+  }
+  assert.equal(pageFor('/salon-app/pune/spas'), null);
+  assert.equal(pageFor('/salon-app/atlantis/barbershops'), null);
+  assert.equal(pageFor('/salon-app/state/atlantis'), null);
+  assert.equal(pageFor('/blog/nothing'), null);
+});
+
+test('a kind page says something different for each kind and each place', () => {
+  const t = (p: string, ...names: string[]) => names.reduce((x, n) => x.split(n).join('X'), text(html.get(p)!));
+  assert.notEqual(t('/salon-app/pune/barbershops', 'Pune'), t('/salon-app/patna/barbershops', 'Patna'));
+  assert.notEqual(t('/salon-app/pune/barbershops'), t('/salon-app/pune/beauty-parlours'));
+  assert.ok(html.get('/salon-app/lucknow/beauty-parlours')!.includes('Karva Chauth'));
+  assert.ok(html.get('/salon-app/kolkata/barbershops')!.includes('Puja days'));
+});
+
+test('state pages list their cities, and cities sit under their state', () => {
+  const h = html.get('/salon-app/state/odisha')!;
+  for (const c of CITIES.filter((x) => x.state.name === 'Odisha')) assert.ok(h.includes(`href="/salon-app/${c.slug}"`), c.slug);
+  assert.ok(html.get('/salon-app/bhubaneswar')!.includes('"name":"Odisha","item":"https://craysalon.app/salon-app/state/odisha"'));
+  assert.ok(!paths.includes('/salon-app/state/delhi'), 'Delhi the state would duplicate Delhi the city');
 });
 
 test('no page names a language the app does not speak as one it does', () => {

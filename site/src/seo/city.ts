@@ -6,6 +6,7 @@
 // the name swapped. Nothing here names a salon or claims a local office.
 
 import { CITIES, byState, nearby, type City } from './cities.ts';
+import { cityCrumbs, cityTabs, stateHasPage, statePath } from './citykinds.ts';
 import { cta, esc, faqHtml, faqLd, plansTable, SITE, type Page } from './layout.ts';
 
 const list = (xs: string[]): string =>
@@ -85,11 +86,11 @@ function kinds(city: City): string {
   const n = esc(city.name);
   return `<h2>Built for every kind of salon in ${n}</h2>
 <div class="kinds">
-<article><h3><a href="/for/barbershops">Barbershops in ${n}</a></h3>
+<article><h3><a href="/salon-app/${city.slug}/barbershops">Barbershops in ${n}</a></h3>
 <p>Men come back every three to five weeks, if somebody reminds them. Set each service's cycle once (a haircut every 4 weeks, a beard trim every 2) and the app reminds each customer on the right day.</p></article>
-<article><h3><a href="/for/beauty-parlours">Beauty parlours in ${n}</a></h3>
+<article><h3><a href="/salon-app/${city.slug}/beauty-parlours">Beauty parlours in ${n}</a></h3>
 <p>Facials, threading, waxing and bridal packages each have their own rhythm. Customers book their own slot, see what they paid for, and on Growth and Pro they can add a service at booking if they want one. Nothing is ever pre-selected for them.</p></article>
-<article><h3><a href="/for/unisex-salons">Unisex salons in ${n}</a></h3>
+<article><h3><a href="/salon-app/${city.slug}/unisex-salons">Unisex salons in ${n}</a></h3>
 <p>More staff, more services, more customers to keep track of. Stylists get their own logins (2 on Starter, 5 on Growth, unlimited on Pro), the owner sees today's numbers, and on Pro the retention dashboard shows who is drifting away before they are gone.</p></article>
 </div>`;
 }
@@ -125,9 +126,10 @@ export function cityPage(city: City): Page {
   const n = esc(city.name);
   const near = nearby(city);
   const qa = faqs(city);
-  const body = `<article class="city">
+  const body = `${cityTabs(city, 'overview')}
+<article class="city">
 <header class="page-head">
-<p class="eyebrow">Salon app · ${esc(city.state.name)}</p>
+<p class="eyebrow">Salon app · ${stateHasPage(city.state) ? `<a href="${statePath(city.state)}">${esc(city.state.name)}</a>` : esc(city.state.name)}</p>
 <h1>Salon app in ${n}, with your salon's own name</h1>
 ${opening(city)}
 <div class="cta-row"><a class="btn accent" href="/login?next=start">Get started <span class="arrow" aria-hidden="true">→</span></a><a class="btn ghost" href="#pricing">Prices</a></div>
@@ -183,10 +185,7 @@ ${cta()}`;
     path,
     title: cityTitle(city),
     description: description(city),
-    crumbs: [
-      { name: 'Salon app by city', path: '/salon-app' },
-      { name: city.name, path },
-    ],
+    crumbs: cityCrumbs(city),
     body,
     keywords: {
       primary: `salon app in ${city.name}`,
@@ -241,7 +240,7 @@ export function cityHub(): Page {
 <div class="states">
 ${groups
   .map(
-    (g) => `<section class="state" id="${g.state.slug}" data-state><h3>${esc(g.state.name)}</h3>
+    (g) => `<section class="state" id="${g.state.slug}" data-state><h3>${stateHasPage(g.state) ? `<a href="${statePath(g.state)}">${esc(g.state.name)}</a>` : esc(g.state.name)}</h3>
 <ul class="city-links">${g.cities.map((x) => `<li data-city="${esc(x.name.toLowerCase())} ${esc((x.aka ?? '').toLowerCase())} ${esc(g.state.name.toLowerCase())}"><a href="/salon-app/${x.slug}">${esc(x.name)}</a></li>`).join('')}</ul></section>`,
   )
   .join('\n')}

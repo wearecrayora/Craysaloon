@@ -55,6 +55,8 @@ Tagline: "Har customer ko regular banaiye." (Hinglish: "Make every customer a re
 
 - Home in Hindi: https://craysalon.app/hi
 - Salon app in your city (every Indian city, same price everywhere, no visit needed): https://craysalon.app/salon-app
+- Each city has four pages, e.g. https://craysalon.app/salon-app/pune (overview), /salon-app/pune/barbershops, /salon-app/pune/beauty-parlours and /salon-app/pune/unisex-salons; each state has one, e.g. https://craysalon.app/salon-app/state/odisha
+- Blog for salon owners: https://craysalon.app/blog
 - Cray Salon vs salon management software: https://craysalon.app/compare/salon-management-software
 - For barbershops: https://craysalon.app/for/barbershops
 - For beauty parlours: https://craysalon.app/for/beauty-parlours
